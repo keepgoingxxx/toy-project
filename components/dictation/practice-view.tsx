@@ -252,6 +252,30 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
     }
   };
 
+  // PC shortcuts. Plain R/X/C would type into the answer box, so while typing they need Alt.
+  // Chrome keeps Ctrl+N for a new window, so Alt+N/Alt+P work everywhere as well.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || index === null) return;
+      const typing = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
+      const ctrl = e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
+      const alt = e.altKey && !e.ctrlKey && !e.metaKey;
+      const plain = !typing && !e.ctrlKey && !e.altKey && !e.metaKey;
+      let handled = true;
+      if ((ctrl || alt) && e.code === "KeyN") {
+        if (index < n - 1) setIndex(index + 1);
+      } else if ((ctrl || alt) && e.code === "KeyP") {
+        if (index > 0) setIndex(index - 1);
+      } else if ((plain || alt) && e.code === "KeyR") play(index);
+      else if ((plain || alt) && e.code === "KeyX") setSlow(true);
+      else if ((plain || alt) && e.code === "KeyC") setSlow(false);
+      else handled = false;
+      if (handled) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const shown = index ?? 0;
   const pos = progress?.pos ?? 0;
 
@@ -359,6 +383,9 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
           {sync.toFixed(1)}초
         </button>
       </div>
+      <p className="-mt-2 hidden text-xs text-muted-foreground pointer-fine:block">
+        단축키: R 다시 듣기 · X 느리게 · C 보통 속도 · Ctrl/Alt+N 다음 문장 · Ctrl/Alt+P 이전 문장 (입력 중에는 Alt+R, Alt+X, Alt+C)
+      </p>
       <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
 
       {index !== null && (
