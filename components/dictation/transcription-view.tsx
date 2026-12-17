@@ -1,0 +1,87 @@
+"use client";
+
+import { ChevronLeftIcon, RotateCcwIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { VideoSummary } from "@/lib/practice/catalog";
+import { formatDuration } from "@/lib/practice/videos";
+import { cn } from "@/lib/utils";
+
+import { BottomBar, PageColumn } from "./page-shell";
+import { FAILURE, useClipMaking } from "./use-clip-making";
+import { YouTubePlayer } from "./youtube-player";
+
+/**
+ * The watch screen of a user-added video with nothing to practice yet: its
+ * first part is being made or failed, or no English speech was found at all.
+ */
+export function TranscriptionView({ video, signedIn }: { video: VideoSummary; signedIn: boolean }) {
+  const router = useRouter();
+  const pending = video.pending;
+  const { retry } = useClipMaking(video.id, pending, signedIn, true);
+  const [retrying, startRetry] = useTransition();
+  const failed = pending?.status === "failed";
+  const noSpeech = video.complete;
+
+  return (
+    <PageColumn>
+      <Link href="/" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 self-start")}>
+        <ChevronLeftIcon data-icon="inline-start" />
+        목록
+      </Link>
+
+      <YouTubePlayer videoId={video.id} />
+
+      <div>
+        <h1 className="font-heading text-xl leading-snug font-semibold tracking-tight">{video.title}</h1>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          {video.channel} · {formatDuration(video.durationSec)}
+        </p>
+      </div>
+
+      {noSpeech || failed ? (
+        <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" role="alert">
+          <span className="text-[15px] font-semibold">스크립트를 만들지 못했어요</span>
+          <span className="text-[13px] text-muted-foreground">
+            {noSpeech ? "영어로 말하는 부분을 찾지 못했어요." : FAILURE[pending?.failure ?? "error"]}
+          </span>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" aria-live="polite">
+          <span className="text-[15px] font-semibold">첫 부분을 만드는 중이에요</span>
+          <span className="text-[13px] text-muted-foreground">
+            {signedIn || pending?.status === "making"
+              ? "1분쯤 걸려요. 그동안 영상을 먼저 보세요."
+              : "로그인하면 이어서 만들 수 있어요."}
+          </span>
+        </div>
+      )}
+
+      <BottomBar>
+        <Link
+          href="/"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), failed && signedIn ? "" : "flex-1")}
+        >
+          다른 영상 고르기
+        </Link>
+        {failed && signedIn && (
+          <Button
+            size="lg"
+            className="flex-1"
+            disabled={retrying}
+            onClick={() => startRetry(async () => {
+              await retry();
+              router.refresh();
+            })}
+          >
+            <RotateCcwIcon data-icon="inline-start" />
+            다시 시도
+          </Button>
+        )}
+      </BottomBar>
+    </PageColumn>
+  );
+}

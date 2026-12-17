@@ -1,10 +1,13 @@
 import { EarMascot } from "@/components/brand/ear-mascot";
+import { AddVideoForm } from "@/components/dictation/add-video-form";
 import { PageColumn } from "@/components/dictation/page-shell";
 import { VideoList } from "@/components/dictation/video-list";
-import { VIDEOS } from "@/lib/practice/videos";
+import { listVideos } from "@/lib/practice/catalog";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
-  const videos = VIDEOS.map(({ sentences, ...video }) => ({ ...video, sentenceCount: sentences.length }));
+export default async function Home() {
+  const supabase = await createClient();
+  const [{ data }, videos] = await Promise.all([supabase.auth.getClaims(), listVideos()]);
   return (
     <PageColumn>
       <div className="flex items-center gap-3 rounded-3xl bg-muted p-4">
@@ -16,6 +19,7 @@ export default function Home() {
           </p>
         </div>
       </div>
+      <AddVideoForm signedIn={Boolean(data?.claims)} />
       <VideoList videos={videos} />
     </PageColumn>
   );

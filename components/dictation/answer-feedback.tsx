@@ -112,18 +112,24 @@ export function AnswerFeedback({ videoId, index, sentence, outcome, hintUsed, se
       {meaning ? (
         <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-t pt-2.5 text-[15px]">
           <b className="font-semibold">{meaning.label}</b>
-          <span>{meaning.meaning}</span>
-          <SaveWordButton
-            className="ml-auto self-center"
-            entry={{
-              word: meaning.label,
-              meaning: meaning.meaning,
-              video_id: videoId,
-              sentence_index: index,
-              sentence_text: sentence.text,
-              sentence_ko: sentence.ko,
-            }}
-          />
+          {meaning.meaning ? (
+            <>
+              <span>{meaning.meaning}</span>
+              <SaveWordButton
+                className="ml-auto self-center"
+                entry={{
+                  word: meaning.label,
+                  meaning: meaning.meaning,
+                  video_id: videoId,
+                  sentence_index: index,
+                  sentence_text: sentence.text,
+                  sentence_ko: sentence.ko,
+                }}
+              />
+            </>
+          ) : (
+            <span className="text-muted-foreground">뜻을 준비하지 못했어요</span>
+          )}
         </p>
       ) : (
         <p className="border-t pt-2.5 text-[13px] text-muted-foreground">단어를 누르면 이 문장에서의 뜻을 볼 수 있어요</p>

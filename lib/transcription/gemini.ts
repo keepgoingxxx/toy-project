@@ -1,0 +1,154 @@
+// Server-only Gemini client for user-added videos. The browser never calls
+// Gemini and never sees the key. See docs/decisions/caption-source.md.
+
+import type { ClipAnswer } from "./clips";
+
+const API = "https://generativelanguage.googleapis.com/v1beta";
+
+/** Every configured model has used up its daily free-tier quota. */
+export class QuotaExhaustedError extends Error {
+  constructor() {
+    super("Gemini daily quota exhausted for every configured model");
+  }
+}
+
+// Free-tier quota is per model, so later models take over when earlier ones run out.
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash",
+  "gemini-3-flash-preview",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+];
+
+/** GEMINI_MODELS (comma separated, tried in order) or GEMINI_MODEL, else DEFAULT_MODELS. */
+function models() {
+  const list = (process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return list.length ? list : DEFAULT_MODELS;
+}
+
+// Models whose daily quota ran out, per UTC day (the free tier resets daily).
+let exhaustedDay = "";
+const exhausted = new Set<string>();
+function markExhausted(model: string) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== exhaustedDay) {
+    exhausted.clear();
+    exhaustedDay = today;
+  }
+  exhausted.add(model);
+}
+const usable = () => {
+  if (new Date().toISOString().slice(0, 10) !== exhaustedDay) exhausted.clear();
+  return models().filter((m) => !exhausted.has(m));
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Calls generateContent, falling back to the next model when one's daily quota is gone. */
+async function generate(body: unknown): Promise<string> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("GEMINI_API_KEY is not set");
+  for (const model of usable()) {
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetch(`${API}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+      if (res.ok) {
+        const data = JSON.parse(text);
+        return data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+      }
+      if (res.status === 429 && /PerDay/i.test(text)) {
+        markExhausted(model);
+        break;
+      }
+      // A retired or unknown model name: try the next one.
+      if (res.status === 404) break;
+      // Over the per-minute quota, overloaded, or flaky: wait and retry.
+      if ((res.status === 429 || res.status === 500 || res.status === 503) && attempt < 4) {
+        await sleep((res.status === 429 ? 65 : attempt * 15) * 1000);
+        continue;
+      }
+      throw new Error(`Gemini ${res.status}: ${text.slice(0, 300)}`);
+    }
+  }
+  throw new QuotaExhaustedError();
+}
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    sentences: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          start: { type: "number" },
+          end: { type: "number" },
+          ko: { type: "string" },
+          words: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { w: { type: "string" }, m: { type: "string" } },
+              required: ["w", "m"],
+            },
+          },
+          phrases: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { words: { type: "array", items: { type: "integer" } }, meaning: { type: "string" } },
+              required: ["words", "meaning"],
+            },
+          },
+        },
+        required: ["start", "end", "ko", "words", "phrases"],
+      },
+    },
+  },
+  required: ["sentences"],
+};
+
+const prompt = (from: number, to: number, at: number, until: number) => `You prepare listening-dictation material for Korean learners of English.
+This clip covers ${from} to ${to} seconds of the video. Transcribe verbatim, in English, only the words actually spoken aloud. Ignore text that only appears on screen.
+
+Return every sentence that STARTS between ${at} and ${until} seconds of the video, in order. If such a sentence runs past ${until}, finish it. Skip sentences that start before ${at} or after ${until}.
+For each sentence:
+- start, end: seconds from the start of the full video (not the clip) when the sentence is spoken.
+- words: the sentence word by word as spoken, each item exactly one word with its punctuation attached (e.g. "doesn't", "Hello,"). Write contractions as spoken. Do not paraphrase, summarize, or fix grammar. No sound descriptions such as [Music] or (Laughter), no speaker labels. Keep a sentence under 25 words; split a longer one where it naturally pauses.
+  m: the short Korean meaning that word has in THIS sentence (a few Korean words). For function words say their role briefly, e.g. "그 (관사)". For names give the reading and what it is, e.g. "솔로몬 (사람 이름)". Leave m empty for words covered by a phrase.
+- phrases: idioms and multi-word expressions whose meaning is not the sum of their words (phrasal verbs like "put off", fixed phrases like "a lot of", "kind of"), as the 0-based positions of their words in "words" (they may be separated, like "put ... off") and one short Korean meaning for the whole expression.
+- ko: a natural Korean translation of the whole sentence.
+If nothing is spoken in English in that range, return an empty list.`;
+
+/** Sentences, word meanings, and translations for one clip of a public YouTube video, in one request. */
+export async function transcribeClip(
+  videoId: string,
+  range: { from: number; to: number; at: number; until: number },
+): Promise<ClipAnswer> {
+  const text = await generate({
+    contents: [
+      {
+        parts: [
+          {
+            fileData: { fileUri: `https://www.youtube.com/watch?v=${videoId}` },
+            videoMetadata: { startOffset: `${range.from}s`, endOffset: `${range.to}s` },
+          },
+          { text: prompt(range.from, range.to, range.at, range.until) },
+        ],
+      },
+    ],
+    generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: SCHEMA },
+  });
+  // A malformed or cut-off answer throws, so the clip fails and can be made again.
+  const answer = JSON.parse(text) as ClipAnswer;
+  if (!Array.isArray(answer.sentences)) throw new Error("Gemini answer has no sentences list");
+  return answer;
+}

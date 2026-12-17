@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { BottomBar, PageColumn } from "./page-shell";
 import { useProgress } from "./use-progress";
 
-type Props = { video: Omit<PracticeVideo, "sentences">; sentences: string[] };
+type Props = { video: Omit<PracticeVideo, "sentences">; sentences: string[]; aiMade?: boolean };
 
 export function MarkedSentence({ text, missed }: { text: string; missed: number[] }) {
   return (
@@ -43,10 +43,12 @@ export function MarkedSentence({ text, missed }: { text: string; missed: number[
   );
 }
 
-export function ResultView({ video, sentences }: Props) {
+export function ResultView({ video, sentences, aiMade = false }: Props) {
   const router = useRouter();
   const n = sentences.length;
-  const progress = useProgress(video.id, n);
+  // AI-made videos keep progress across added clips; see SentenceCount.
+  const count = aiMade ? null : n;
+  const progress = useProgress(video.id, count);
   const [tab, setTab] = useState<"review" | "all">("review");
   const done = progress && progressStatus(progress, n) === "done";
   // Restarting resets progress on the way out; that must not trigger the redirect below.
@@ -63,7 +65,7 @@ export function ResultView({ video, sentences }: Props) {
 
   const restart = () => {
     leaving.current = true;
-    restartProgress(video.id, n);
+    restartProgress(video.id, count);
     router.push(`/videos/${video.id}/practice`);
   };
 

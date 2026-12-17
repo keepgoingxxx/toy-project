@@ -39,11 +39,14 @@ test("Enter는 확인과 같고, 한글 조합을 끝내는 Enter는 확인으�
   expect(screen.getByText("정답이에요")).toBeInTheDocument();
 });
 
-test("확인한 뒤 Enter를 누르면 다음 문장으로 넘어간다", () => {
+test("확인 뒤 Enter를 누르면 다음 문장으로 넘어가고, 확인한 Enter로는 넘어가지 않는다", () => {
   render(<PracticeView video={video} />);
   fireEvent.change(input(), { target: { value: first.text } });
   fireEvent.keyDown(input(), { key: "Enter" });
-  expect(screen.getByText("정답이에요")).toBeInTheDocument(); // the confirming Enter does not skip ahead
+  expect(screen.getByText("정답이에요")).toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "Enter", repeat: true });
+  expect(screen.getByText("정답이에요")).toBeInTheDocument();
   fireEvent.keyDown(window, { key: "Enter" });
   expect(screen.queryByText("정답이에요")).not.toBeInTheDocument();
   expect(input()).toHaveValue("");
@@ -59,6 +62,7 @@ test("맞으면 정답 문장을 보여 주고, 힌트를 썼다면 힌트 사�
   expect(readProgress(video.id, n)).toEqual({
     pos: 1,
     results: [{ correct: true, missed: [], hint: true, revealed: false }],
+    at: first.end,
   });
 });
 

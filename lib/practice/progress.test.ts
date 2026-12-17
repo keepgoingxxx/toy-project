@@ -62,3 +62,24 @@ describe("진행", () => {
     expect(readProgress("v1", 3)).toEqual({ pos: 0, results: [] });
   });
 });
+
+describe("AI가 만든 영상의 진행", () => {
+  test("문장 수가 늘어도 진행과 결과가 남고, 이어서 할 시각을 함께 저장한다", () => {
+    saveResult("ai", null, 0, right, 4.5);
+    saveResult("ai", null, 1, wrong, 9);
+    expect(readProgress("ai", null)).toEqual({ pos: 2, results: [right, wrong], at: 9 });
+    expect(progressStatus(readProgress("ai", null), Infinity)).toBe("doing");
+  });
+
+  test("앞 문장을 다시 확인해도 이어서 할 시각은 그대로다", () => {
+    saveResult("ai", null, 0, right, 4.5);
+    saveResult("ai", null, 1, wrong, 9);
+    saveResult("ai", null, 0, wrong, 4.5);
+    expect(readProgress("ai", null).at).toBe(9);
+  });
+
+  test("처음부터 다시 하면 1번 문장부터다", () => {
+    saveResult("ai", null, 0, right, 4.5);
+    expect(restartProgress("ai", null)).toEqual({ pos: 0, results: [right] });
+  });
+});
