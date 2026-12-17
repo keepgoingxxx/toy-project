@@ -83,3 +83,9 @@ test("글자 수 표시는 단어마다 글자를 *로 바꾸고 문장 부호�
   expect(lengthMask("A few years ago,")).toBe("* *** ***** ***");
   expect(lengthMask("I'm a two-minute guy.")).toBe("*'* * ***-****** ***");
 });
+
+test("소수점 위치는 채점에 반영하고 끝의 마침표와 퍼센트 표기는 허용한다", () => {
+  expect(grade("It is 3.14.", "It is 31.4").correct).toBe(false);
+  expect(grade("It is 3.14.", "It is 3.14").correct).toBe(true);
+  expect(grade("Only 3.14%.", "only 3.14 percent").correct).toBe(true);
+});

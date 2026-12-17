@@ -6,7 +6,8 @@ import { describe, expect, test } from "vitest";
 import { coverageGaps } from "./material";
 import { buildSentences } from "./sentences";
 import { parseSrt } from "./srt";
-import { formatDuration, VIDEOS } from "./videos";
+import { formatDuration } from "./format-duration";
+import { VIDEOS } from "./videos";
 
 describe.each(VIDEOS.map((v) => [v.id, v] as const))("연습 영상 %s", (id, video) => {
   const srt = readFileSync(path.join(process.cwd(), "data", "captions", `${id}.srt`), "utf8");

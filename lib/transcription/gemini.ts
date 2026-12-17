@@ -2,6 +2,7 @@
 // Gemini and never sees the key. See docs/decisions/caption-source.md.
 
 import type { ClipAnswer } from "./clips";
+import { JOB_BUDGET_MS } from "./timing";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -49,13 +50,16 @@ const usable = () => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Calls generateContent, falling back to the next model when one's daily quota is gone. */
-async function generate(body: unknown): Promise<string> {
+async function generate(body: unknown, deadline: number): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   for (const model of usable()) {
     for (let attempt = 1; ; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error("자막 생성 제한 시간 초과");
       const res = await fetch(`${API}/models/${model}:generateContent`, {
         method: "POST",
+        signal: AbortSignal.timeout(remaining),
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(body),
       });
@@ -72,7 +76,9 @@ async function generate(body: unknown): Promise<string> {
       if (res.status === 404) break;
       // Over the per-minute quota, overloaded, or flaky: wait and retry.
       if ((res.status === 429 || res.status === 500 || res.status === 503) && attempt < 4) {
-        await sleep((res.status === 429 ? 65 : attempt * 15) * 1000);
+        const delay = (res.status === 429 ? 65 : attempt * 15) * 1000;
+        if (Date.now() + delay >= deadline) throw new Error("자막 재시도 시간 초과");
+        await sleep(delay);
         continue;
       }
       throw new Error(`Gemini ${res.status}: ${text.slice(0, 300)}`);
@@ -132,6 +138,7 @@ If nothing is spoken in English in that range, return an empty list.`;
 export async function transcribeClip(
   videoId: string,
   range: { from: number; to: number; at: number; until: number },
+  deadline = Date.now() + JOB_BUDGET_MS,
 ): Promise<ClipAnswer> {
   const text = await generate({
     contents: [
@@ -146,7 +153,7 @@ export async function transcribeClip(
       },
     ],
     generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: SCHEMA },
-  });
+  }, deadline);
   // A malformed or cut-off answer throws, so the clip fails and can be made again.
   const answer = JSON.parse(text) as ClipAnswer;
   if (!Array.isArray(answer.sentences)) throw new Error("Gemini answer has no sentences list");

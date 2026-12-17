@@ -42,9 +42,12 @@ function tokens(word: string): string[] {
     .replace(/%/g, " percent ")
     .split(/[\s-]+/)
     .flatMap((part) => {
+      // Preserve decimal points between digits, but ignore sentence punctuation.
+      const decimal = part.match(/^[^a-z0-9]*(\d+\.\d+)[^a-z0-9]*$/);
+      if (decimal) return [decimal[1]];
       const bare = part.replace(/[^a-z0-9]/g, "");
       if (!bare) return [];
-      if (/^\d+$/.test(bare) && !/\d\.\d/.test(part) && bare.length <= 12) return numberWords(Number(bare));
+      if (/^\d+$/.test(bare) && bare.length <= 12) return numberWords(Number(bare));
       return [bare];
     });
 }

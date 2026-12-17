@@ -16,7 +16,8 @@ import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveAccountResult } from "@/lib/practice/account-results";
 import type { PendingClip } from "@/lib/practice/catalog";
 import { saveResult, type SentenceCount } from "@/lib/practice/progress";
-import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
+import type { PracticeVideo } from "@/lib/practice/videos";
+import { formatDuration } from "@/lib/practice/format-duration";
 import { ignoreShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
@@ -266,7 +267,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const current = index === null ? undefined : video.sentences[index];
   const madeUntil = growth?.madeUntilSec ?? video.durationSec;
   const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
-  const { retry } = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
+  const clip = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
 
   const play = (i: number, shift = sync) => {
     const s = video.sentences[i];
@@ -443,7 +444,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
       <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
 
       {waiting && growth ? (
-        <NextClipStatus videoId={video.id} growth={growth} retry={retry} />
+        <NextClipStatus videoId={video.id} growth={growth} clip={clip} />
       ) : (
         index !== null && (
           <SentenceStep
@@ -462,12 +463,10 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
 }
 
 /** Shown in place of the input while the next sentence of a growing video is not made yet. */
-function NextClipStatus({ videoId, growth, retry }: { videoId: string; growth: Growth; retry: () => Promise<void> }) {
-  const router = useRouter();
-  const [retrying, setRetrying] = useState(false);
+function NextClipStatus({ videoId, growth, clip }: { videoId: string; growth: Growth; clip: ReturnType<typeof useClipMaking> }) {
   const { pending, signedIn } = growth;
-  const failed = pending?.status === "failed";
-  const needsLogin = !signedIn && pending?.status !== "making";
+  const failed = clip.failed || pending?.status === "failed";
+  const needsLogin = clip.login || (!signedIn && (clip.failed || pending?.status !== "making"));
 
   return (
     <>
@@ -495,13 +494,8 @@ function NextClipStatus({ videoId, growth, retry }: { videoId: string; growth: G
           <Button
             size="lg"
             className="flex-1"
-            disabled={retrying}
-            onClick={async () => {
-              setRetrying(true);
-              await retry();
-              router.refresh();
-              setRetrying(false);
-            }}
+            disabled={clip.retrying}
+            onClick={clip.retry}
           >
             <RotateCcwIcon data-icon="inline-start" />
             다시 시도

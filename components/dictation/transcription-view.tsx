@@ -2,12 +2,10 @@
 
 import { ChevronLeftIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { VideoSummary } from "@/lib/practice/catalog";
-import { formatDuration } from "@/lib/practice/videos";
+import { formatDuration } from "@/lib/practice/format-duration";
 import { cn } from "@/lib/utils";
 
 import { BottomBar, PageColumn } from "./page-shell";
@@ -19,11 +17,10 @@ import { YouTubePlayer } from "./youtube-player";
  * first part is being made or failed, or no English speech was found at all.
  */
 export function TranscriptionView({ video, signedIn }: { video: VideoSummary; signedIn: boolean }) {
-  const router = useRouter();
   const pending = video.pending;
-  const { retry } = useClipMaking(video.id, pending, signedIn, true);
-  const [retrying, startRetry] = useTransition();
-  const failed = pending?.status === "failed";
+  const clip = useClipMaking(video.id, pending, signedIn, true);
+  const needsLogin = clip.login || (!signedIn && (clip.failed || pending?.status !== "making"));
+  const failed = clip.failed || pending?.status === "failed";
   const noSpeech = video.complete;
 
   return (
@@ -53,7 +50,7 @@ export function TranscriptionView({ video, signedIn }: { video: VideoSummary; si
         <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8" aria-live="polite">
           <span className="text-[15px] font-semibold">첫 문장을 준비하고 있어요</span>
           <span className="text-[13px] text-muted-foreground">
-            {signedIn || pending?.status === "making"
+            {!needsLogin
               ? "곧 연습을 시작할 수 있어요. 그동안 영상을 먼저 보세요."
               : "로그인하면 연습할 문장을 준비할 수 있어요."}
           </span>
@@ -67,15 +64,17 @@ export function TranscriptionView({ video, signedIn }: { video: VideoSummary; si
         >
           다른 영상 고르기
         </Link>
-        {failed && signedIn && (
+        {!noSpeech && needsLogin && (
+          <Link href={`/auth/login?next=${encodeURIComponent(`/videos/${video.id}`)}`} className={buttonVariants({ size: "lg" })}>
+            로그인
+          </Link>
+        )}
+        {failed && signedIn && !needsLogin && (
           <Button
             size="lg"
             className="flex-1"
-            disabled={retrying}
-            onClick={() => startRetry(async () => {
-              await retry();
-              router.refresh();
-            })}
+            disabled={clip.retrying}
+            onClick={clip.retry}
           >
             <RotateCcwIcon data-icon="inline-start" />
             다시 시도

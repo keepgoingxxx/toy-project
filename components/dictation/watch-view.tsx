@@ -9,7 +9,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Progress } from "@/components/ui/progress";
 import { correctCount, progressStatus, restartProgress } from "@/lib/practice/progress";
-import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
+import type { PracticeVideo } from "@/lib/practice/videos";
+import { formatDuration } from "@/lib/practice/format-duration";
 import { cn } from "@/lib/utils";
 
 import { BottomBar, PageColumn } from "./page-shell";

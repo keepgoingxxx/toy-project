@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 
-import { getVideo, listVideos } from "./catalog";
+import { getVideo, listVideos, reviewVideos } from "./catalog";
+import { practiceIndex } from "./videos";
 
 const { from } = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }) }));
@@ -53,4 +54,29 @@ test("숨긴 영상은 홈에서만 제외하고 기존 연습 링크는 유지�
   expect(ids).not.toContain(id);
   expect(ids).toContain("eIho2S0ZahI");
   expect((await getVideo(id))?.video.id).toBe(id);
+});
+
+test("병합한 문장 수가 있으면 여러 구간도 자막 본문 없이 정확히 집계한다", async () => {
+  const query = mockRows([{ ...video("done", [2, 3]), merged_sentence_count: 4 }]);
+  const result = await listVideos();
+  expect(result.at(-1)?.sentenceCount).toBe(4);
+  expect(query.select.mock.calls[0][0]).not.toContain("sentences");
+});
+
+test("AI 영상의 오답과 단어장을 한 번에 조회하고 중복 제거 후 문장 번호와 번역을 찾는다", async () => {
+  const id = "testvideo01";
+  const a = { text: "Hello.", start: 19, end: 21, ko: "안녕." };
+  const b = { text: "Bye.", start: 22, end: 24, ko: "잘 가." };
+  const row = video(id, [1, 2]);
+  const lookup = vi.fn().mockResolvedValue({
+    data: [{ ...row, user_video_clips: row.user_video_clips.map((c, i) => ({ ...c, sentences: i ? [a, b] : [a] })) }],
+  });
+  from.mockReturnValueOnce({ select: vi.fn().mockReturnThis(), in: lookup });
+  const saved = { video_id: id, sentence_index: 2, sentence_text: b.text };
+  const videos = await reviewVideos([saved, saved, { video_id: "eIho2S0ZahI" }]);
+  expect(lookup).toHaveBeenCalledExactlyOnceWith("id", [id]);
+  const sentences = videos.get(id)?.sentences;
+  expect(practiceIndex(saved, sentences)).toBe(1);
+  expect(sentences?.[1].ko).toBe(b.ko);
+  expect(practiceIndex({ ...saved, sentence_text: "Gone" }, sentences)).toBeNull();
 });

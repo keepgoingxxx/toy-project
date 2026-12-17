@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { findVideo } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { clipCount, MAX_DURATION_SEC } from "@/lib/transcription/clips";
+import { JOB_BUDGET_MS } from "@/lib/transcription/timing";
 import { makeClips } from "@/lib/transcription/run";
 import { parseVideoId } from "@/lib/transcription/youtube-id";
 
@@ -33,13 +34,19 @@ async function freshToken(supabase: Supabase) {
 
 /** Claims the clips nobody is making yet and makes them after the response. */
 async function startClips(supabase: Supabase, token: string, videoId: string, indexes: number[]) {
+  const deadline = Date.now() + JOB_BUDGET_MS;
   const claimed: number[] = [];
   for (const idx of indexes) {
     const { data, error } = await supabase.rpc("claim_user_video_clip", { p_video_id: videoId, p_idx: idx });
-    if (error) throw error;
+    if (error) {
+      // A failed prefetch must not orphan an already claimed first clip.
+      if (!claimed.length) throw error;
+      console.error("다음 구간 선점 실패", error);
+      break;
+    }
     if (data) claimed.push(idx);
   }
-  if (claimed.length) after(() => makeClips(token, videoId, claimed));
+  if (claimed.length) after(() => makeClips(token, videoId, claimed, deadline));
 }
 
 /**
@@ -80,12 +87,13 @@ export async function addVideo(input: string, durationSec: number): Promise<{ er
   // 23505: someone else added the same video a moment ago.
   if (error && error.code !== "23505") throw error;
   if (!error) {
+    // The video already exists. Its watch screen can recover a failed first claim.
     await startClips(
       supabase,
       token,
       id,
       Array.from({ length: Math.min(FIRST_CLIPS, total) }, (_, i) => i),
-    );
+    ).catch((err) => console.error("첫 구간 요청 실패", err));
   }
   redirect(`/videos/${id}`);
 }

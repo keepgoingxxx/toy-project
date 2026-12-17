@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { AccountResult } from "@/lib/practice/account-results";
-import { findVideo, practiceIndex, VIDEOS } from "@/lib/practice/videos";
+import { reviewVideos } from "@/lib/practice/catalog";
+import { practiceIndex, VIDEOS } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,7 @@ export default async function MissedSentencesPage() {
     .order("video_id")
     .order("sentence_index");
   const rows = (data ?? []) as Row[];
+  const videos = await reviewVideos(rows);
 
   const groups = new Map<string, Row[]>();
   for (const row of rows) {
@@ -91,7 +93,7 @@ export default async function MissedSentencesPage() {
         <Notice icon={<CircleCheckIcon />} title="틀린 문장이 없어요" description="로그인한 뒤 확인한 문장 중 틀린 문장이 여기에 모입니다." />
       ) : (
         videoIds.map((videoId) => {
-          const video = findVideo(videoId);
+          const video = videos.get(videoId);
           const list = groups.get(videoId)!;
           return (
             <section key={videoId} className="flex flex-col gap-1">
@@ -101,7 +103,7 @@ export default async function MissedSentencesPage() {
               </h2>
               <ul className="flex flex-col">
                 {list.map((row) => {
-                  const at = practiceIndex(row);
+                  const at = practiceIndex(row, video?.sentences);
                   const ko = at !== null ? video?.sentences[at]?.ko : undefined;
                   return (
                     <li key={row.sentence_index} className="flex flex-col gap-1.5 border-t py-3 last:border-b">

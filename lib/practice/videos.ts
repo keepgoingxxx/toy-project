@@ -32,15 +32,11 @@ export const VIDEOS: PracticeVideo[] = [
 
 export const findVideo = (id: string) => VIDEOS.find((v) => v.id === id);
 
-export function formatDuration(totalSeconds: number) {
-  const m = Math.floor(totalSeconds / 60);
-  const s = Math.floor(totalSeconds % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 /** Where to practice a saved sentence again, or null if the captions no longer have it. */
-export function practiceIndex(row: { video_id: string; sentence_index: number; sentence_text: string }): number | null {
-  const sentences = findVideo(row.video_id)?.sentences;
+export function practiceIndex(
+  row: { video_id: string; sentence_index: number; sentence_text: string },
+  sentences = findVideo(row.video_id)?.sentences,
+): number | null {
   if (!sentences) return null;
   if (sentences[row.sentence_index]?.text === row.sentence_text) return row.sentence_index;
   // The caption file changed; follow the sentence by its text.

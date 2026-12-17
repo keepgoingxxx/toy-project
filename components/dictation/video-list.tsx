@@ -8,7 +8,7 @@ import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } f
 import { Progress } from "@/components/ui/progress";
 import { correctCount, progressStatus } from "@/lib/practice/progress";
 import type { VideoSummary } from "@/lib/practice/catalog";
-import { formatDuration } from "@/lib/practice/videos";
+import { formatDuration } from "@/lib/practice/format-duration";
 
 import { useProgress } from "./use-progress";
 

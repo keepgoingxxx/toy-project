@@ -2,6 +2,7 @@
 // users added, made clip by clip on the server (stored in Supabase, shared by all).
 
 import { createClient } from "@/lib/supabase/server";
+import { STALL_MS } from "@/lib/transcription/timing";
 import { clipEndSec, joinClips } from "@/lib/transcription/clips";
 
 import type { PracticeSentence } from "./material";
@@ -29,9 +30,6 @@ export type VideoSummary = {
   pending: PendingClip | null;
 };
 
-/** A clip still "making" after this long is treated as failed (e.g. the server restarted). */
-const STALL_MS = 3 * 60 * 1000;
-
 type ClipRow = {
   idx: number;
   status: "making" | "ready" | "failed";
@@ -46,6 +44,7 @@ type VideoRow = {
   channel: string;
   duration_sec: number;
   clips_total: number;
+  merged_sentence_count?: number | null;
   user_video_clips: ClipRow[];
 };
 
@@ -102,19 +101,22 @@ export async function listVideos(): Promise<VideoSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_videos")
-    .select(`id, title, channel, duration_sec, clips_total, user_video_clips(${CLIP_COLUMNS})`)
+    // The parent contains metadata only. Older installations lack merged_sentence_count.
+    .select(`*, user_video_clips(${CLIP_COLUMNS})`)
     .order("created_at", { ascending: false });
   if (error) console.error("Could not list user videos", error);
   const rows = ((data ?? []) as VideoRow[]).filter((row) => !VIDEOS.some((v) => v.id === row.id));
 
   const added = rows.map((row) => {
     const part = readyPart(row);
-    const count = part.ready.reduce((n, c) => n + c.sentence_count, 0);
+    const count = (part.complete ? row.merged_sentence_count : null)
+      ?? part.ready.reduce((n, c) => n + c.sentence_count, 0);
     return summary(row, count, part);
   });
 
-  // Only multiple nonempty clips can have duplicates at a boundary.
-  const finished = added.filter((v, i) => v.complete && rows[i].user_video_clips.filter((c) => c.sentence_count > 0).length > 1);
+  // Compatibility while the migration rolls out: only multi-clip videos need merging.
+  const finished = added.filter((v, i) => v.complete && rows[i].merged_sentence_count == null
+    && rows[i].user_video_clips.filter((c) => c.sentence_count > 0).length > 1);
   // Bound URL length and keep each query below the row limit (at most 11 clips/video).
   const batchSize = 50;
   for (let offset = 0; offset < finished.length; offset += batchSize) {
@@ -161,4 +163,29 @@ export async function getVideo(id: string): Promise<{ video: VideoSummary; sente
   const part = readyPart(row);
   const sentences = joinClips(part.ready.map((c) => c.sentences ?? []));
   return { video: summary(row, sentences.length, part), sentences };
+}
+
+/** Resolve only the videos referenced by this user's review rows, once per batch. */
+export async function reviewVideos(rows: { video_id: string }[]) {
+  const videos = new Map<string, { title: string; sentences: PracticeSentence[] }>(
+    VIDEOS.map((v) => [v.id, v]),
+  );
+  const ids = [...new Set(rows.map((r) => r.video_id))].filter((id) => !videos.has(id) && /^[\w-]{11}$/.test(id));
+  if (!ids.length) return videos;
+  const supabase = await createClient();
+  for (let i = 0; i < ids.length; i += 50) {
+    const { data, error } = await supabase
+      .from("user_videos")
+      .select(`id, title, clips_total, user_video_clips(${CLIP_COLUMNS}, sentences)`)
+      .in("id", ids.slice(i, i + 50));
+    if (error) {
+      console.error("복습 영상 조회 실패", error);
+      continue;
+    }
+    for (const row of (data ?? []) as VideoRow[]) {
+      const sentences = joinClips(readyPart(row).ready.map((c) => c.sentences ?? []));
+      videos.set(row.id, { title: row.title, sentences });
+    }
+  }
+  return videos;
 }

@@ -15,27 +15,31 @@ function jobClient(accessToken: string) {
   });
 }
 
-async function makeClip(supabase: SupabaseClient, videoId: string, idx: number, durationSec: number) {
-  const clip = supabase.from("user_video_clips");
+async function makeClip(supabase: SupabaseClient, videoId: string, idx: number, durationSec: number, deadline: number) {
+  // An old worker must never overwrite a later claim, even by the same account.
+  const finish = (values: Record<string, unknown>) => supabase.from("user_video_clips")
+    .update(values).eq("video_id", videoId).eq("idx", idx).eq("status", "making")
+    .lt("updated_at", new Date(deadline).toISOString());
   try {
-    const answer = await transcribeClip(videoId, clipRange(idx, durationSec));
+    const answer = await transcribeClip(videoId, clipRange(idx, durationSec), deadline);
     const sentences = clipSentences(answer, idx, durationSec);
-    const { error } = await clip.update({ status: "ready", failure: null, sentences }).eq("video_id", videoId).eq("idx", idx);
+    const { error } = await finish({ status: "ready", failure: null, sentences });
     if (error) throw error;
   } catch (error) {
     const failure = error instanceof QuotaExhaustedError ? "quota" : "error";
     if (failure === "error") console.error(`Clip ${idx} of ${videoId} failed`, error);
-    await clip.update({ status: "failed", failure }).eq("video_id", videoId).eq("idx", idx);
+    const result = await finish({ status: "failed", failure });
+    if (result.error) console.error("자막 실패 상태 저장 오류", result.error);
   }
 }
 
 /** Makes the given clips one after another; each must already be claimed by this user. */
-export async function makeClips(accessToken: string, videoId: string, indexes: number[]) {
+export async function makeClips(accessToken: string, videoId: string, indexes: number[], deadline: number) {
   const supabase = jobClient(accessToken);
   const { data, error } = await supabase.from("user_videos").select("duration_sec").eq("id", videoId).single();
   if (error) {
     console.error(`Could not read ${videoId}`, error);
     return;
   }
-  for (const idx of indexes) await makeClip(supabase, videoId, idx, data.duration_sec);
+  for (const idx of indexes) await makeClip(supabase, videoId, idx, data.duration_sec, deadline);
 }

@@ -7,7 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { RemoveWordButton } from "@/components/words/remove-word-button";
 import type { SavedWord } from "@/lib/practice/saved-words";
-import { findVideo, practiceIndex } from "@/lib/practice/videos";
+import { reviewVideos } from "@/lib/practice/catalog";
+import { practiceIndex } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +57,7 @@ export default async function WordListPage() {
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as SavedWord[];
+  const videos = await reviewVideos(rows);
 
   return (
     <PageColumn>
@@ -80,8 +82,8 @@ export default async function WordListPage() {
       ) : (
         <ul className="flex flex-col">
           {rows.map((row) => {
-            const at = practiceIndex(row);
-            const video = findVideo(row.video_id);
+            const video = videos.get(row.video_id);
+            const at = practiceIndex(row, video?.sentences);
             return (
               <li key={row.id} className="flex flex-col gap-1.5 border-t py-3 last:border-b">
                 <div className="flex items-start justify-between gap-2">
@@ -108,7 +110,7 @@ export default async function WordListPage() {
                     </Link>
                   )}
                   <span className="text-[12px] text-muted-foreground">
-                    {video?.title ?? row.video_id} · {row.sentence_index + 1}번 문장
+                    {video?.title ?? row.video_id} · {(at ?? row.sentence_index) + 1}번 문장
                   </span>
                 </div>
               </li>
