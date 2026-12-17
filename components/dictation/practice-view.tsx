@@ -10,8 +10,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
-import { grade, hintFor, nextWordInput } from "@/lib/practice/grading";
-import type { PracticeSentence } from "@/lib/practice/material";
+import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
+import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveResult } from "@/lib/practice/progress";
 import type { PracticeVideo } from "@/lib/practice/videos";
 import { cn } from "@/lib/utils";
@@ -72,6 +72,14 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
             <p className="flex items-baseline gap-2.5 rounded-2xl bg-muted px-3.5 py-2.5">
               <span className="shrink-0 text-xs text-muted-foreground">해석</span>
               <span className="text-[15px] leading-relaxed">{sentence.ko}</span>
+            </p>
+          )}
+          {!letterHint && (
+            <p className="flex items-baseline gap-2.5 px-3.5">
+              <span className="shrink-0 text-xs text-muted-foreground">글자 수</span>
+              <span lang="en" aria-label={`단어 ${sentenceWords(sentence.text).length}개`} className="font-mono text-[15px] leading-relaxed tracking-[.08em] text-muted-foreground [overflow-wrap:anywhere] [word-spacing:.15em]">
+                {lengthMask(sentence.text)}
+              </span>
             </p>
           )}
           {letterHint && (

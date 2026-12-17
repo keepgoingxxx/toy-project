@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { grade, hintFor, nextWordInput } from "./grading";
+import { grade, hintFor, lengthMask, nextWordInput } from "./grading";
 
 describe("grade", () => {
   test.each([
@@ -77,4 +77,9 @@ describe("다음 단어", () => {
   test("문장을 다 썼으면 입력을 그대로 둔다", () => {
     expect(nextWordInput("I bought a lemon.", "I bought a lemon")).toBe("I bought a lemon");
   });
+});
+
+test("글자 수 표시는 단어마다 글자를 *로 바꾸고 문장 부호는 뺀다", () => {
+  expect(lengthMask("A few years ago,")).toBe("* *** ***** ***");
+  expect(lengthMask("I'm a two-minute guy.")).toBe("*'* * ***-****** ***");
 });
