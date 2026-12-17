@@ -1,6 +1,6 @@
 "use client";
 
-import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import { type Ref, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -48,13 +48,29 @@ const UNAVAILABLE = new Set([2, 5, 100, 101, 150, 153]);
 let apiPromise: Promise<YTNamespace> | null = null;
 export function loadApi(): Promise<YTNamespace> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
-  apiPromise ??= new Promise((resolve) => {
+  apiPromise ??= new Promise((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      previous?.();
-      resolve(window.YT!);
-    };
     const script = document.createElement("script");
+    const cleanup = () => {
+      clearTimeout(timeout);
+      script.onerror = null;
+      if (window.onYouTubeIframeAPIReady === ready) window.onYouTubeIframeAPIReady = previous;
+    };
+    const fail = () => {
+      cleanup();
+      script.remove();
+      apiPromise = null;
+      reject(new Error("YouTube 플레이어를 불러오지 못했습니다."));
+    };
+    const ready = () => {
+      if (!window.YT?.Player) return fail();
+      cleanup();
+      resolve(window.YT);
+      previous?.();
+    };
+    const timeout = setTimeout(fail, 15_000);
+    window.onYouTubeIframeAPIReady = ready;
+    script.onerror = fail;
     script.src = "https://www.youtube.com/iframe_api";
     document.head.append(script);
   });
@@ -102,13 +118,30 @@ export function YouTubePlayer({
     callbacks.current = { onReady, onSegmentPlayingChange, onBlocked, onPlay, onUnavailable };
   });
 
-  const endSegment = () => {
+  const watcher = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const stopWatching = useCallback(() => {
+    clearInterval(watcher.current);
+    watcher.current = undefined;
+  }, []);
+  const endSegment = useCallback(() => {
+    stopWatching();
     if (segmentEnd.current === null) return;
     segmentEnd.current = null;
     callbacks.current.onSegmentPlayingChange?.(false);
-  };
+  }, [stopWatching]);
 
-  const playSegment = (start: number, end: number, rate: number) => {
+  const watchSegment = useCallback(() => {
+    watcher.current ??= setInterval(() => {
+      const player = playerRef.current;
+      if (!player || segmentEnd.current === null) return;
+      if (player.getPlayerState() === PLAYING && player.getCurrentTime() >= segmentEnd.current) {
+        player.pauseVideo();
+        endSegment();
+      }
+    }, 100);
+  }, [endSegment]);
+
+  const playSegment = useCallback((start: number, end: number, rate: number) => {
     const player = playerRef.current;
     if (!player) {
       pending.current = [start, end, rate];
@@ -119,7 +152,8 @@ export function YouTubePlayer({
     player.setPlaybackRate(rate);
     player.seekTo(start, true);
     player.playVideo();
-  };
+    watchSegment();
+  }, [watchSegment]);
 
   useImperativeHandle(ref, () => ({
     playSegment,
@@ -133,31 +167,37 @@ export function YouTubePlayer({
 
   useEffect(() => {
     let cancelled = false;
+    let instance: YTPlayer | undefined;
     const el = document.createElement("div");
     hostRef.current?.append(el);
 
     loadApi().then((YT) => {
       if (cancelled) return;
-      const player = new YT.Player(el, {
+      instance = new YT.Player(el, {
         videoId,
         width: "100%",
         height: "100%",
         playerVars: { playsinline: 1, rel: 0, iv_load_policy: 3, origin: window.location.origin },
         events: {
           onReady: () => {
-            playerRef.current = player;
+            if (cancelled || !instance) return;
+            playerRef.current = instance;
             callbacks.current.onReady?.();
             const next = pending.current;
             pending.current = null;
             if (next) playSegment(...next);
           },
           onStateChange: ({ data }) => {
+            if (cancelled) return;
             if (data === PLAYING) {
               if (blockedEnd.current !== null) {
                 segmentEnd.current = blockedEnd.current;
                 blockedEnd.current = null;
               }
-              if (segmentEnd.current !== null) callbacks.current.onSegmentPlayingChange?.(true);
+              if (segmentEnd.current !== null) {
+                watchSegment();
+                callbacks.current.onSegmentPlayingChange?.(true);
+              }
               callbacks.current.onPlay?.();
             } else if (data === ENDED || data === PAUSED) {
               // Paused from the player's own controls, or the video ran out.
@@ -165,34 +205,33 @@ export function YouTubePlayer({
             }
           },
           onError: ({ data }) => {
+            if (cancelled) return;
+            endSegment();
             if (UNAVAILABLE.has(data)) callbacks.current.onUnavailable?.();
           },
           onAutoplayBlocked: () => {
+            if (cancelled) return;
             if (segmentEnd.current !== null) blockedEnd.current = segmentEnd.current;
             endSegment();
             callbacks.current.onBlocked?.();
           },
         },
       });
+    }).catch(() => {
+      if (!cancelled) callbacks.current.onUnavailable?.();
     });
-
-    const watcher = setInterval(() => {
-      const player = playerRef.current;
-      if (!player || segmentEnd.current === null) return;
-      if (player.getPlayerState() === PLAYING && player.getCurrentTime() >= segmentEnd.current) {
-        player.pauseVideo();
-        endSegment();
-      }
-    }, 100);
 
     return () => {
       cancelled = true;
-      clearInterval(watcher);
-      playerRef.current?.destroy();
+      stopWatching();
+      instance?.destroy();
+      pending.current = null;
+      blockedEnd.current = null;
+      segmentEnd.current = null;
       playerRef.current = null;
       el.remove();
     };
-  }, [videoId]);
+  }, [videoId, stopWatching, endSegment, watchSegment, playSegment]);
 
   return (
     <div

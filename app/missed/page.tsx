@@ -63,7 +63,11 @@ export default async function MissedSentencesPage() {
   const rows = (data ?? []) as Row[];
 
   const groups = new Map<string, Row[]>();
-  for (const row of rows) groups.set(row.video_id, [...(groups.get(row.video_id) ?? []), row]);
+  for (const row of rows) {
+    const group = groups.get(row.video_id);
+    if (group) group.push(row);
+    else groups.set(row.video_id, [row]);
+  }
   // Practice videos first in their list order, then anything else the account has.
   const order = (id: string) => {
     const i = VIDEOS.findIndex((v) => v.id === id);

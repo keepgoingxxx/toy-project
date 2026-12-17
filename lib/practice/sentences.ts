@@ -18,13 +18,16 @@ function clean(text: string) {
 // Spread each cue's time over its words by length, so a sentence that ends
 // mid-cue gets an estimated boundary.
 function timedWords(cues: Cue[]): TimedWord[] {
-  return cues.flatMap((cue) => {
+  return cues.flatMap((cue, i) => {
+    // Overlapping cues should not replay the beginning of the next line.
+    const nextStart = cues[i + 1]?.start;
+    const end = nextStart > cue.start ? Math.min(cue.end, nextStart) : cue.end;
     const words = clean(cue.text).split(" ").filter(Boolean);
     const total = words.reduce((sum, w) => sum + w.length + 1, 0);
     let at = cue.start;
     return words.map((text) => {
       const start = at;
-      at += ((cue.end - cue.start) * (text.length + 1)) / total;
+      at += ((end - cue.start) * (text.length + 1)) / total;
       return { text, start, end: at };
     });
   });

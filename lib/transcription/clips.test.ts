@@ -108,7 +108,15 @@ describe("joinClips", () => {
     expect(joined).toHaveLength(1);
   });
 
+  test("시간이 지난 뒤 같은 표현을 반복하면 둘 다 유지한다", () => {
+    expect(joinClips([[s("Yes.", 18)], [s("Yes.", 43)]])).toHaveLength(2);
+  });
+
   test("겹치지 않는 문장은 순서대로 모두 남는다", () => {
     expect(joinClips([[s("One.", 1)], [], [s("Two.", 125)]]).map((x) => x.text)).toEqual(["One.", "Two."]);
   });
+});
+
+test("영상 종료 시점부터 시작하는 잘못된 문장을 버린다", () => {
+  expect(clipSentences(answer([{ start: 20, end: 21, words: w("Late") }]), 0, 20)).toEqual([]);
 });

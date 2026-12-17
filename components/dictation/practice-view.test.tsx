@@ -99,3 +99,15 @@ test("정답 문장의 단어를 누르면 이 문장에서의 뜻이 나오고,
   fireEvent.click(last);
   expect(screen.getByText(empty)).toBeInTheDocument();
 });
+
+test("AI 다음 문장 대기 중에는 다시 듣기 단축키가 안전하고 준비 후 재생이 가능하다", () => {
+  const growth = { complete: false, madeUntilSec: 20, pending: null, signedIn: false };
+  const { rerender } = render(<PracticeView video={{ ...video, sentences: [first] }} growth={growth} />);
+  fireEvent.click(screen.getByRole("button", { name: "정답 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
+  expect(screen.getByRole("button", { name: "다시 듣기" })).toBeDisabled();
+  fireEvent.keyDown(window, { code: "KeyR" });
+  rerender(<PracticeView video={video} growth={growth} />);
+  expect(screen.getByRole("button", { name: "다시 듣기" })).toBeEnabled();
+  expect(input()).toHaveValue("");
+});

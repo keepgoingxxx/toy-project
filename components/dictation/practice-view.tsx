@@ -270,7 +270,9 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
 
   const play = (i: number, shift = sync) => {
     const s = video.sentences[i];
-    player.current?.playSegment(Math.max(0, s.start + shift), s.end + shift, rate);
+    if (!s) return;
+    const start = Math.max(0, s.start + shift);
+    player.current?.playSegment(start, start + (s.end - s.start), rate);
   };
 
   // A new sentence plays its segment once by itself, including one that arrives while waiting.
@@ -385,6 +387,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             "min-w-28",
             playing && "border-primary/35 text-correct [&_svg]:animate-pulse",
           )}
+          disabled={!current}
           title="다시 듣기 (R · 입력 중에는 Alt+R)"
           onPointerDown={keepKeyboard}
           onClick={() => index !== null && play(index)}
@@ -415,6 +418,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
         <span className="shrink-0 text-xs text-muted-foreground">싱크</span>
         <Slider
           aria-label="싱크 조절"
+          disabled={!current}
           min={-SYNC_RANGE}
           max={SYNC_RANGE}
           step={0.1}

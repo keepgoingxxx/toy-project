@@ -20,8 +20,17 @@ type Stored = Progress & { sentenceCount: SentenceCount };
 const key = (videoId: string) => `dictation-progress:${videoId}`;
 const CHANGE = "dictation-progress-change";
 
+// Keep practice usable for the current tab when storage is blocked or full.
+const temporary = new Map<string, string>();
+
 /** Raw stored value; a string so React can compare snapshots cheaply. */
-export const storedProgress = (videoId: string) => localStorage.getItem(key(videoId));
+export function storedProgress(videoId: string) {
+  try {
+    return temporary.get(videoId) ?? localStorage.getItem(key(videoId));
+  } catch {
+    return null;
+  }
+}
 
 export function subscribeProgress(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -34,15 +43,20 @@ export function subscribeProgress(onChange: () => void) {
 const empty = (): Progress => ({ pos: 0, results: [] });
 
 export function readProgress(videoId: string, sentenceCount: SentenceCount): Progress {
+  return parseProgress(storedProgress(videoId), sentenceCount);
+}
+
+export function parseProgress(raw: string | null, sentenceCount: SentenceCount): Progress {
   try {
-    const stored = JSON.parse(localStorage.getItem(key(videoId)) ?? "null") as Stored | null;
+    const stored = JSON.parse(raw ?? "null") as Stored | null;
     // A changed caption file means the saved sentence positions no longer line up.
     if (!stored || stored.sentenceCount !== sentenceCount || !Array.isArray(stored.results)) return empty();
-    const pos = Math.max(0, stored.pos);
+    if (!Number.isSafeInteger(stored.pos) || stored.pos < 0) return empty();
+    const pos = Math.min(stored.pos, stored.results.length);
     return {
       pos: sentenceCount === null ? pos : Math.min(pos, sentenceCount),
       results: stored.results,
-      ...(typeof stored.at === "number" ? { at: stored.at } : {}),
+      ...(typeof stored.at === "number" && Number.isFinite(stored.at) && stored.at >= 0 ? { at: stored.at } : {}),
     };
   } catch {
     return empty();
@@ -51,7 +65,13 @@ export function readProgress(videoId: string, sentenceCount: SentenceCount): Pro
 
 function write(videoId: string, sentenceCount: SentenceCount, progress: Progress): Progress {
   const stored: Stored = { ...progress, sentenceCount };
-  localStorage.setItem(key(videoId), JSON.stringify(stored));
+  const raw = JSON.stringify(stored);
+  try {
+    localStorage.setItem(key(videoId), raw);
+    temporary.delete(videoId);
+  } catch {
+    temporary.set(videoId, raw);
+  }
   window.dispatchEvent(new Event(CHANGE));
   return progress;
 }

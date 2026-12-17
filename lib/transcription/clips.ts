@@ -84,6 +84,7 @@ export function clipSentences(answer: ClipAnswer, index: number, durationSec: nu
   return raw
     .map((s) => (relative ? { ...s, start: s.start + from, end: s.end + from } : s))
     .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end))
+    .filter((s) => round(s.start) < end && s.end > 0)
     .filter((s) => s.start >= at - EDGE_SLACK_SEC && s.start < until + EDGE_SLACK_SEC)
     .sort((a, b) => a.start - b.start)
     .map(toSentence)
@@ -95,6 +96,9 @@ const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9' ]/g, "").s
 
 /** The same sentence heard by two neighbouring clips, possibly cut differently at the edge. */
 function sameSentence(a: PracticeSentence, b: PracticeSentence) {
+  // A later repeat (e.g. another "Yes.") is a separate exercise.
+  // Exclude unrelated times before normalizing the two sentences.
+  if (b.start > a.end + EDGE_SLACK_SEC) return false;
   const x = words(a.text);
   const y = words(b.text);
   return x === y || (Math.min(x.length, y.length) >= 12 && (x.includes(y) || y.includes(x)));
@@ -110,7 +114,7 @@ export function joinClips(clips: PracticeSentence[][]): PracticeSentence[] {
     const tail = out.slice(-2);
     const lastStart = out.at(-1)?.start ?? -Infinity;
     for (const s of clip) {
-      if (tail.some((t) => sameSentence(t, s)) || s.start < lastStart) continue;
+      if (s.start < lastStart || tail.some((t) => sameSentence(t, s))) continue;
       out.push(s);
     }
   }

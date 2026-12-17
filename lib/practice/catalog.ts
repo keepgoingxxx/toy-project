@@ -70,8 +70,8 @@ function readyPart(row: VideoRow) {
   return { ready, complete, pending };
 }
 
-function summary(row: VideoRow, sentenceCount: number): VideoSummary {
-  const { ready, complete, pending } = readyPart(row);
+function summary(row: VideoRow, sentenceCount: number, part: ReturnType<typeof readyPart>): VideoSummary {
+  const { ready, complete, pending } = part;
   return {
     id: row.id,
     title: row.title,
@@ -107,23 +107,41 @@ export async function listVideos(): Promise<VideoSummary[]> {
   if (error) console.error("Could not list user videos", error);
   const rows = ((data ?? []) as VideoRow[]).filter((row) => !VIDEOS.some((v) => v.id === row.id));
 
-  // Finished videos show "n / N", so they need the count after boundary duplicates are dropped.
-  const finished = rows.filter((row) => readyPart(row).complete).map((row) => row.id);
-  const exact = new Map<string, number>();
-  if (finished.length) {
-    const { data: clips } = await supabase
+  const added = rows.map((row) => {
+    const part = readyPart(row);
+    const count = part.ready.reduce((n, c) => n + c.sentence_count, 0);
+    return summary(row, count, part);
+  });
+
+  // Only multiple nonempty clips can have duplicates at a boundary.
+  const finished = added.filter((v, i) => v.complete && rows[i].user_video_clips.filter((c) => c.sentence_count > 0).length > 1);
+  // Bound URL length and keep each query below the row limit (at most 11 clips/video).
+  const batchSize = 50;
+  for (let offset = 0; offset < finished.length; offset += batchSize) {
+    const batch = finished.slice(offset, offset + batchSize);
+    const { data: clips, error: clipError } = await supabase
       .from("user_video_clips")
       .select("video_id, idx, sentences")
-      .in("video_id", finished)
+      .in("video_id", batch.map((v) => v.id))
       .order("idx");
-    for (const id of finished) {
-      const own = (clips ?? []).filter((c) => c.video_id === id).map((c) => c.sentences as PracticeSentence[]);
-      exact.set(id, joinClips(own).length);
+    if (clipError) {
+      console.error("Could not count merged sentences", clipError);
+      continue;
+    }
+    const grouped = new Map<string, PracticeSentence[][]>();
+    for (const clip of clips ?? []) {
+      const group = grouped.get(clip.video_id) ?? [];
+      group.push(clip.sentences as PracticeSentence[]);
+      grouped.set(clip.video_id, group);
+    }
+    for (const video of batch) {
+      const group = grouped.get(video.id);
+      // A partial response must not replace the metadata count with a truncated one.
+      if (group && group.reduce((sum, clip) => sum + clip.length, 0) === video.sentenceCount) {
+        video.sentenceCount = joinClips(group).length;
+      }
     }
   }
-  const added = rows.map((row) =>
-    summary(row, exact.get(row.id) ?? readyPart(row).ready.reduce((n, c) => n + c.sentence_count, 0)),
-  );
   return [...VIDEOS.map(prepared), ...added];
 }
 
@@ -140,6 +158,7 @@ export async function getVideo(id: string): Promise<{ video: VideoSummary; sente
   if (error) throw error;
   if (!data) return null;
   const row = data as VideoRow;
-  const sentences = joinClips(readyPart(row).ready.map((c) => c.sentences ?? []));
-  return { video: summary(row, sentences.length), sentences };
+  const part = readyPart(row);
+  const sentences = joinClips(part.ready.map((c) => c.sentences ?? []));
+  return { video: summary(row, sentences.length, part), sentences };
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { correctCount, progressStatus, readProgress, restartProgress, saveResult } from "./progress";
 
@@ -82,4 +82,25 @@ describe("AI가 만든 영상의 진행", () => {
     saveResult("ai", null, 0, right, 4.5);
     expect(restartProgress("ai", null)).toEqual({ pos: 0, results: [right] });
   });
+});
+
+test("기기 저장소가 차단돼도 현재 탭에서 이어서 풀 수 있다", () => {
+  const fail = () => { throw new DOMException("blocked", "SecurityError"); };
+  const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(fail);
+  const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(fail);
+  try {
+    expect(readProgress("blocked", 3).pos).toBe(0);
+    saveResult("blocked", 3, 0, right);
+    expect(readProgress("blocked", 3)).toEqual({ pos: 1, results: [right] });
+  } finally {
+    get.mockRestore();
+    set.mockRestore();
+  }
+  saveResult("blocked", 3, 1, wrong);
+  expect(readProgress("blocked", 3).results).toEqual([right, wrong]);
+});
+
+test("저장된 위치가 숫자가 아니면 처음부터 연습한다", () => {
+  localStorage.setItem("dictation-progress:v1", JSON.stringify({ sentenceCount: 3, results: [], pos: "oops" }));
+  expect(readProgress("v1", 3)).toEqual({ pos: 0, results: [] });
 });

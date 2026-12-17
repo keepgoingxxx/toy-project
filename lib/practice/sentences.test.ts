@@ -108,3 +108,12 @@ describe("buildSentences", () => {
     expect(buildSentences(cues).map((s) => s.text)).toEqual(["Thank you"]);
   });
 });
+
+test("원본 자막이 겹치면 다음 자막의 첫 단어를 앞 문장에서 재생하지 않는다", () => {
+  const result = buildSentences([
+    { start: 418, end: 421, text: "First." },
+    { start: 420, end: 423, text: "Second." },
+  ]);
+  expect(result[0].end).toBeCloseTo(420);
+  expect(result[1].start).toBe(420);
+});
