@@ -104,3 +104,10 @@ test("저장된 위치가 숫자가 아니면 처음부터 연습한다", () => 
   localStorage.setItem("dictation-progress:v1", JSON.stringify({ sentenceCount: 3, results: [], pos: "oops" }));
   expect(readProgress("v1", 3)).toEqual({ pos: 0, results: [] });
 });
+
+test("잘못 저장된 오답 목록은 제외하고 나머지 기록을 유지한다", () => {
+  localStorage.setItem("dictation-progress:v1", JSON.stringify({
+    sentenceCount: 2, pos: 2, results: [right, { ...wrong, missed: {} }, right],
+  }));
+  expect(readProgress("v1", 2)).toEqual({ pos: 2, results: [right, null] });
+});

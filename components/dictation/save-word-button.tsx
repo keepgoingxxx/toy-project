@@ -63,11 +63,10 @@ export function SaveWordButton({ entry, className }: { entry: NewSavedWord; clas
   const toggle = async () => {
     setBusy(true);
     try {
-      if (saved === null) setState({ key, saved: await addSavedWord(entry) });
-      else {
-        await removeSavedWord(saved);
-        setState({ key, saved: null });
-      }
+      const next = saved === null ? await addSavedWord(entry) : null;
+      if (saved !== null) await removeSavedWord(saved);
+      // A different word may have finished loading while this request was in flight.
+      setState((current) => current?.key === key ? { key, saved: next } : current);
     } catch (e) {
       console.warn("Could not update the word list.", e);
     } finally {
