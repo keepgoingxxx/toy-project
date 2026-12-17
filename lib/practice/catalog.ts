@@ -142,7 +142,7 @@ export async function listVideos(): Promise<VideoSummary[]> {
       }
     }
   }
-  return [...VIDEOS.map(prepared), ...added];
+  return [...VIDEOS.filter((video) => !video.hiddenFromHome).map(prepared), ...added];
 }
 
 /** One video's summary and the sentences made so far, in order. */

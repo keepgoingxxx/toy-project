@@ -9,11 +9,13 @@ export type PracticeVideo = {
   channel: string;
   durationSec: number;
   sentences: PracticeSentence[];
+  hiddenFromHome?: boolean;
 };
 
 export const VIDEOS: PracticeVideo[] = [
   {
     id: "_QdPW8JrYzQ",
+    hiddenFromHome: true,
     title: "This Is What Happens When You Reply to Spam Email",
     channel: "TED",
     durationSec: 589,

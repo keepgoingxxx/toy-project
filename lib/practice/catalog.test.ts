@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 
-import { listVideos } from "./catalog";
+import { getVideo, listVideos } from "./catalog";
 
 const { from } = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }) }));
@@ -44,4 +44,13 @@ test("추가 조회 실패가 완료 영상의 문장 수를 0으로 덮어쓰�
   } finally {
     log.mockRestore();
   }
+});
+
+test("숨긴 영상은 홈에서만 제외하고 기존 연습 링크는 유지한다", async () => {
+  const id = "_QdPW8JrYzQ";
+  mockRows([video(id, [3])]);
+  const ids = (await listVideos()).map((v) => v.id);
+  expect(ids).not.toContain(id);
+  expect(ids).toContain("eIho2S0ZahI");
+  expect((await getVideo(id))?.video.id).toBe(id);
 });
