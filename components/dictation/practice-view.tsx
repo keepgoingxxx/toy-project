@@ -277,7 +277,7 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
         if (index > 0) setIndex(index - 1);
       } else if ((plain || alt) && e.code === "KeyR") play(index);
       else if ((plain || alt) && e.code === "KeyX") setSlow(true);
-      else if ((plain || alt) && e.code === "KeyC") setSlow(false);
+      else if ((plain || alt) && e.code === "KeyV") setSlow(false);
       else handled = false;
       if (handled) e.preventDefault();
     };
@@ -364,7 +364,7 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
           variant="outline"
           pressed={slow}
           onPressedChange={setSlow}
-          title="느리게 X · 보통 속도 C (입력 중에는 Alt+X, Alt+C)"
+          title="느리게 X · 보통 속도 V (입력 중에는 Alt+X, Alt+V)"
           onPointerDown={keepKeyboard}
           className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
         >
