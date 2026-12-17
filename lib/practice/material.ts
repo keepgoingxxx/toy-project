@@ -1,6 +1,7 @@
 /** g: in-context meaning per word, null where a phrase covers it. ph: [word indices, meaning]. */
 export type Meanings = { g: (string | null)[]; ph: [number[], string][] };
-export type PracticeSentence = { text: string; start: number; end: number; meanings: Meanings };
+/** ko: Korean translation of the whole sentence, shown by the Korean-meaning hint. */
+export type PracticeSentence = { text: string; start: number; end: number; meanings: Meanings; ko: string };
 
 export const sentenceWords = (text: string) => text.split(" ");
 

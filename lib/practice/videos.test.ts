@@ -41,6 +41,10 @@ describe.each(VIDEOS.map((v) => [v.id, v] as const))("연습 영상 %s", (id, vi
     );
     expect(missing).toEqual([]);
   });
+
+  test("모든 문장에 한글 해석이 있다", () => {
+    expect(video.sentences.filter((s) => !s.ko.trim()).map((s) => s.text)).toEqual([]);
+  });
 });
 
 test("영상 길이는 분:초로 보여 준다", () => {
