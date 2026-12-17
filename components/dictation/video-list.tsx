@@ -71,7 +71,7 @@ export function VideoList({ videos }: { videos: VideoSummary[] }) {
           <ItemContent className="min-w-0">
             <ItemTitle className="line-clamp-2 text-[15px] leading-snug">{video.title}</ItemTitle>
             <ItemDescription className="text-[13px]">
-              {video.channel} · {video.complete ? `문장 ${video.sentenceCount}개` : "스크립트 만드는 중"}
+              {video.channel} · {video.complete ? `문장 ${video.sentenceCount}개` : "연습하면서 이어서 준비돼요"}
             </ItemDescription>
             <VideoProgress video={video} />
           </ItemContent>

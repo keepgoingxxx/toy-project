@@ -469,14 +469,14 @@ function NextClipStatus({ videoId, growth, retry }: { videoId: string; growth: G
     <>
       <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" aria-live="polite" role={failed ? "alert" : undefined}>
         <span className="text-[15px] font-semibold">
-          {failed ? "다음 문장을 만들지 못했어요" : needsLogin ? "다음 부분이 아직 없어요" : "다음 문장을 만드는 중이에요"}
+          {failed ? "다음 문장을 준비하지 못했어요" : needsLogin ? "여기까지 준비된 문장을 모두 연습했어요" : "다음 문장을 준비하고 있어요"}
         </span>
         <span className="text-[13px] text-muted-foreground">
           {needsLogin
-            ? "로그인하면 다음 부분을 이어서 만들 수 있어요."
+            ? "로그인하면 다음 문장을 이어서 준비할 수 있어요."
             : failed
               ? FAILURE[pending?.failure ?? "error"]
-              : `${formatDuration(growth.madeUntilSec)} 다음 부분이에요. 잠시만 기다려 주세요.`}
+              : `영상 ${formatDuration(growth.madeUntilSec)}까지 연습했어요. 이어지는 문장이 곧 준비돼요.`}
         </span>
       </div>
       <BottomBar>

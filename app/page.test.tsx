@@ -58,11 +58,11 @@ test("끝낸 영상에는 완료 · 맞힌 문장 n / N이 보인다", () => {
   expect(within(item()).queryByRole("progressbar")).not.toBeInTheDocument();
 });
 
-test("끝까지 만들어지기 전의 영상은 문장 수 대신 스크립트 만드는 중과 시간 기준 진행이 보인다", () => {
+test("끝까지 만들어지기 전의 영상은 문장 수 대신 연습하면서 이어서 준비된다는 안내와 시간 기준 진행이 보인다", () => {
   saveResult(video.id, null, 0, right, 200);
   const growing = summary({ aiMade: true, complete: false, sentenceCount: 30, madeUntilSec: 240 });
   render(<VideoList videos={[growing]} />);
-  expect(within(item()).getByText("TED · 스크립트 만드는 중")).toBeInTheDocument();
+  expect(within(item()).getByText("TED · 연습하면서 이어서 준비돼요")).toBeInTheDocument();
   expect(within(item()).getByRole("progressbar")).toBeInTheDocument();
   expect(within(item()).getByText("3:20 / 9:49")).toBeInTheDocument();
 });
