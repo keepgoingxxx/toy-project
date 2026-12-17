@@ -70,7 +70,7 @@ export function WatchView({ video }: Props) {
       </div>
 
       {!unavailable && status === "new" && (
-        <div className="flex flex-col gap-3 rounded-3xl bg-muted p-4">
+        <div className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8">
           <ol className="flex flex-col gap-2.5">
             {["자막 없이 끝까지 봅니다.", `${timed ? "문장을" : `문장 ${n}개를`} 처음부터 하나씩 다시 듣고, 들은 그대로 입력합니다.`].map(
               (step, i) => (
@@ -90,7 +90,7 @@ export function WatchView({ video }: Props) {
       )}
 
       {!unavailable && progress && status !== "new" && (
-        <div className="flex flex-col gap-3 rounded-3xl bg-muted p-4">
+        <div className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8">
           <div className="flex items-baseline justify-between gap-3 tabular-nums">
             <span className="text-[15px] font-semibold">
               {status === "done"

@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", pretendard.variable)}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col bg-[radial-gradient(70rem_28rem_at_50%_-8rem,color-mix(in_oklab,var(--primary)_10%,transparent),transparent)] bg-no-repeat">
         <SiteHeader />
         {children}
       </body>

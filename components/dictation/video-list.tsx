@@ -48,15 +48,15 @@ function VideoProgress({ video }: { video: VideoSummary }) {
 
 export function VideoList({ videos }: { videos: VideoSummary[] }) {
   return (
-    <ItemGroup className="-mx-2 gap-0.5">
+    <ItemGroup className="gap-3">
       {videos.map((video) => (
         <Item
           key={video.id}
           size="xs"
-          className="items-start rounded-2xl p-2 hover:bg-muted"
+          className="items-start rounded-3xl bg-card p-2.5 shadow-xs ring-1 ring-foreground/8 transition hover:-translate-y-px hover:shadow-md hover:ring-primary/30"
           render={<Link href={`/videos/${video.id}`} />}
         >
-          <ItemMedia className="relative aspect-video w-32 overflow-hidden rounded-[var(--radius)] bg-muted">
+          <ItemMedia className="relative aspect-video w-32 overflow-hidden rounded-2xl bg-muted">
             <Image
               src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
               alt=""

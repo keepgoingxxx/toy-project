@@ -467,7 +467,7 @@ function NextClipStatus({ videoId, growth, retry }: { videoId: string; growth: G
 
   return (
     <>
-      <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" aria-live="polite" role={failed ? "alert" : undefined}>
+      <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8" aria-live="polite" role={failed ? "alert" : undefined}>
         <span className="text-[15px] font-semibold">
           {failed ? "다음 문장을 준비하지 못했어요" : needsLogin ? "여기까지 준비된 문장을 모두 연습했어요" : "다음 문장을 준비하고 있어요"}
         </span>
