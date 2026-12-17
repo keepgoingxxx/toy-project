@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
+import { saveAccountResult } from "@/lib/practice/account-results";
 import { saveResult } from "@/lib/practice/progress";
 import type { PracticeVideo } from "@/lib/practice/videos";
 import { cn } from "@/lib/utils";
@@ -60,6 +61,7 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
         ? { correct: next.grade.correct, missed: next.grade.missed, hint: hintUsed, revealed: false }
         : { correct: false, missed: [], hint: hintUsed, revealed: true };
     saveResult(video.id, video.sentences.length, index, result);
+    void saveAccountResult(video.id, index, sentence.text, result);
     inputRef.current?.blur();
     onDone();
   };
@@ -202,11 +204,15 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
   const player = useRef<PlayerHandle>(null);
   const resultPath = `/videos/${video.id}/result`;
 
+  // `?s=<index>` (from the missed-sentence page) opens that sentence directly.
+  const startParam = useSearchParams().get("s");
+  const start = startParam !== null && /^\d+$/.test(startParam) && Number(startParam) < n ? Number(startParam) : null;
+
   // Start from the saved next sentence once this device's progress is read.
-  if (index === null && progress && progress.pos < n) setIndex(progress.pos);
+  if (index === null && progress && (start ?? progress.pos) < n) setIndex(start ?? progress.pos);
   useEffect(() => {
-    if (index === null && progress && progress.pos >= n) router.replace(resultPath);
-  }, [index, progress, n, router, resultPath]);
+    if (index === null && progress && start === null && progress.pos >= n) router.replace(resultPath);
+  }, [index, progress, start, n, router, resultPath]);
 
   const rate = slow ? SLOW_RATE : 1;
   const play = (i: number, shift = sync) => {

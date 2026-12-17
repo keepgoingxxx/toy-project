@@ -19,7 +19,7 @@ import { useProgress } from "./use-progress";
 
 type Props = { video: Omit<PracticeVideo, "sentences">; sentences: string[] };
 
-function MarkedSentence({ text, missed }: { text: string; missed: number[] }) {
+export function MarkedSentence({ text, missed }: { text: string; missed: number[] }) {
   return (
     <p lang="en" className="text-[15px] leading-normal">
       {sentenceWords(text).map((word, i) => {

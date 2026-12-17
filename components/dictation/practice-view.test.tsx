@@ -6,7 +6,11 @@ import { VIDEOS } from "@/lib/practice/videos";
 
 import { PracticeView } from "./practice-view";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/lib/practice/account-results", () => ({ saveAccountResult: vi.fn() }));
 
 const video = VIDEOS[0];
 const first = video.sentences[0];
