@@ -1,0 +1,78 @@
+"use client";
+
+import { CircleCheckIcon } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Progress } from "@/components/ui/progress";
+import { correctCount, progressStatus } from "@/lib/practice/progress";
+import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
+
+import { useProgress } from "./use-progress";
+
+type VideoSummary = Omit<PracticeVideo, "sentences"> & { sentenceCount: number };
+
+function VideoProgress({ video }: { video: VideoSummary }) {
+  const progress = useProgress(video.id, video.sentenceCount);
+  if (!progress) return null;
+  const status = progressStatus(progress, video.sentenceCount);
+  if (status === "doing") {
+    return (
+      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+        <Progress
+          value={(progress.pos / video.sentenceCount) * 100}
+          aria-label="받아쓰기 진행"
+          className="w-28 [&_[data-slot=progress-track]]:h-1"
+        />
+        <span>
+          {progress.pos} / {video.sentenceCount}
+        </span>
+      </div>
+    );
+  }
+  if (status === "done") {
+    return (
+      <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+        <CircleCheckIcon className="size-3.5 text-correct" aria-hidden />
+        완료 · 맞힌 문장 {correctCount(progress)} / {video.sentenceCount}
+      </div>
+    );
+  }
+  return null;
+}
+
+export function VideoList({ videos }: { videos: VideoSummary[] }) {
+  return (
+    <ItemGroup className="-mx-2 gap-0.5">
+      {videos.map((video) => (
+        <Item
+          key={video.id}
+          size="xs"
+          className="items-start rounded-2xl p-2 hover:bg-muted"
+          render={<Link href={`/videos/${video.id}`} />}
+        >
+          <ItemMedia className="relative aspect-video w-32 overflow-hidden rounded-[var(--radius)] bg-muted">
+            <Image
+              src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+              alt=""
+              fill
+              sizes="128px"
+              className="object-cover"
+            />
+            <span className="absolute right-1.5 bottom-1.5 rounded-full bg-black/70 px-1.5 py-px text-[11px] font-medium text-white tabular-nums">
+              {formatDuration(video.durationSec)}
+            </span>
+          </ItemMedia>
+          <ItemContent className="min-w-0">
+            <ItemTitle className="line-clamp-2 text-[15px] leading-snug">{video.title}</ItemTitle>
+            <ItemDescription className="text-[13px]">
+              {video.channel} · 문장 {video.sentenceCount}개
+            </ItemDescription>
+            <VideoProgress video={video} />
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}

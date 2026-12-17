@@ -1,0 +1,83 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+
+import { readProgress } from "@/lib/practice/progress";
+import { VIDEOS } from "@/lib/practice/videos";
+
+import { PracticeView } from "./practice-view";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+
+const video = VIDEOS[0];
+const first = video.sentences[0];
+const n = video.sentences.length;
+
+beforeEach(() => localStorage.clear());
+
+const input = () => screen.getByRole("textbox", { name: "들은 문장" });
+const confirmButton = () => screen.getByRole("button", { name: "확인" });
+
+test("입력이 비어 있거나 공백뿐이면 확인을 누를 수 없다", () => {
+  render(<PracticeView video={video} />);
+  expect(confirmButton()).toBeDisabled();
+  fireEvent.change(input(), { target: { value: "   " } });
+  expect(confirmButton()).toBeDisabled();
+  fireEvent.change(input(), { target: { value: "hello" } });
+  expect(confirmButton()).toBeEnabled();
+});
+
+test("Enter는 확인과 같고, 한글 조합을 끝내는 Enter는 확인으로 처리하지 않는다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.change(input(), { target: { value: first.text } });
+  fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+  expect(screen.queryByText("정답이에요")).not.toBeInTheDocument();
+  fireEvent.keyDown(input(), { key: "Enter" });
+  expect(screen.getByText("정답이에요")).toBeInTheDocument();
+});
+
+test("맞으면 정답 문장을 보여 주고, 힌트를 썼다면 힌트 사용 배지를 붙이며, 결과와 다음 위치를 저장한다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.click(screen.getByRole("button", { name: "힌트" }));
+  expect(screen.getByRole("button", { name: "힌트" })).toBeDisabled();
+  fireEvent.change(input(), { target: { value: first.text.toUpperCase() } });
+  fireEvent.click(confirmButton());
+  expect(screen.getByText("힌트 사용")).toBeInTheDocument();
+  expect(readProgress(video.id, n)).toEqual({
+    pos: 1,
+    results: [{ correct: true, missed: [], hint: true, revealed: false }],
+  });
+});
+
+test("확인 뒤에는 다음 문장만 남고 다시 확인할 수 없다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.change(input(), { target: { value: "wrong words" } });
+  fireEvent.click(confirmButton());
+  expect(screen.getByText("아쉬워요")).toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "확인" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "정답 보기" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "다음 문장" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "다시 듣기" })).toBeInTheDocument();
+});
+
+test("정답 보기는 입력 없이 정답 문장을 보여 주고 틀린 문장으로 센다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.click(screen.getByRole("button", { name: "정답 보기" }));
+  expect(screen.getByText("정답을 확인했어요")).toBeInTheDocument();
+  expect(readProgress(video.id, n).results[0]).toEqual({ correct: false, missed: [], hint: false, revealed: true });
+});
+
+test("정답 문장의 단어를 누르면 이 문장에서의 뜻이 나오고, 다시 누르면 선택이 풀린다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.click(screen.getByRole("button", { name: "정답 보기" }));
+  const empty = "단어를 누르면 이 문장에서의 뜻을 볼 수 있어요";
+  expect(screen.getByText(empty)).toBeInTheDocument();
+
+  const words = screen.getAllByRole("button", { pressed: false });
+  const last = words[words.length - 1];
+  fireEvent.click(last);
+  expect(last).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByText(empty)).not.toBeInTheDocument();
+  fireEvent.click(last);
+  expect(screen.getByText(empty)).toBeInTheDocument();
+});

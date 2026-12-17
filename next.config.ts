@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    // Practice video thumbnails come from YouTube's own image host.
+    remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
+  },
 };
 
 export default nextConfig;

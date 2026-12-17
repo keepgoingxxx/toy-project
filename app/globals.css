@@ -128,3 +128,16 @@
     @apply font-sans;
   }
 }
+/* Right-answer accents. The dark primary is tuned for button fills, so it is
+   mixed toward foreground to stay legible as text and icons in both themes. */
+@utility text-correct {
+  color: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+}
+
+/* A missed word in the answer sentence. */
+@utility missed-word {
+  font-weight: 600;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
