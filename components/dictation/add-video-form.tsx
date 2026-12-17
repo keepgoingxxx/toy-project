@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
 import { type AddVideoError, addVideo } from "@/app/videos/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -23,54 +24,59 @@ const MESSAGES: Record<AddVideoError, string> = {
  * Loads the video in a player that never plays, only to learn its length and
  * whether YouTube lets other sites embed it. Resolves to null when it can't.
  */
-async function probeDuration(videoId: string): Promise<number | null> {
+async function probeDuration(videoId: string, signal: AbortSignal): Promise<number | null> {
   const YT = await loadApi();
+  if (signal.aborted) return null;
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:-10000px;top:0;width:320px;height:180px;";
   const el = document.createElement("div");
   host.append(el);
   document.body.append(host);
-  return new Promise((resolve) => {
-    let done = false;
-    let player: { getDuration(): number; destroy(): void } | null = null;
-    const finish = (value: number | null) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timeout);
-      player?.destroy();
-      host.remove();
-      resolve(value);
-    };
-    const timeout = setTimeout(() => finish(null), 15_000);
-    player = new YT.Player(el, {
-      videoId,
-      width: "320",
-      height: "180",
-      playerVars: { origin: window.location.origin },
-      events: {
-        onReady: () => {
-          // The length can arrive a moment after the player is ready.
-          let tries = 0;
-          const read = () => {
-            const seconds = player?.getDuration() ?? 0;
-            if (seconds > 0 || tries++ > 20) finish(seconds > 0 ? seconds : null);
-            else setTimeout(read, 150);
-          };
-          read();
-        },
-        onError: () => finish(null),
-      },
+  let player: InstanceType<typeof YT.Player> | undefined;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let cancel: (() => void) | undefined;
+  try {
+    return await new Promise<number | null>((resolve) => {
+      const fail = () => resolve(null);
+      cancel = fail;
+      signal.addEventListener("abort", cancel, { once: true });
+      timeout = setTimeout(cancel, 15_000);
+      let tries = 0;
+      const read = () => {
+        if (signal.aborted || !host.isConnected) return;
+        try {
+          const seconds = player?.getDuration() ?? 0;
+          if (seconds > 0 && Number.isFinite(seconds)) resolve(seconds);
+          else if (++tries >= 22) fail();
+          else retry = setTimeout(read, 150);
+        } catch {
+          fail();
+        }
+      };
+      player = new YT.Player(el, {
+        videoId,
+        width: "320",
+        height: "180",
+        playerVars: { origin: window.location.origin },
+        events: { onReady: read, onError: cancel },
+      });
     });
-  });
+  } finally {
+    if (cancel) signal.removeEventListener("abort", cancel);
+    clearTimeout(timeout);
+    clearTimeout(retry);
+    try {
+      player?.destroy();
+    } finally {
+      host.remove();
+    }
+  }
 }
 
-export function AddVideoForm({ signedIn }: { signedIn: boolean }) {
-  const [input, setInput] = useState("");
-  const [error, setError] = useState<AddVideoError | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const busy = checking || pending;
+type Props = { signedIn: boolean; videos: readonly { id: string }[] };
 
+export function AddVideoForm({ signedIn, videos }: Props) {
   if (!signedIn) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8">
@@ -82,6 +88,19 @@ export function AddVideoForm({ signedIn }: { signedIn: boolean }) {
     );
   }
 
+  return <SignedInForm videos={videos} />;
+}
+
+function SignedInForm({ videos }: Pick<Props, "videos">) {
+  const router = useRouter();
+  const probe = useRef<AbortController | null>(null);
+  useEffect(() => () => probe.current?.abort(), []);
+  const [input, setInput] = useState("");
+  const [error, setError] = useState<AddVideoError | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const busy = checking || pending;
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || !input.trim()) return;
@@ -91,8 +110,16 @@ export function AddVideoForm({ signedIn }: { signedIn: boolean }) {
       setError("invalid");
       return;
     }
+    if (videos.some((video) => video.id === id)) {
+      startTransition(() => router.push(`/videos/${id}`));
+      return;
+    }
     setChecking(true);
-    const duration = await probeDuration(id).catch(() => null);
+    const controller = new AbortController();
+    probe.current = controller;
+    const duration = await probeDuration(id, controller.signal).catch(() => null);
+    if (controller.signal.aborted) return;
+    probe.current = null;
     setChecking(false);
     startTransition(async () => {
       // Success redirects to the video; only errors come back.

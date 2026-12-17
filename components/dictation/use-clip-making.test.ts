@@ -87,3 +87,16 @@ test("서버 요청이 응답하지 않아도 재시도 상태로 돌아온다",
   expect(result.current.retrying).toBe(false);
   expect(result.current.failed).toBe(true);
 });
+
+test("다음 구간이 아직 필요 없으면 조회를 멈추고 가까워지면 다시 시작한다", async () => {
+  mocks.read.mockResolvedValue({ data: { status: "making", updated_at: new Date().toISOString() } });
+  const { rerender } = renderHook((wanted) => useClipMaking("id", making, true, wanted), { initialProps: false });
+  await advance(60000);
+  expect(mocks.read).not.toHaveBeenCalled();
+  rerender(true);
+  await advance(3000);
+  expect(mocks.read).toHaveBeenCalledOnce();
+  rerender(false);
+  await advance(60000);
+  expect(mocks.read).toHaveBeenCalledOnce();
+});

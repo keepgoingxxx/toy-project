@@ -22,7 +22,7 @@ export default async function Home() {
         </p>
       </section>
       <h1 className="-mb-1 px-1 font-heading text-base font-semibold">오늘 들을 영상</h1>
-      <AddVideoForm signedIn={Boolean(data?.claims)} />
+      <AddVideoForm videos={videos} signedIn={Boolean(data?.claims)} />
       <VideoList videos={videos} />
     </PageColumn>
   );

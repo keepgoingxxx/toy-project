@@ -63,7 +63,7 @@ export function useClipMaking(videoId: string, pending: PendingClip | null, sign
     return () => clearTimeout(timer);
   }, [key, pending?.status, status]);
 
-  const making = pending?.status === "making";
+  const making = wanted && pending?.status === "making";
   useEffect(() => {
     if (!making || idx === undefined || status === "error" || status === "sending" || status === "login") return;
     let disposed = false;
