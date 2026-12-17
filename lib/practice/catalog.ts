@@ -2,7 +2,7 @@
 // users added, made clip by clip on the server (stored in Supabase, shared by all).
 
 import { createClient } from "@/lib/supabase/server";
-import { CLIP_SEC, joinClips } from "@/lib/transcription/clips";
+import { clipEndSec, joinClips } from "@/lib/transcription/clips";
 
 import type { PracticeSentence } from "./material";
 import { findVideo, VIDEOS } from "./videos";
@@ -80,7 +80,7 @@ function summary(row: VideoRow, sentenceCount: number): VideoSummary {
     sentenceCount,
     aiMade: true,
     complete,
-    madeUntilSec: Math.min(ready.length * CLIP_SEC, row.duration_sec),
+    madeUntilSec: ready.length === 0 ? 0 : Math.min(clipEndSec(ready.length - 1), row.duration_sec),
     pending,
   };
 }

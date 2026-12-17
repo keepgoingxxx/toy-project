@@ -4,6 +4,8 @@ import type { Meanings, PracticeSentence } from "@/lib/practice/material";
 export const MAX_DURATION_SEC = 600;
 /** Seconds per Gemini request; short clips keep timestamps tight and skip on-screen text. */
 export const CLIP_SEC = 60;
+/** The first clip is short so practice can start sooner; later clips are one minute each. */
+export const FIRST_CLIP_SEC = 20;
 /** Seconds heard before the clip, so its first sentence has context. */
 export const LEAD_SEC = 5;
 /** Seconds heard after the clip, so a sentence that starts inside it can be finished. */
@@ -11,13 +13,21 @@ export const TAIL_SEC = 10;
 /** Timestamps are rough; a sentence this close to an edge may belong to either clip. */
 const EDGE_SLACK_SEC = 2;
 
-export const clipCount = (durationSec: number) => Math.ceil(Math.min(durationSec, MAX_DURATION_SEC) / CLIP_SEC);
+/** Where clip `index` starts and ends on the video timeline: 0–20s, then one minute each. */
+export const clipStartSec = (index: number) => (index === 0 ? 0 : FIRST_CLIP_SEC + (index - 1) * CLIP_SEC);
+export const clipEndSec = (index: number) => FIRST_CLIP_SEC + index * CLIP_SEC;
+
+export function clipCount(durationSec: number) {
+  const end = Math.min(durationSec, MAX_DURATION_SEC);
+  return 1 + Math.ceil(Math.max(0, end - FIRST_CLIP_SEC) / CLIP_SEC);
+}
 
 /** The part of the video sent for clip `index`. */
 export function clipRange(index: number, durationSec: number) {
-  const at = index * CLIP_SEC;
+  const at = clipStartSec(index);
   const end = Math.min(durationSec, MAX_DURATION_SEC);
-  return { at, until: Math.min(end, at + CLIP_SEC), from: Math.max(0, at - LEAD_SEC), to: Math.min(end, at + CLIP_SEC + TAIL_SEC) };
+  const until = Math.min(end, clipEndSec(index));
+  return { at, until, from: Math.max(0, at - LEAD_SEC), to: Math.min(end, until + TAIL_SEC) };
 }
 
 /** What Gemini returns for one clip: sentences as tokens, each with its in-context meaning. */

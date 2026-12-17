@@ -11,16 +11,19 @@ const w = (text: string) => text.split(" ").map((word) => ({ w: word, m: `뜻:${
 
 describe("구간 나누기", () => {
   test("서버는 브라우저가 알려 준 길이와 상관없이 처음 10분까지만 전사한다", () => {
-    expect(clipCount(589)).toBe(10);
-    expect(clipCount(61)).toBe(2);
-    expect(clipCount(3600)).toBe(10);
-    expect(clipRange(9, 3600)).toEqual({ at: 540, until: 600, from: 535, to: 600 });
+    expect(clipCount(589)).toBe(11);
+    expect(clipCount(61)).toBe(3);
+    expect(clipCount(45)).toBe(2);
+    expect(clipCount(15)).toBe(1);
+    expect(clipCount(3600)).toBe(11);
+    expect(clipRange(10, 3600)).toEqual({ at: 560, until: 600, from: 555, to: 600 });
   });
 
-  test("1분 구간을 앞 5초, 뒤 10초 겹쳐 보낸다", () => {
-    expect(clipRange(0, 589)).toEqual({ at: 0, until: 60, from: 0, to: 70 });
-    expect(clipRange(3, 589)).toEqual({ at: 180, until: 240, from: 175, to: 250 });
-    expect(clipRange(9, 589)).toEqual({ at: 540, until: 589, from: 535, to: 589 });
+  test("첫 구간은 20초, 둘째는 20~80초, 그 뒤는 1분 구간을 앞 5초, 뒤 10초 겹쳐 보낸다", () => {
+    expect(clipRange(0, 589)).toEqual({ at: 0, until: 20, from: 0, to: 30 });
+    expect(clipRange(1, 589)).toEqual({ at: 20, until: 80, from: 15, to: 90 });
+    expect(clipRange(3, 589)).toEqual({ at: 140, until: 200, from: 135, to: 210 });
+    expect(clipRange(10, 589)).toEqual({ at: 560, until: 589, from: 555, to: 589 });
   });
 });
 
@@ -55,19 +58,19 @@ describe("clipSentences", () => {
   test("그 구간 안에서 시작하는 문장만 남기고 겹친 부분의 문장은 버린다", () => {
     const got = clipSentences(
       answer([
-        { start: 176, end: 179, words: w("before") },
-        { start: 200, end: 203, words: w("mine") },
-        { start: 245, end: 248, words: w("after") },
+        { start: 196, end: 199, words: w("before") },
+        { start: 220, end: 223, words: w("mine") },
+        { start: 265, end: 268, words: w("after") },
       ]),
-      3,
+      4,
       589,
     );
     expect(got.map((s) => s.text)).toEqual(["mine"]);
   });
 
   test("구간 기준 시간으로 돌아온 문장은 영상 기준 시간으로 옮긴다", () => {
-    const got = clipSentences(answer([{ start: 1, end: 3, words: w("early") }, { start: 20, end: 22, words: w("mine") }]), 3, 589);
-    expect(got).toMatchObject([{ text: "mine", start: 195, end: 197 }]);
+    const got = clipSentences(answer([{ start: 1, end: 3, words: w("early") }, { start: 20, end: 22, words: w("mine") }]), 4, 589);
+    expect(got).toMatchObject([{ text: "mine", start: 215, end: 217 }]);
   });
 
   test("소리 설명과 빈 문장은 빼고, 공백이 든 토큰은 단어마다 나눈다", () => {
