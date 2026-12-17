@@ -13,19 +13,24 @@ import { formatDuration } from "@/lib/practice/videos";
 import { useProgress } from "./use-progress";
 
 function VideoProgress({ video }: { video: VideoSummary }) {
-  const progress = useProgress(video.id, video.sentenceCount);
+  const progress = useProgress(video.id, video.aiMade ? null : video.sentenceCount);
   if (!progress) return null;
-  const status = progressStatus(progress, video.sentenceCount);
+  // Until every clip is made the total is unknown, so progress is shown in video time.
+  const status = progressStatus(progress, video.complete ? video.sentenceCount : Infinity);
   if (status === "doing") {
+    const timed = !video.complete;
+    const value = timed ? (progress.at ?? 0) / video.durationSec : progress.pos / video.sentenceCount;
     return (
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
         <Progress
-          value={(progress.pos / video.sentenceCount) * 100}
+          value={Math.min(value, 1) * 100}
           aria-label="받아쓰기 진행"
           className="w-28 [&_[data-slot=progress-track]]:h-1"
         />
         <span>
-          {progress.pos} / {video.sentenceCount}
+          {timed
+            ? `${formatDuration(progress.at ?? 0)} / ${formatDuration(video.durationSec)}`
+            : `${progress.pos} / ${video.sentenceCount}`}
         </span>
       </div>
     );
@@ -66,9 +71,9 @@ export function VideoList({ videos }: { videos: VideoSummary[] }) {
           <ItemContent className="min-w-0">
             <ItemTitle className="line-clamp-2 text-[15px] leading-snug">{video.title}</ItemTitle>
             <ItemDescription className="text-[13px]">
-              {video.channel} · {video.status === "ready" ? `문장 ${video.sentenceCount}개` : "스크립트 만드는 중"}
+              {video.channel} · {video.complete ? `문장 ${video.sentenceCount}개` : "스크립트 만드는 중"}
             </ItemDescription>
-            {video.status === "ready" && <VideoProgress video={video} />}
+            <VideoProgress video={video} />
           </ItemContent>
         </Item>
       ))}

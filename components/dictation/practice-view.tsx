@@ -14,12 +14,14 @@ import { Toggle } from "@/components/ui/toggle";
 import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveAccountResult } from "@/lib/practice/account-results";
-import { saveResult } from "@/lib/practice/progress";
-import type { PracticeVideo } from "@/lib/practice/videos";
+import type { PendingClip } from "@/lib/practice/catalog";
+import { saveResult, type SentenceCount } from "@/lib/practice/progress";
+import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
 import { cn } from "@/lib/utils";
 
 import { AnswerFeedback, type Outcome } from "./answer-feedback";
 import { BottomBar, PageColumn } from "./page-shell";
+import { FAILURE, useClipMaking } from "./use-clip-making";
 import { useProgress } from "./use-progress";
 import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
 
@@ -32,17 +34,24 @@ function keepKeyboard(e: PointerEvent) {
   if (document.activeElement instanceof HTMLTextAreaElement) e.preventDefault();
 }
 
+/** Where an AI-made video stands: it grows clip by clip while people practice. */
+export type Growth = { complete: boolean; madeUntilSec: number; pending: PendingClip | null; signedIn: boolean };
+
+/** Ask for the next clip once the current sentence is this close to the end of what is made. */
+const PREFETCH_SEC = 30;
+
 type StepProps = {
   video: PracticeVideo;
+  count: SentenceCount;
   index: number;
+  last: boolean;
   onDone: () => void;
   onNext: () => void;
 };
 
 /** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
-function SentenceStep({ video, index, onDone, onNext }: StepProps) {
+function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
-  const last = index === video.sentences.length - 1;
   const [input, setInput] = useState("");
   const [letterHint, setLetterHint] = useState(false);
   const [wordHelp, setWordHelp] = useState(false);
@@ -60,7 +69,7 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
       next.kind === "graded"
         ? { correct: next.grade.correct, missed: next.grade.missed, hint: hintUsed, revealed: false }
         : { correct: false, missed: [], hint: hintUsed, revealed: true };
-    saveResult(video.id, video.sentences.length, index, result);
+    saveResult(video.id, count, index, result, sentence.end);
     void saveAccountResult(video.id, index, sentence.text, result);
     inputRef.current?.blur();
     onDone();
@@ -207,10 +216,14 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
   );
 }
 
-export function PracticeView({ video }: { video: PracticeVideo }) {
+export function PracticeView({ video, growth }: { video: PracticeVideo; growth?: Growth }) {
   const router = useRouter();
   const n = video.sentences.length;
-  const progress = useProgress(video.id, n);
+  // AI-made videos keep their progress as sentences are added (see SentenceCount),
+  // and have no final count until every clip is made.
+  const count = growth ? null : n;
+  const total = growth && !growth.complete ? Infinity : n;
+  const progress = useProgress(video.id, count);
   const [index, setIndex] = useState<number | null>(null);
   const [slow, setSlow] = useState(false);
   // Moves every segment earlier (-) or later (+) when the captions run off the audio.
@@ -225,10 +238,18 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
   const start = startParam !== null && /^\d+$/.test(startParam) && Number(startParam) < n ? Number(startParam) : null;
 
   // Start from the saved next sentence once this device's progress is read.
-  if (index === null && progress && (start ?? progress.pos) < n) setIndex(start ?? progress.pos);
+  // Past the made sentences of a growing video, it waits there for the next clip.
+  if (index === null && progress && (start ?? progress.pos) < total) setIndex(Math.min(start ?? progress.pos, n));
   useEffect(() => {
-    if (index === null && progress && start === null && progress.pos >= n) router.replace(resultPath);
-  }, [index, progress, start, n, router, resultPath]);
+    if (index === null && progress && start === null && progress.pos >= total) router.replace(resultPath);
+  }, [index, progress, start, total, router, resultPath]);
+
+  // The sentence at `index` may not exist yet while the next clip is made.
+  const waiting = index !== null && index >= n;
+  const current = index === null ? undefined : video.sentences[index];
+  const madeUntil = growth?.madeUntilSec ?? video.durationSec;
+  const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
+  const { retry } = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
 
   const rate = slow ? SLOW_RATE : 1;
   const play = (i: number, shift = sync) => {
@@ -236,17 +257,17 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
     player.current?.playSegment(Math.max(0, s.start + shift), s.end + shift, rate);
   };
 
-  // A new sentence plays its segment once by itself.
+  // A new sentence plays its segment once by itself, including one that arrives while waiting.
   useEffect(() => {
-    if (index === null) return;
+    if (index === null || waiting) return;
     play(index);
     // Only a sentence change replays; toggling slow or sync applies to the next play.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, waiting]);
 
   const next = () => {
     if (index === null) return;
-    if (index < n - 1) setIndex(index + 1);
+    if (index < total - 1) setIndex(index + 1);
     else {
       player.current?.stop();
       router.push(resultPath);
@@ -255,6 +276,8 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
 
   const shown = index ?? 0;
   const pos = progress?.pos ?? 0;
+  const timed = total === Infinity;
+  const done = timed ? (current?.start ?? madeUntil) / video.durationSec : pos / n;
 
   return (
     <PageColumn>
@@ -266,7 +289,7 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
         >
           <XIcon />
         </Link>
-        <Progress value={(pos / n) * 100} aria-label="연습 진행" className="flex-1 [&_[data-slot=progress-track]]:h-1.5" />
+        <Progress value={Math.min(done, 1) * 100} aria-label="연습 진행" className="flex-1 [&_[data-slot=progress-track]]:h-1.5" />
         <div className="-mr-2 flex items-center">
           <Button
             variant="ghost"
@@ -278,13 +301,13 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
             <ChevronLeftIcon />
           </Button>
           <span className="min-w-14 text-center text-[13px] text-muted-foreground tabular-nums">
-            {shown + 1} / {n}
+            {timed ? `${shown + 1}번째` : `${shown + 1} / ${n}`}
           </span>
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label="다음 문장으로"
-            disabled={index === null || index >= n - 1}
+            disabled={index === null || index >= Math.min(n, total) - 1}
             onClick={() => index !== null && setIndex(index + 1)}
           >
             <ChevronRightIcon />
@@ -362,15 +385,72 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
       </div>
       <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
 
-      {index !== null && (
-        <SentenceStep
-          key={index}
-          video={video}
-          index={index}
-          onDone={() => player.current?.stop()}
-          onNext={next}
-        />
+      {waiting && growth ? (
+        <NextClipStatus videoId={video.id} growth={growth} retry={retry} />
+      ) : (
+        index !== null && (
+          <SentenceStep
+            key={index}
+            video={video}
+            count={count}
+            index={index}
+            last={index === total - 1}
+            onDone={() => player.current?.stop()}
+            onNext={next}
+          />
+        )
       )}
     </PageColumn>
+  );
+}
+
+/** Shown in place of the input while the next sentence of a growing video is not made yet. */
+function NextClipStatus({ videoId, growth, retry }: { videoId: string; growth: Growth; retry: () => Promise<void> }) {
+  const router = useRouter();
+  const [retrying, setRetrying] = useState(false);
+  const { pending, signedIn } = growth;
+  const failed = pending?.status === "failed";
+  const needsLogin = !signedIn && pending?.status !== "making";
+
+  return (
+    <>
+      <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" aria-live="polite" role={failed ? "alert" : undefined}>
+        <span className="text-[15px] font-semibold">
+          {failed ? "다음 문장을 만들지 못했어요" : needsLogin ? "다음 부분이 아직 없어요" : "다음 문장을 만드는 중이에요"}
+        </span>
+        <span className="text-[13px] text-muted-foreground">
+          {needsLogin
+            ? "로그인하면 다음 부분을 이어서 만들 수 있어요."
+            : failed
+              ? FAILURE[pending?.failure ?? "error"]
+              : `${formatDuration(growth.madeUntilSec)} 다음 부분이에요. 잠시만 기다려 주세요.`}
+        </span>
+      </div>
+      <BottomBar>
+        {needsLogin ? (
+          <Link
+            href={`/auth/login?next=${encodeURIComponent(`/videos/${videoId}/practice`)}`}
+            className={cn(buttonVariants({ size: "lg" }), "flex-1")}
+          >
+            로그인
+          </Link>
+        ) : failed ? (
+          <Button
+            size="lg"
+            className="flex-1"
+            disabled={retrying}
+            onClick={async () => {
+              setRetrying(true);
+              await retry();
+              router.refresh();
+              setRetrying(false);
+            }}
+          >
+            <RotateCcwIcon data-icon="inline-start" />
+            다시 시도
+          </Button>
+        ) : null}
+      </BottomBar>
+    </>
   );
 }

@@ -62,6 +62,7 @@ test("맞으면 정답 문장을 보여 주고, 힌트를 썼다면 힌트 사�
   expect(readProgress(video.id, n)).toEqual({
     pos: 1,
     results: [{ correct: true, missed: [], hint: true, revealed: false }],
+    at: first.end,
   });
 });
 

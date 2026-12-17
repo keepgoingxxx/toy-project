@@ -16,18 +16,22 @@ import { BottomBar, PageColumn } from "./page-shell";
 import { useProgress } from "./use-progress";
 import { YouTubePlayer } from "./youtube-player";
 
-type Props = { video: Omit<PracticeVideo, "sentences"> & { sentenceCount: number; aiMade?: boolean } };
+type Props = { video: Omit<PracticeVideo, "sentences"> & { sentenceCount: number; aiMade: boolean; complete: boolean } };
 
 export function WatchView({ video }: Props) {
   const router = useRouter();
   const [unavailable, setUnavailable] = useState(false);
   const n = video.sentenceCount;
-  const progress = useProgress(video.id, n);
-  const status = progress && progressStatus(progress, n);
+  // AI-made videos grow clip by clip; until complete their total is unknown,
+  // so progress is shown in video time.
+  const count = video.aiMade ? null : n;
+  const timed = !video.complete;
+  const progress = useProgress(video.id, count);
+  const status = progress && progressStatus(progress, video.complete ? n : Infinity);
   const practice = `/videos/${video.id}/practice`;
 
   const restart = () => {
-    restartProgress(video.id, n);
+    restartProgress(video.id, count);
     router.push(practice);
   };
 
@@ -57,7 +61,8 @@ export function WatchView({ video }: Props) {
       <div>
         <h1 className="font-heading text-xl leading-snug font-semibold tracking-tight">{video.title}</h1>
         <p className="mt-1 text-[13px] text-muted-foreground">
-          {video.channel} · {formatDuration(video.durationSec)} · 문장 {n}개
+          {video.channel} · {formatDuration(video.durationSec)}
+          {video.complete && ` · 문장 ${n}개`}
         </p>
         {video.aiMade && (
           <p className="mt-1 text-[13px] text-muted-foreground">AI가 받아 적은 스크립트라 실제 말과 다를 수 있어요</p>
@@ -67,7 +72,7 @@ export function WatchView({ video }: Props) {
       {!unavailable && status === "new" && (
         <div className="flex flex-col gap-3 rounded-3xl bg-muted p-4">
           <ol className="flex flex-col gap-2.5">
-            {["자막 없이 끝까지 봅니다.", `문장 ${n}개를 처음부터 하나씩 다시 듣고, 들은 그대로 입력합니다.`].map(
+            {["자막 없이 끝까지 봅니다.", `${timed ? "문장을" : `문장 ${n}개를`} 처음부터 하나씩 다시 듣고, 들은 그대로 입력합니다.`].map(
               (step, i) => (
                 <li key={step} className="flex items-start gap-2.5">
                   <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-background text-xs font-semibold">
@@ -88,13 +93,18 @@ export function WatchView({ video }: Props) {
         <div className="flex flex-col gap-3 rounded-3xl bg-muted p-4">
           <div className="flex items-baseline justify-between gap-3 tabular-nums">
             <span className="text-[15px] font-semibold">
-              {status === "done" ? "끝까지 받아썼어요" : `${progress.pos} / ${n} 문장`}
+              {status === "done"
+                ? "끝까지 받아썼어요"
+                : timed
+                  ? `${formatDuration(progress.at ?? 0)} / ${formatDuration(video.durationSec)}`
+                  : `${progress.pos} / ${n} 문장`}
             </span>
             <span className="text-[13px] text-muted-foreground">
               {status === "done" ? `맞힌 문장 ${correctCount(progress)} / ${n}` : `${progress.pos + 1}번째 문장부터 이어서`}
             </span>
           </div>
-          <Progress value={Math.min(progress.pos / n, 1) * 100} aria-label="받아쓰기 진행" className="[&_[data-slot=progress-track]]:h-1.5" />
+          <Progress
+            value={Math.min(timed ? (progress.at ?? 0) / video.durationSec : progress.pos / n, 1) * 100} aria-label="받아쓰기 진행" className="[&_[data-slot=progress-track]]:h-1.5" />
         </div>
       )}
 

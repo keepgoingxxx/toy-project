@@ -1,79 +1,108 @@
-import type { Meanings } from "@/lib/practice/material";
-import type { Cue } from "@/lib/practice/srt";
+import type { Meanings, PracticeSentence } from "@/lib/practice/material";
 
 /** The server never transcribes past this point, whatever the browser reported. */
 export const MAX_DURATION_SEC = 600;
 /** Seconds per Gemini request; short clips keep timestamps tight and skip on-screen text. */
 export const CLIP_SEC = 60;
-/** Extra seconds on both sides so a cue at a clip edge is heard whole. */
-export const OVERLAP_SEC = 5;
+/** Seconds heard before the clip, so its first sentence has context. */
+export const LEAD_SEC = 5;
+/** Seconds heard after the clip, so a sentence that starts inside it can be finished. */
+export const TAIL_SEC = 10;
+/** Timestamps are rough; a sentence this close to an edge may belong to either clip. */
+const EDGE_SLACK_SEC = 2;
 
 export const clipCount = (durationSec: number) => Math.ceil(Math.min(durationSec, MAX_DURATION_SEC) / CLIP_SEC);
 
-/** The part of the video sent for clip `index`, overlap included. */
+/** The part of the video sent for clip `index`. */
 export function clipRange(index: number, durationSec: number) {
   const at = index * CLIP_SEC;
   const end = Math.min(durationSec, MAX_DURATION_SEC);
-  return { at, from: Math.max(0, at - OVERLAP_SEC), to: Math.min(end, at + CLIP_SEC + OVERLAP_SEC) };
+  return { at, until: Math.min(end, at + CLIP_SEC), from: Math.max(0, at - LEAD_SEC), to: Math.min(end, at + CLIP_SEC + TAIL_SEC) };
 }
 
-/**
- * Puts a clip's cues on the video timeline and keeps only the ones that start
- * inside the clip's own minute; the overlap belongs to the neighbouring clips.
- */
-export function ownCues(cues: Cue[], index: number, durationSec: number): Cue[] {
-  const { at, from, to } = clipRange(index, durationSec);
-  // Some answers come back relative to the clip; shift them onto the video timeline.
-  const relative =
-    from > 0 && cues.length > 0 && cues.every((c) => c.end <= to - from + 1) && cues[0].start < from - OVERLAP_SEC;
-  return cues
-    .map((c) => (relative ? { ...c, start: c.start + from, end: c.end + from } : c))
-    .filter((c) => c.start >= at && c.start < at + CLIP_SEC);
-}
-
-const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-// Two clips can both transcribe the words spoken around their shared edge.
-// When the next clip opens with words the previous cue ended on, keep them once.
-function dropRepeatedStart(prev: Cue | undefined, clip: Cue[]): Cue[] {
-  const [first, ...rest] = clip;
-  if (!prev || !first) return clip;
-  const tail = prev.text.split(/\s+/).map(norm);
-  const head = first.text.split(/\s+/);
-  for (let k = Math.min(tail.length, head.length); k >= 3; k--) {
-    if (tail.slice(-k).join(" ") === head.slice(0, k).map(norm).join(" ")) {
-      const text = head.slice(k).join(" ");
-      return text ? [{ ...first, start: Math.max(first.start, prev.end), text }, ...rest] : rest;
-    }
-  }
-  return clip;
-}
-
-/** Joins per-clip cues (already on the video timeline) into one caption track. */
-export function mergeClips(clips: Cue[][]): Cue[] {
-  return clips.reduce<Cue[]>((all, clip) => [...all, ...dropRepeatedStart(all.at(-1), clip)], []);
-}
-
-export type GlossAnswer = {
-  index: number;
-  phrases: { words: number[]; meaning: string }[];
-  words: { word: number; meaning: string }[];
+/** What Gemini returns for one clip: sentences as tokens, each with its in-context meaning. */
+export type ClipAnswer = {
+  sentences: {
+    start: number;
+    end: number;
+    ko: string;
+    words: { w: string; m: string }[];
+    phrases: { words: number[]; meaning: string }[];
+  }[];
 };
 
-/** Turns Gemini's gloss for one sentence into Meanings, dropping out-of-range or overlapping entries. */
-export function toMeanings(text: string, answer: GlossAnswer | undefined): Meanings {
-  const n = text.split(" ").length;
-  const g: (string | null)[] = new Array(n).fill(null);
+const SOUND = /^[[(].*[\])]$/;
+
+/** One answered sentence as practice material, or null when nothing spoken is left. */
+function toSentence(s: ClipAnswer["sentences"][number]): PracticeSentence | null {
+  // A token must be one word for meanings to line up with `text.split(" ")`.
+  const tokens = s.words.flatMap(({ w, m }) =>
+    w
+      .trim()
+      .split(/\s+/)
+      .filter((part) => part && !SOUND.test(part))
+      .map((part) => ({ w: part, m: m.trim() })),
+  );
+  if (tokens.length === 0) return null;
+  const n = tokens.length;
   const covered = new Set<number>();
   const ph: Meanings["ph"] = [];
-  for (const p of answer?.phrases ?? []) {
+  // Phrase word numbers refer to the answer's tokens; they only line up if none was split or dropped.
+  const aligned = n === s.words.length && s.words.every((t, i) => t.w.trim() === tokens[i].w);
+  for (const p of aligned ? s.phrases : []) {
     const idx = [...new Set(p.words)].filter((i) => i >= 0 && i < n && !covered.has(i)).sort((a, b) => a - b);
     if (idx.length < 2 || !p.meaning.trim()) continue;
     idx.forEach((i) => covered.add(i));
     ph.push([idx, p.meaning.trim()]);
   }
-  for (const w of answer?.words ?? []) {
-    if (w.word >= 0 && w.word < n && !covered.has(w.word) && w.meaning.trim()) g[w.word] = w.meaning.trim();
+  const g = tokens.map((t, i) => (covered.has(i) || !t.m ? null : t.m));
+  return { text: tokens.map((t) => t.w).join(" "), start: s.start, end: s.end, meanings: { g, ph }, ko: s.ko.trim() };
+}
+
+const round = (t: number) => Math.round(t * 1000) / 1000;
+
+/**
+ * Turns one clip's answer into practice sentences on the video timeline,
+ * keeping only those that start inside the clip (with a little slack at the edges).
+ */
+export function clipSentences(answer: ClipAnswer, index: number, durationSec: number): PracticeSentence[] {
+  const { at, until, from, to } = clipRange(index, durationSec);
+  const raw = answer.sentences ?? [];
+  // Some answers come back relative to the clip; shift them onto the video timeline.
+  const relative = from > 0 && raw.length > 0 && raw.every((s) => s.end <= to - from + 1) && raw[0].start < from - LEAD_SEC;
+  const end = Math.min(durationSec, MAX_DURATION_SEC);
+  return raw
+    .map((s) => (relative ? { ...s, start: s.start + from, end: s.end + from } : s))
+    .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end))
+    .filter((s) => s.start >= at - EDGE_SLACK_SEC && s.start < until + EDGE_SLACK_SEC)
+    .sort((a, b) => a.start - b.start)
+    .map(toSentence)
+    .filter((s): s is PracticeSentence => s !== null)
+    .map((s) => ({ ...s, start: round(Math.max(0, s.start)), end: round(Math.min(Math.max(s.end, s.start + 0.5), end)) }));
+}
+
+const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9' ]/g, "").split(" ").filter(Boolean).join(" ");
+
+/** The same sentence heard by two neighbouring clips, possibly cut differently at the edge. */
+function sameSentence(a: PracticeSentence, b: PracticeSentence) {
+  const x = words(a.text);
+  const y = words(b.text);
+  return x === y || (Math.min(x.length, y.length) >= 12 && (x.includes(y) || y.includes(x)));
+}
+
+/**
+ * Joins consecutive clips. A sentence near the boundary that both clips wrote
+ * down is kept once, from the earlier clip, so earlier sentence numbers never shift.
+ */
+export function joinClips(clips: PracticeSentence[][]): PracticeSentence[] {
+  const out: PracticeSentence[] = [];
+  for (const clip of clips) {
+    const tail = out.slice(-2);
+    const lastStart = out.at(-1)?.start ?? -Infinity;
+    for (const s of clip) {
+      if (tail.some((t) => sameSentence(t, s)) || s.start < lastStart) continue;
+      out.push(s);
+    }
   }
-  return { g, ph };
+  return out;
 }

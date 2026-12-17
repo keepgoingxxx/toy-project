@@ -7,7 +7,14 @@ export default async function ResultPage({ params }: PageProps<"/videos/[id]/res
   const { id } = await params;
   const found = await getVideo(id);
   if (!found) notFound();
-  if (!found.sentences) redirect(`/videos/${id}`);
-  const { title, channel, durationSec } = found.video;
-  return <ResultView video={{ id, title, channel, durationSec }} sentences={found.sentences.map((s) => s.text)} />;
+  // Results come only after the whole video is made and practiced.
+  if (!found.video.complete || found.sentences.length === 0) redirect(`/videos/${id}`);
+  const { title, channel, durationSec, aiMade } = found.video;
+  return (
+    <ResultView
+      video={{ id, title, channel, durationSec }}
+      sentences={found.sentences.map((s) => s.text)}
+      aiMade={aiMade}
+    />
+  );
 }

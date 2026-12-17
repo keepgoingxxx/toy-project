@@ -6,10 +6,13 @@ import { after } from "next/server";
 import { findVideo } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { clipCount, MAX_DURATION_SEC } from "@/lib/transcription/clips";
-import { runTranscription } from "@/lib/transcription/run";
+import { makeClips } from "@/lib/transcription/run";
 import { parseVideoId } from "@/lib/transcription/youtube-id";
 
 export type AddVideoError = "invalid" | "too_long" | "unplayable" | "login";
+
+/** Clips made right after a video is added, so practice can start after the first. */
+const FIRST_CLIPS = 2;
 
 /** Title and channel from YouTube's public oEmbed endpoint; null when the video can't be embedded. */
 async function oEmbed(id: string): Promise<{ title: string; channel: string } | null> {
@@ -20,10 +23,29 @@ async function oEmbed(id: string): Promise<{ title: string; channel: string } | 
   return data.title ? { title: data.title, channel: data.author_name ?? "" } : null;
 }
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** A fresh access token, so a clip job can keep writing after this request ends. */
+async function freshToken(supabase: Supabase) {
+  const { data } = await supabase.auth.refreshSession();
+  return data.session?.access_token ?? null;
+}
+
+/** Claims the clips nobody is making yet and makes them after the response. */
+async function startClips(supabase: Supabase, token: string, videoId: string, indexes: number[]) {
+  const claimed: number[] = [];
+  for (const idx of indexes) {
+    const { data, error } = await supabase.rpc("claim_user_video_clip", { p_video_id: videoId, p_idx: idx });
+    if (error) throw error;
+    if (data) claimed.push(idx);
+  }
+  if (claimed.length) after(() => makeClips(token, videoId, claimed));
+}
+
 /**
- * Starts making a practice video from a YouTube address. `durationSec` comes
- * from the browser's player; the server still stops at MAX_DURATION_SEC.
- * Redirects to the video on success or when it already exists.
+ * Adds a video from a YouTube address and starts making its first clips.
+ * `durationSec` comes from the browser's player; the server still stops at
+ * MAX_DURATION_SEC. Redirects to the video on success or when it already exists.
  */
 export async function addVideo(input: string, durationSec: number): Promise<{ error: AddVideoError }> {
   const id = parseVideoId(input);
@@ -42,34 +64,42 @@ export async function addVideo(input: string, durationSec: number): Promise<{ er
   const meta = await oEmbed(id);
   if (!meta) return { error: "unplayable" };
 
-  // A fresh token so the job can keep writing for up to an hour after this request.
-  const { data: refreshed } = await supabase.auth.refreshSession();
-  const token = refreshed.session?.access_token;
+  const token = await freshToken(supabase);
   if (!token) return { error: "login" };
 
   const duration = Math.min(Math.ceil(durationSec), MAX_DURATION_SEC);
+  const total = clipCount(duration);
   const { error } = await supabase.from("user_videos").insert({
     id,
     title: meta.title,
     channel: meta.channel,
     duration_sec: duration,
-    clips_total: clipCount(duration),
+    clips_total: total,
     requested_by: auth.claims.sub,
   });
   // 23505: someone else added the same video a moment ago.
   if (error && error.code !== "23505") throw error;
-  if (!error) after(() => runTranscription(token, id));
+  if (!error) {
+    await startClips(
+      supabase,
+      token,
+      id,
+      Array.from({ length: Math.min(FIRST_CLIPS, total) }, (_, i) => i),
+    );
+  }
   redirect(`/videos/${id}`);
 }
 
-/** Takes over a failed or stalled video and continues from the clips already made. */
-export async function retryVideo(id: string): Promise<{ error?: "login" }> {
+/**
+ * Starts making one clip: the next one ahead of where someone is practicing,
+ * or a failed or stalled one again. Does nothing if someone is already making it.
+ */
+export async function requestClip(videoId: string, idx: number): Promise<{ error?: "login" }> {
   const supabase = await createClient();
-  const { data: refreshed } = await supabase.auth.refreshSession();
-  const token = refreshed.session?.access_token;
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { error: "login" };
+  const token = await freshToken(supabase);
   if (!token) return { error: "login" };
-  const { data: claimed, error } = await supabase.rpc("claim_user_video", { video_id: id });
-  if (error) throw error;
-  if (claimed) after(() => runTranscription(token, id));
+  await startClips(supabase, token, videoId, [idx]);
   return {};
 }
