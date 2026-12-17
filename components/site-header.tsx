@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { EarMascot } from "@/components/brand/ear-mascot";
 import { LogoutButton } from "@/components/logout-button";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
@@ -12,8 +13,9 @@ export async function SiteHeader() {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-        <Link href="/" className="font-heading font-semibold">
-          Toy Project
+        <Link href="/" className="flex items-center gap-2 font-heading font-semibold tracking-tight">
+          <EarMascot className="size-7" />
+          아직은 내 귀로
         </Link>
         <nav className="flex items-center gap-2">
           <Link
