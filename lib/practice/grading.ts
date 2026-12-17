@@ -105,3 +105,11 @@ export function nextWordInput(answer: string, input: string): string {
   if (m === A.length) return input;
   return `${words.slice(0, A[m].i + 1).join(" ")} `;
 }
+
+/** How long each word is, without giving any letter away: `* *** *****`. */
+export function lengthMask(answer: string): string {
+  return splitWords(answer)
+    .map((word) => word.replace(/[^A-Za-z0-9'-]/g, "").replace(/^[-']+|[-']+$/g, "").replace(/[A-Za-z0-9]/g, "*"))
+    .filter(Boolean)
+    .join(" ");
+}
