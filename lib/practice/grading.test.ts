@@ -1,0 +1,67 @@
+import { describe, expect, test } from "vitest";
+
+import { grade, hintFor } from "./grading";
+
+describe("grade", () => {
+  test.each([
+    ["대소문자", "It blocks a signal.", "it BLOCKS a Signal"],
+    ["문장 부호", "Well, I know.", "Well I know"],
+    ["아포스트로피", "Caffeine doesn't help.", "Caffeine doesnt help"],
+    ["여러 칸 띄어쓰기", "I know so many.", "  I   know so    many "],
+    ["하이픈을 띄어 쓴 말", "The two-minute rule.", "The two minute rule"],
+    ["아라비아 숫자로 쓴 수", "This takes about twenty minutes.", "This takes about 20 minutes"],
+    ["영어 단어로 쓴 수", "About 30 different varieties.", "About thirty different varieties"],
+    ["하이픈으로 이은 수", "It was 45 million.", "It was forty-five million"],
+    ["큰 수", "Transfer of 3000 dollars.", "Transfer of three thousand dollars"],
+    ["퍼센트", "You will earn 10% of it.", "you will earn ten percent of it"],
+  ])("%s는 채점에 영향을 주지 않는다", (_rule, answer, input) => {
+    expect(grade(answer, input).correct).toBe(true);
+  });
+
+  test("철자가 한 글자라도 다르면 틀리고, 틀린 단어와 놓친 단어를 알려 준다", () => {
+    expect(grade("It makes you feel tired.", "it makes you fill tired")).toEqual({
+      correct: false,
+      missed: [3],
+      wrong: [3],
+      shown: ["it", "makes", "you", "fill", "tired"],
+    });
+  });
+
+  test("축약형은 들은 그대로 써야 한다", () => {
+    const result = grade("Caffeine doesn't help.", "Caffeine does not help");
+    expect(result.correct).toBe(false);
+    expect(result.missed).toEqual([1]);
+    expect(result.wrong).toEqual([1, 2]);
+  });
+
+  test("빠뜨린 단어는 정답에서만, 덧붙인 단어는 내 답에서만 표시한다", () => {
+    const result = grade("It blocks a signal that makes you feel tired.", "it blocks signal that makes you really feel tired");
+    expect(result.missed).toEqual([2]);
+    expect(result.wrong).toEqual([6]);
+  });
+
+  test("아무 단어도 맞지 않아도 같은 형식으로 알려 준다", () => {
+    expect(grade("I know.", "hello there")).toEqual({
+      correct: false,
+      missed: [0, 1],
+      wrong: [0, 1],
+      shown: ["hello", "there"],
+    });
+  });
+});
+
+describe("hintFor", () => {
+  test("단어마다 첫 글자와 글자 수를 보여 주고 문장 부호는 그대로 둔다", () => {
+    expect(hintFor("It blocks a signal that makes you feel tired.")).toBe(
+      "I_ b_____ a s_____ t___ m____ y__ f___ t____.",
+    );
+  });
+
+  test("하이픈으로 이은 말은 부분마다 첫 글자를 보여 준다", () => {
+    expect(hintFor("The two-minute rule")).toBe("T__ t__-m_____ r___");
+  });
+
+  test("숫자, 문장 부호, 아포스트로피는 그대로 보여 준다", () => {
+    expect(hintFor('He said, "I doesn\'t earn 10% of $45."')).toBe('H_ s___, "I d____\'_ e___ 10% o_ $45."');
+  });
+});

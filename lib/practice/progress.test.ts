@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, test } from "vitest";
+
+import { correctCount, progressStatus, readProgress, restartProgress, saveResult } from "./progress";
+
+const right = { correct: true, missed: [], hint: false, revealed: false };
+const wrong = { correct: false, missed: [1], hint: true, revealed: false };
+const revealed = { correct: false, missed: [], hint: false, revealed: true };
+
+beforeEach(() => localStorage.clear());
+
+describe("진행", () => {
+  test("시작하지 않은 영상은 1번 문장부터이고 진행 표시가 없다", () => {
+    const progress = readProgress("v1", 3);
+    expect(progress).toEqual({ pos: 0, results: [] });
+    expect(progressStatus(progress, 3)).toBe("new");
+  });
+
+  test("문장을 확인하면 그 결과와 다음 문장 위치가 이 기기에 남는다", () => {
+    saveResult("v1", 3, 0, right);
+    saveResult("v1", 3, 1, wrong);
+    const progress = readProgress("v1", 3);
+    expect(progress).toEqual({ pos: 2, results: [right, wrong] });
+    expect(progressStatus(progress, 3)).toBe("doing");
+  });
+
+  test("마지막 문장까지 마치면 끝낸 영상이 되고, 정답 본 문장은 맞힌 문장에 들지 않는다", () => {
+    saveResult("v1", 3, 0, right);
+    saveResult("v1", 3, 1, { ...right, hint: true });
+    saveResult("v1", 3, 2, revealed);
+    const progress = readProgress("v1", 3);
+    expect(progressStatus(progress, 3)).toBe("done");
+    expect(correctCount(progress)).toBe(2);
+  });
+
+  test("처음부터는 1번 문장부터 시작하되 이전 결과를 지우지 않고, 다시 확인한 문장만 바뀐다", () => {
+    saveResult("v1", 2, 0, right);
+    saveResult("v1", 2, 1, right);
+    expect(restartProgress("v1", 2)).toEqual({ pos: 0, results: [right, right] });
+    saveResult("v1", 2, 0, wrong);
+    expect(readProgress("v1", 2)).toEqual({ pos: 1, results: [wrong, right] });
+  });
+
+  test("영상마다 진행이 따로 남는다", () => {
+    saveResult("v1", 3, 0, right);
+    expect(readProgress("v2", 3)).toEqual({ pos: 0, results: [] });
+  });
+
+  test("준비한 자막이 바뀌어 문장 수가 달라지면 저장된 진행을 버린다", () => {
+    saveResult("v1", 3, 0, right);
+    expect(readProgress("v1", 4)).toEqual({ pos: 0, results: [] });
+  });
+
+  test("저장된 값이 깨져 있으면 처음부터 시작한다", () => {
+    localStorage.setItem("dictation-progress:v1", "{not json");
+    expect(readProgress("v1", 3)).toEqual({ pos: 0, results: [] });
+  });
+});
