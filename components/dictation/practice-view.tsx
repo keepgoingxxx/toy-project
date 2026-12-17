@@ -61,12 +61,13 @@ type StepProps = {
   count: SentenceCount;
   index: number;
   last: boolean;
+  onSaveFailed: (index: number) => void;
   onDone: () => void;
   onNext: () => void;
 };
 
 /** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
-function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) {
+function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
   const [input, setInput] = useState("");
   const [letterHint, setLetterHint] = useState(false);
@@ -86,7 +87,9 @@ function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) 
         ? { correct: next.grade.correct, missed: next.grade.missed, hint: hintUsed, revealed: false }
         : { correct: false, missed: [], hint: hintUsed, revealed: true };
     saveResult(video.id, count, index, result, sentence.end);
-    void saveAccountResult(video.id, index, sentence.text, result);
+    void saveAccountResult(video.id, index, sentence.text, result).then((status) => {
+      if (status === "failed") onSaveFailed(index);
+    });
     inputRef.current?.blur();
     onDone();
   };
@@ -243,6 +246,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   // Moves every segment earlier (-) or later (+) when the captions run off the audio.
   const [sync, setSync] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [failedSave, setFailedSave] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const player = useRef<PlayerHandle>(null);
   const resultPath = `/videos/${video.id}/result`;
@@ -371,6 +375,17 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
         onPlay={() => setBlocked(false)}
       />
 
+      {failedSave !== null && (
+        <Alert role="alert">
+          <CircleAlertIcon />
+          <AlertTitle>{failedSave + 1}번 문장 결과를 계정에 저장하지 못했어요.</AlertTitle>
+          <AlertDescription>
+            이 화면에서는 계속 연습할 수 있어요. 로그인과 연결 상태를 확인한 뒤 해당 문장을 다시 풀어 주세요.
+            <Button variant="outline" size="sm" onClick={() => setFailedSave(null)}>닫기</Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {blocked && (
         <Alert role="status">
           <CircleAlertIcon />
@@ -453,6 +468,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             count={count}
             index={index}
             last={index === total - 1}
+            onSaveFailed={setFailedSave}
             onDone={() => player.current?.stop()}
             onNext={next}
           />

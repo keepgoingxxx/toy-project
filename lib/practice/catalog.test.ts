@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
 
-import { getVideo, listVideos, reviewVideos } from "./catalog";
+import { getVideo, listVideos, reviewMatches, reviewVideos } from "./catalog";
 import { practiceIndex } from "./videos";
 
-const { from } = vi.hoisted(() => ({ from: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }) }));
+const { from, rpc } = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from, rpc }) }));
 
 function video(id: string, counts: number[]) {
   return {
@@ -79,4 +79,34 @@ test("AI 영상의 오답과 단어장을 한 번에 조회하고 중복 제거 
   expect(practiceIndex(saved, sentences)).toBe(1);
   expect(sentences?.[1].ko).toBe(b.ko);
   expect(practiceIndex({ ...saved, sentence_text: "Gone" }, sentences)).toBeNull();
+});
+
+test("등록자 ID 없이 홈을 조회하고 집계 컬럼이 없는 DB에서도 목록을 표시한다", async () => {
+  const first = mockRows([], Object.assign(new Error("missing column"), { code: "42703" }));
+  const second = mockRows([video("old", [2])]);
+  expect((await listVideos()).at(-1)?.sentenceCount).toBe(2);
+  for (const query of [first, second]) expect(query.select.mock.calls[0][0]).not.toMatch(/\*|requested_by/);
+  expect(second.select.mock.calls[0][0]).not.toContain("merged_sentence_count");
+});
+
+test("복습은 요청한 문장만 조회하고 순서가 바뀐 응답과 누락을 구분한다", async () => {
+  const a = { video_id: "testvideo01", sentence_index: 2, sentence_text: "Bye." };
+  const b = { ...a, sentence_index: 1, sentence_text: "Gone." };
+  rpc.mockResolvedValueOnce({ data: [
+    { item: 1, title: "TED", matched_index: null, ko: null },
+    { item: 0, title: "TED", matched_index: 0, ko: "잘 가." },
+  ] });
+  const lookup = await reviewMatches([a, b]);
+  expect(rpc).toHaveBeenLastCalledWith("review_sentences", { p_rows: [a, b] });
+  expect(lookup.get(a)).toEqual({ title: "TED", at: 0, ko: "잘 가." });
+  expect(lookup.get(b)?.at).toBeNull();
+});
+
+test("마이그레이션 전에는 기존 조회로 복습 링크를 유지한다", async () => {
+  const row = { video_id: "testvideo01", sentence_index: 0, sentence_text: "Hello." };
+  rpc.mockResolvedValueOnce({ error: { code: "PGRST202" } });
+  const v = video(row.video_id, [1]);
+  const data = [{ ...v, user_video_clips: [{ ...v.user_video_clips[0], sentences: [{ text: "Hello.", start: 1, end: 2 }] }] }];
+  from.mockReturnValueOnce({ select: vi.fn().mockReturnThis(), in: async () => ({ data }) });
+  expect((await reviewMatches([row])).get(row)?.at).toBe(0);
 });

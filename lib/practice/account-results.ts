@@ -22,8 +22,9 @@ export type AccountResult = {
 export async function saveAccountResult(videoId: string, index: number, text: string, result: SentenceResult) {
   try {
     const supabase = createClient();
-    const { data } = await supabase.auth.getClaims();
-    if (!data?.claims) return;
+    const { data, error: authError } = await supabase.auth.getClaims();
+    if (authError && authError.name !== "AuthSessionMissingError") throw authError;
+    if (!data?.claims) return "guest" as const;
     // user_id comes from the column default, auth.uid(); RLS checks it too.
     const { error } = await supabase.from("sentence_results").upsert(
       {
@@ -37,8 +38,10 @@ export async function saveAccountResult(videoId: string, index: number, text: st
       },
       { onConflict: "user_id,video_id,sentence_index" },
     );
-    if (error) console.warn("Could not save the sentence result to the account.", error.message);
+    if (error) throw error;
+    return "saved" as const;
   } catch (e) {
     console.warn("Could not save the sentence result to the account.", e);
+    return "failed" as const;
   }
 }

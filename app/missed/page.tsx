@@ -1,15 +1,17 @@
 import { CircleCheckIcon, LogInIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { reviewPage, ReviewPages } from "@/components/dictation/review-pages";
 import { PageColumn } from "@/components/dictation/page-shell";
 import { MarkedSentence } from "@/components/dictation/result-view";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { AccountResult } from "@/lib/practice/account-results";
-import { reviewVideos } from "@/lib/practice/catalog";
-import { practiceIndex, VIDEOS } from "@/lib/practice/videos";
+import { reviewMatches } from "@/lib/practice/catalog";
+import { VIDEOS } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +32,7 @@ function Notice({ icon, title, description, action }: { icon: ReactNode; title: 
   );
 }
 
-export default async function MissedSentencesPage() {
+export default async function MissedSentencesPage({ searchParams }: PageProps<"/missed">) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
@@ -54,15 +56,18 @@ export default async function MissedSentencesPage() {
   }
 
   // RLS limits this to the signed-in user's own rows; the filter states the intent.
-  const { data, error } = await supabase
+  const { page, from, to } = reviewPage((await searchParams).page);
+  const { data, error, count } = await supabase
     .from("sentence_results")
-    .select("video_id, sentence_index, sentence_text, missed, revealed")
+    .select("video_id, sentence_index, sentence_text, missed, revealed", { count: "exact" })
     .eq("user_id", userId)
     .eq("correct", false)
     .order("video_id")
-    .order("sentence_index");
+    .order("sentence_index")
+    .range(from, to);
   const rows = (data ?? []) as Row[];
-  const videos = await reviewVideos(rows);
+  if (page > 1 && (error?.code === "PGRST103" || (!error && rows.length === 0))) redirect("/missed");
+  const matches = await reviewMatches(rows);
 
   const groups = new Map<string, Row[]>();
   for (const row of rows) {
@@ -93,18 +98,19 @@ export default async function MissedSentencesPage() {
         <Notice icon={<CircleCheckIcon />} title="틀린 문장이 없어요" description="로그인한 뒤 확인한 문장 중 틀린 문장이 여기에 모입니다." />
       ) : (
         videoIds.map((videoId) => {
-          const video = videos.get(videoId);
           const list = groups.get(videoId)!;
+          const video = matches.get(list[0]);
           return (
             <section key={videoId} className="flex flex-col gap-1">
               <h2 className="flex items-baseline justify-between gap-2 text-[15px] font-semibold">
                 <span>{video?.title ?? videoId}</span>
-                <span className="shrink-0 text-[13px] font-normal text-muted-foreground tabular-nums">{list.length}문장</span>
+                <span className="shrink-0 text-[13px] font-normal text-muted-foreground tabular-nums">{(count ?? 0) > rows.length && "이 페이지에서 "}{list.length}문장</span>
               </h2>
               <ul className="flex flex-col">
                 {list.map((row) => {
-                  const at = practiceIndex(row, video?.sentences);
-                  const ko = at !== null ? video?.sentences[at]?.ko : undefined;
+                  const match = matches.get(row);
+                  const at = match?.at ?? null;
+                  const ko = match?.ko;
                   return (
                     <li key={row.sentence_index} className="flex flex-col gap-1.5 border-t py-3 last:border-b">
                       <div className="flex items-start justify-between gap-2.5">
@@ -133,6 +139,7 @@ export default async function MissedSentencesPage() {
           );
         })
       )}
+      {!error && <ReviewPages page={page} total={count ?? rows.length} path="/missed" />}
     </PageColumn>
   );
 }

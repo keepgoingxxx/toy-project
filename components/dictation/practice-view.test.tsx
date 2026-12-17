@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { saveAccountResult } from "@/lib/practice/account-results";
 import { readProgress } from "@/lib/practice/progress";
 import { VIDEOS } from "@/lib/practice/videos";
 
@@ -10,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/lib/practice/account-results", () => ({ saveAccountResult: vi.fn() }));
+vi.mock("@/lib/practice/account-results", () => ({ saveAccountResult: vi.fn().mockResolvedValue("guest") }));
 
 const video = VIDEOS[0];
 const first = video.sentences[0];
@@ -110,4 +111,17 @@ test("AI 다음 문장 대기 중에는 다시 듣기 단축키가 안전하고 
   rerender(<PracticeView video={video} growth={growth} />);
   expect(screen.getByRole("button", { name: "다시 듣기" })).toBeEnabled();
   expect(input()).toHaveValue("");
+});
+
+test("다음 문장으로 넘어가도 이전 문장의 계정 저장 실패를 알리고 연습을 유지한다", async () => {
+  const save = Promise.withResolvers<"failed">();
+  vi.mocked(saveAccountResult).mockReturnValueOnce(save.promise);
+  render(<PracticeView video={video} />);
+  fireEvent.click(screen.getByRole("button", { name: "정답 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
+  save.resolve("failed");
+  expect(await screen.findByText(/1번 문장 결과를 계정에 저장하지 못했어요/)).toBeVisible();
+  expect(readProgress(video.id, n).pos).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  expect(input()).toBeEnabled();
 });

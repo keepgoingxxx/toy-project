@@ -1,14 +1,15 @@
 import { BookmarkIcon, LogInIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { reviewPage, ReviewPages } from "@/components/dictation/review-pages";
 import { PageColumn } from "@/components/dictation/page-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { RemoveWordButton } from "@/components/words/remove-word-button";
 import type { SavedWord } from "@/lib/practice/saved-words";
-import { reviewVideos } from "@/lib/practice/catalog";
-import { practiceIndex } from "@/lib/practice/videos";
+import { reviewMatches } from "@/lib/practice/catalog";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ function Notice({ icon, title, description, action }: { icon: ReactNode; title: 
   );
 }
 
-export default async function WordListPage() {
+export default async function WordListPage({ searchParams }: PageProps<"/words">) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
@@ -51,13 +52,17 @@ export default async function WordListPage() {
   }
 
   // RLS limits this to the signed-in user's own rows; the filter states the intent.
-  const { data, error } = await supabase
+  const { page, from, to } = reviewPage((await searchParams).page);
+  const { data, error, count } = await supabase
     .from("saved_words")
-    .select("id, word, meaning, video_id, sentence_index, sentence_text, sentence_ko, created_at")
+    .select("id, word, meaning, video_id, sentence_index, sentence_text, sentence_ko, created_at", { count: "exact" })
     .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, to);
   const rows = (data ?? []) as SavedWord[];
-  const videos = await reviewVideos(rows);
+  if (page > 1 && (error?.code === "PGRST103" || (!error && rows.length === 0))) redirect("/words");
+  const matches = await reviewMatches(rows);
 
   return (
     <PageColumn>
@@ -65,7 +70,7 @@ export default async function WordListPage() {
         <h1 className="flex items-baseline justify-between gap-2 font-heading text-xl font-semibold tracking-tight">
           <span>단어장</span>
           {rows.length > 0 && (
-            <span className="text-[13px] font-normal text-muted-foreground tabular-nums">{rows.length}개</span>
+            <span className="text-[13px] font-normal text-muted-foreground tabular-nums">{count ?? rows.length}개</span>
           )}
         </h1>
         <p className="text-[13px] text-muted-foreground">연습하며 추가한 단어예요. 최근에 추가한 단어가 위에 있어요.</p>
@@ -82,8 +87,8 @@ export default async function WordListPage() {
       ) : (
         <ul className="flex flex-col">
           {rows.map((row) => {
-            const video = videos.get(row.video_id);
-            const at = practiceIndex(row, video?.sentences);
+            const video = matches.get(row);
+            const at = video?.at ?? null;
             return (
               <li key={row.id} className="flex flex-col gap-1.5 border-t py-3 last:border-b">
                 <div className="flex items-start justify-between gap-2">
@@ -118,6 +123,7 @@ export default async function WordListPage() {
           })}
         </ul>
       )}
+      {!error && <ReviewPages page={page} total={count ?? rows.length} path="/words" />}
     </PageColumn>
   );
 }

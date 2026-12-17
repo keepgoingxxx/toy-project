@@ -6,7 +6,7 @@ import { STALL_MS } from "@/lib/transcription/timing";
 import { clipEndSec, joinClips } from "@/lib/transcription/clips";
 
 import type { PracticeSentence } from "./material";
-import { findVideo, VIDEOS } from "./videos";
+import { findVideo, practiceIndex, VIDEOS } from "./videos";
 
 export type ClipFailure = "quota" | "error";
 
@@ -99,13 +99,17 @@ const prepared = (v: (typeof VIDEOS)[number]): VideoSummary => ({
 /** Prepared videos first, then user-added ones, newest first. */
 export async function listVideos(): Promise<VideoSummary[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("user_videos")
-    // The parent contains metadata only. Older installations lack merged_sentence_count.
-    .select(`*, user_video_clips(${CLIP_COLUMNS})`)
+  const columns = "id, title, channel, duration_sec, clips_total";
+  const fetchList = (fields: string) => supabase.from("user_videos")
+    .select(`${fields}, user_video_clips(${CLIP_COLUMNS})`)
     .order("created_at", { ascending: false });
+  let response = await fetchList(`${columns}, merged_sentence_count`);
+  if (response.error?.code === "42703" || response.error?.code === "PGRST204") {
+    response = await fetchList(columns);
+  }
+  const { data, error } = response;
   if (error) console.error("Could not list user videos", error);
-  const rows = ((data ?? []) as VideoRow[]).filter((row) => !VIDEOS.some((v) => v.id === row.id));
+  const rows = ((data ?? []) as unknown as VideoRow[]).filter((row) => !VIDEOS.some((v) => v.id === row.id));
 
   const added = rows.map((row) => {
     const part = readyPart(row);
@@ -188,4 +192,46 @@ export async function reviewVideos(rows: { video_id: string }[]) {
     }
   }
   return videos;
+}
+
+type ReviewRow = { video_id: string; sentence_index: number; sentence_text: string };
+type Match = { title: string; at: number | null; ko?: string };
+
+/** Keep the original row as the key: one sentence may have several saved words. */
+export async function reviewMatches(rows: ReviewRow[]) {
+  const matches = new Map<ReviewRow, Match>();
+  const pending: ReviewRow[] = [];
+  const resolve = (row: ReviewRow, video: { title: string; sentences: PracticeSentence[] }) => {
+    const at = practiceIndex(row, video.sentences);
+    matches.set(row, { title: video.title, at, ko: at === null ? undefined : video.sentences[at]?.ko });
+  };
+  for (const row of rows) {
+    const video = findVideo(row.video_id);
+    if (video) resolve(row, video);
+    else if (/^[\w-]{11}$/.test(row.video_id)) pending.push(row);
+  }
+  if (!pending.length) return matches;
+  const supabase = await createClient();
+  for (let offset = 0; offset < pending.length; offset += 50) {
+    const batch = pending.slice(offset, offset + 50);
+    const { data, error } = await supabase.rpc("review_sentences", {
+      p_rows: batch.map(({ video_id, sentence_index, sentence_text }) => ({ video_id, sentence_index, sentence_text })),
+    });
+    if (error) {
+      // Older installations still need the original lookup until the migration runs.
+      if (error.code === "PGRST202" || error.code === "42883") {
+        const videos = await reviewVideos(batch);
+        for (const row of batch) {
+          const video = videos.get(row.video_id);
+          if (video) resolve(row, video);
+        }
+      } else console.error("복습 문장 조회 실패", error.code);
+      continue;
+    }
+    for (const item of data ?? []) {
+      const row = batch[item.item];
+      if (row) matches.set(row, { title: item.title, at: item.matched_index, ko: item.ko ?? undefined });
+    }
+  }
+  return matches;
 }
