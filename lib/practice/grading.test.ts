@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { grade, hintFor } from "./grading";
+import { grade, hintFor, nextWordInput } from "./grading";
 
 describe("grade", () => {
   test.each([
@@ -63,5 +63,18 @@ describe("hintFor", () => {
 
   test("숫자, 문장 부호, 아포스트로피는 그대로 보여 준다", () => {
     expect(hintFor('He said, "I doesn\'t earn 10% of $45."')).toBe('H_ s___, "I d____\'_ e___ 10% o_ $45."');
+  });
+});
+
+describe("다음 단어", () => {
+  test("맞게 쓴 데까지 두고 정답의 다음 단어 하나를 붙인다", () => {
+    expect(nextWordInput("I bought a lemon.", "i bought")).toBe("I bought a ");
+    expect(nextWordInput("I bought a lemon.", "")).toBe("I ");
+  });
+  test("틀린 단어부터는 정답 단어로 바꾼다", () => {
+    expect(nextWordInput("I bought a lemon.", "I brought the")).toBe("I bought ");
+  });
+  test("문장을 다 썼으면 입력을 그대로 둔다", () => {
+    expect(nextWordInput("I bought a lemon.", "I bought a lemon")).toBe("I bought a lemon");
   });
 });
