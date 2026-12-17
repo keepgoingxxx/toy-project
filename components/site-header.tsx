@@ -22,6 +22,9 @@ export async function SiteHeader() {
           >
             틀린 문장
           </Link>
+          <Link href="/words" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            단어장
+          </Link>
           {isSignedIn ? (
             <>
               <Link
