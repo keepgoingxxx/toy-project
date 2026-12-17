@@ -33,6 +33,15 @@ function keepKeyboard(e: PointerEvent) {
   if (document.activeElement instanceof HTMLTextAreaElement) e.preventDefault();
 }
 
+// Shortcut key shown inside a button, only on devices with a mouse (PC).
+function Key({ children }: { children: string }) {
+  return (
+    <kbd aria-hidden className="ml-0.5 hidden rounded border bg-muted px-1 font-sans text-[10px] leading-4 font-medium text-muted-foreground pointer-fine:inline">
+      {children}
+    </kbd>
+  );
+}
+
 type StepProps = {
   video: PracticeVideo;
   index: number;
@@ -295,6 +304,7 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
             variant="ghost"
             size="icon-sm"
             aria-label="이전 문장으로"
+            title="이전 문장 (Ctrl+P · Alt+P)"
             disabled={index === null || index === 0}
             onClick={() => index !== null && setIndex(index - 1)}
           >
@@ -307,6 +317,7 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
             variant="ghost"
             size="icon-sm"
             aria-label="다음 문장으로"
+            title="다음 문장 (Ctrl+N · Alt+N)"
             disabled={index === null || index >= n - 1}
             onClick={() => index !== null && setIndex(index + 1)}
           >
@@ -341,20 +352,24 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
             "min-w-28",
             playing && "border-primary/35 text-correct [&_svg]:animate-pulse",
           )}
+          title="다시 듣기 (R · 입력 중에는 Alt+R)"
           onPointerDown={keepKeyboard}
           onClick={() => index !== null && play(index)}
         >
           {playing ? <Volume2Icon data-icon="inline-start" /> : <RotateCcwIcon data-icon="inline-start" />}
           {playing ? "듣는 중" : "다시 듣기"}
+          <Key>R</Key>
         </Button>
         <Toggle
           variant="outline"
           pressed={slow}
           onPressedChange={setSlow}
+          title="느리게 X · 보통 속도 C (입력 중에는 Alt+X, Alt+C)"
           onPointerDown={keepKeyboard}
           className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
         >
           느리게
+          <Key>X</Key>
         </Toggle>
       </div>
 
@@ -383,9 +398,6 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
           {sync.toFixed(1)}초
         </button>
       </div>
-      <p className="-mt-2 hidden text-xs text-muted-foreground pointer-fine:block">
-        단축키: R 다시 듣기 · X 느리게 · C 보통 속도 · Ctrl/Alt+N 다음 문장 · Ctrl/Alt+P 이전 문장 (입력 중에는 Alt+R, Alt+X, Alt+C)
-      </p>
       <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
 
       {index !== null && (
