@@ -15,6 +15,7 @@ import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/gradin
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveAccountResult } from "@/lib/practice/account-results";
 import { saveResult } from "@/lib/practice/progress";
+import { ignoreShortcut } from "@/lib/keyboard";
 import type { PracticeVideo } from "@/lib/practice/videos";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +69,18 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
   const confirm = () => {
     if (input.trim()) finish({ kind: "graded", grade: grade(sentence.text, input) });
   };
+
+  // After the check, Enter moves on. The Enter that confirmed was already handled (defaultPrevented), so it cannot skip ahead.
+  useEffect(() => {
+    if (!outcome) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.shiftKey || ignoreShortcut(e)) return;
+      e.preventDefault(); // a focused word or button would otherwise also be clicked
+      onNext();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [outcome, onNext]);
 
   return (
     <>
@@ -180,7 +193,7 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
 
       <BottomBar>
         {outcome ? (
-          <Button size="lg" className="flex-1" onClick={onNext}>
+          <Button size="lg" className="flex-1" onClick={onNext} aria-keyshortcuts="Enter">
             {last ? "결과 보기" : "다음 문장"}
           </Button>
         ) : (
