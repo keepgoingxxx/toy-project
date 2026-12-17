@@ -1,0 +1,3237 @@
+{
+ "sentences": [
+  {
+   "text": "A few years ago, I got one of those spam emails.",
+   "start": 13.2,
+   "end": 16.84,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "년",
+     "전에",
+     "나는",
+     "받았다",
+     "하나를",
+     "~의",
+     "저",
+     "스팸",
+     "이메일들"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "몇몇의"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And it managed to get through my spam filter.",
+   "start": 17.2,
+   "end": 19.382,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그것은",
+     "럭키하게 해냈다",
+     "~하는 것을",
+     null,
+     null,
+     "내",
+     "스팸",
+     "필터"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "~를 통과하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I'm not quite sure how, but it's turned up in my inbox, and it was from a guy called Solomon Odonkoh.",
+   "start": 19.382,
+   "end": 25,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     "않다",
+     "꽤",
+     "확신하는",
+     "어떻게",
+     "그러나",
+     null,
+     null,
+     null,
+     "~안에",
+     "내",
+     "받은편지함",
+     "그리고",
+     "그것은",
+     "이었다",
+     "~로부터",
+     "한",
+     "남자",
+     "이름 불리는",
+     "솔로몬 (사람 이름)",
+     "오돈코 (사람 성)"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "나타나다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I know.",
+   "start": 25.84,
+   "end": 27.24,
+   "meanings": {
+    "g": [
+     "나는",
+     "안다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "It went like this.",
+   "start": 28.4,
+   "end": 29.403,
+   "meanings": {
+    "g": [
+     "그것은",
+     null,
+     null,
+     "이것"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "~처럼 되다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "It said, \"Hello, James Veitch.",
+   "start": 29.403,
+   "end": 31.04,
+   "meanings": {
+    "g": [
+     "그것은",
+     "말했다",
+     "안녕",
+     "제임스 (사람 이름)",
+     "비치 (사람 성)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I have an interesting business proposal I want to share with you, Solomon.\"",
+   "start": 31.24,
+   "end": 35.52,
+   "meanings": {
+    "g": [
+     "나는",
+     "가지고 있다",
+     "한",
+     "흥미로운",
+     "사업",
+     "제안을",
+     "내가",
+     "원하는",
+     "~하는 것을",
+     "공유하다",
+     "~와 함께",
+     "너",
+     "솔로몬 (사람 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Now, my hand was kind of hovering on the delete button, right?",
+   "start": 36,
+   "end": 39.225,
+   "meanings": {
+    "g": [
+     "자",
+     "내",
+     "손은",
+     "였다",
+     null,
+     null,
+     "머물러 있는",
+     "~위에",
+     "그",
+     "삭제",
+     "버튼",
+     "그렇지?"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "다소"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "As you, I was looking at my phone, I thought, \"I could just delete this,",
+   "start": 39.225,
+   "end": 42.4,
+   "meanings": {
+    "g": [
+     "~할 때",
+     "너",
+     "나는",
+     "였다",
+     "보는",
+     "~에",
+     "내",
+     "전화기",
+     "나는",
+     "생각했다",
+     "나는",
+     "~할 수 있다",
+     "그냥",
+     "지우다",
+     "이것을"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "or I could do what I think we've all always wanted to do.\"",
+   "start": 42.4,
+   "end": 47.76,
+   "meanings": {
+    "g": [
+     "또는",
+     "나는",
+     "~할 수 있다",
+     "하다",
+     "것을",
+     "내가",
+     "생각하기에",
+     "우리가 ~했다",
+     "모두",
+     "항상",
+     "원했던",
+     "~하는 것을",
+     "하다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And I said, \"Solomon, your email intrigues me.\"",
+   "start": 50.12,
+   "end": 54.04,
+   "meanings": {
+    "g": [
+     "그리고",
+     "나는",
+     "말했다",
+     "솔로몬 (사람 이름)",
+     "너의",
+     "이메일이",
+     "흥미롭게 하다",
+     "나를"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And the game was afoot.",
+   "start": 60.7,
+   "end": 63.6,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그",
+     "게임은",
+     "이었다",
+     "진행 중인"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "He said, \"Dear James Veitch, we shall be shipping gold to you.",
+   "start": 64.8,
+   "end": 69,
+   "meanings": {
+    "g": [
+     "그 (대명사)",
+     "말했다",
+     "친애하는",
+     "제임스 (사람 이름)",
+     "비치 (성 이름)",
+     "우리는",
+     "~할 것이다 (조동사)",
+     "~하고 있는 중 (진행형)",
+     "보내다",
+     "금",
+     "~에게",
+     "당신에게"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "You will earn 10% of any gold you distributes.\"",
+   "start": 69.8,
+   "end": 72.7,
+   "meanings": {
+    "g": [
+     "당신은",
+     "~할 것이다",
+     "벌다",
+     "10퍼센트",
+     "~의",
+     "어떤",
+     "금",
+     "당신이",
+     "유통하다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "So I knew I was dealing with a professional.",
+   "start": 74.8,
+   "end": 78.5,
+   "meanings": {
+    "g": [
+     "그래서",
+     "나는",
+     "알았다",
+     "내가",
+     "~였다",
+     "거래하고 있는",
+     "~와",
+     "한 (관사)",
+     "전문가"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"How much is it worth?\"",
+   "start": 81.8,
+   "end": 83.8,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "얼마나",
+     "많이",
+     "~이다",
+     "그것은",
+     "가치가 있는"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "He said, \"We will start with a smaller quantity.\"",
+   "start": 84.8,
+   "end": 87.474,
+   "meanings": {
+    "g": [
+     "그는",
+     "말했다",
+     "우리는",
+     "~할 것이다",
+     "시작하다",
+     "~와 함께",
+     "더 작은",
+     "더 작은",
+     "수량"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I was like, \"Aw.\"",
+   "start": 87.474,
+   "end": 88.437,
+   "meanings": {
+    "g": [
+     "나는",
+     "~였다",
+     "말한 것 같다",
+     "아 (감탄사)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And then he said, \"of 25 kilograms.\"",
+   "start": 88.437,
+   "end": 92.4,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그때",
+     "그는",
+     "말했다",
+     "~의",
+     "25",
+     "킬로그램"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "\"The worth should be about 2.5 million.\"",
+   "start": 94.8,
+   "end": 98.2,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "가치",
+     "~해야 한다",
+     "~이다",
+     "약",
+     "2.5",
+     "백만"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"Solomon, if we're going to do it, let's go big.",
+   "start": 99.3,
+   "end": 102.5,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "솔로몬 (사람 이름)",
+     "만약",
+     "우리가 ~이다",
+     "가고 있는",
+     "~에",
+     "하다",
+     "그것을",
+     "~하자",
+     "가다",
+     "크게"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I can handle it.",
+   "start": 110.1,
+   "end": 111.7,
+   "meanings": {
+    "g": [
+     "나는",
+     "~할 수 있다",
+     "다루다",
+     "그것을"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "How much gold do you have?\"",
+   "start": 113,
+   "end": 115.2,
+   "meanings": {
+    "g": [
+     "얼마나",
+     "많은",
+     "금",
+     "의문문 조동사",
+     "당신은",
+     "가지다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "He said, \"It's not a matter of how much gold I have, what matters is your capability of handling.",
+   "start": 117.2,
+   "end": 122.8,
+   "meanings": {
+    "g": [
+     "그는",
+     "말했다",
+     "그것은 ~이다",
+     "~아니다",
+     "하나의 (관사)",
+     "문제",
+     "~의",
+     "얼마나",
+     "많은",
+     "금",
+     "내가",
+     "가지다",
+     "~하는 것",
+     "중요하다",
+     "~이다",
+     "당신의",
+     "능력",
+     "~의",
+     "다루는 것"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "We can start with 50 kilograms as trial shipment.\"",
+   "start": 122.8,
+   "end": 125.48,
+   "meanings": {
+    "g": [
+     "우리는",
+     "~할 수 있다",
+     null,
+     null,
+     "50",
+     "킬로그램을",
+     "~로서",
+     "시험용",
+     "선적으로"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "~로 시작하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I said, \"50 kilograms?",
+   "start": 125.48,
+   "end": 127.04,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "50",
+     "킬로그램이요?"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "There's no point doing this at all unless you're shipping at least a metric ton.\"",
+   "start": 127.04,
+   "end": 131.54,
+   "meanings": {
+    "g": [
+     "~가 있다",
+     "없는",
+     "의미",
+     "하는 것은",
+     "이것을",
+     null,
+     null,
+     "~가 아닌 이상",
+     "당신이",
+     "보내는",
+     null,
+     null,
+     "1",
+     "미터톤의",
+     "분량을"
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "전혀, 조금도"
+     ],
+     [
+      [
+       10,
+       11
+      ],
+      "적어도"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "\"So what do you do for a living?\"",
+   "start": 135.62,
+   "end": 137.32,
+   "meanings": {
+    "g": [
+     "그래서",
+     "무엇을",
+     "조동사",
+     "당신은",
+     "하다",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      "직업이 무엇인가요?"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I said, \"I'm a hedge fund executive bank manager.",
+   "start": 140.08,
+   "end": 143.12,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "~이다",
+     "하나의",
+     "헤지",
+     "펀드",
+     "임원",
+     "은행",
+     "매니저입니다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "This isn't the first time I've shipped bullion, my friend.",
+   "start": 147.24,
+   "end": 151.829,
+   "meanings": {
+    "g": [
+     "이것은",
+     "~가 아니다",
+     "그",
+     "첫 번째",
+     "때가",
+     "내가 ~한",
+     "보낸",
+     "귀금속괴를",
+     "나의",
+     "친구여"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "No, no, no.\"",
+   "start": 151.829,
+   "end": 152.84,
+   "meanings": {
+    "g": [
+     "아니요",
+     "아니요",
+     "아니요"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Then I started to panic.",
+   "start": 153.18,
+   "end": 154.425,
+   "meanings": {
+    "g": [
+     "그때",
+     "나는",
+     "시작했다",
+     "~하기를",
+     "패닉에 빠지기"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I was like, \"Uh look, where are you based?",
+   "start": 154.425,
+   "end": 156.36,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     "어",
+     "있잖아요",
+     "어디에",
+     "동사",
+     "당신은",
+     "기반을 두고 있나요"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "내 말은 ~였다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I don't know about you, but I think, if we're going via the postal service, it ought to be signed for.",
+   "start": 156.36,
+   "end": 161.2,
+   "meanings": {
+    "g": [
+     "나는",
+     null,
+     null,
+     "~에 관해",
+     "너",
+     "하지만",
+     "나는",
+     "생각한다",
+     "만약",
+     "우리가 ~한다면",
+     "가는",
+     "~를 통해",
+     "그",
+     "우편",
+     "서비스를",
+     "그것은",
+     "~해야 한다",
+     "부정사",
+     "~되다",
+     "서명되는",
+     "~를 위해"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "~를 모르다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Like that's a lot of gold.\"",
+   "start": 161.2,
+   "end": 162.48,
+   "meanings": {
+    "g": [
+     "~처럼",
+     "저것은 ~이다",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3,
+       4,
+       5
+      ],
+      "많은 양의 금"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "He said, \"It will not be easy to convince my company to do larger quantity shipment.\"",
+   "start": 163.44,
+   "end": 167.02,
+   "meanings": {
+    "g": [
+     "그는",
+     "말했다",
+     "가주어",
+     "~할 것이다",
+     "않다",
+     "~이다",
+     "쉬운",
+     "~하는 것은",
+     "설득하기",
+     "나의",
+     "회사를",
+     "~하도록",
+     "하다",
+     "더 큰",
+     "수량의",
+     "선적을"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And I said, \"Solomon, I'm completely with you on this one.",
+   "start": 167.02,
+   "end": 169.36,
+   "meanings": {
+    "g": [
+     "그리고 (접속사)",
+     "나는 (주어)",
+     "말했다",
+     "솔로몬 (사람 이름)",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "완전히"
+     ],
+     [
+      [
+       6,
+       7
+      ],
+      "~의견에 동의하다"
+     ],
+     [
+      [
+       8,
+       9,
+       10
+      ],
+      "이 건에 대해서"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I'm putting together a visual for you to take into the board meeting.",
+   "start": 169.36,
+   "end": 173.253,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     null,
+     null,
+     "하나의 (관사)",
+     "시각 자료",
+     "~를 위해 (전치사)",
+     "당신이 (주어)",
+     "~할 (부정사)",
+     "가지고 가다",
+     "~안으로 (전치사)",
+     "그 (관사)",
+     "이사회",
+     "회의"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "만들다, 종합하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Hold tight.\"",
+   "start": 173.253,
+   "end": 173.92,
+   "meanings": {
+    "g": [
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "꽉 잡아라, 단단히 마음먹어라"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "This is what I sent Solomon.",
+   "start": 181,
+   "end": 182.3,
+   "meanings": {
+    "g": [
+     "이것은 (대명사)",
+     "~이다 (계사)",
+     "~하는 것 (관계대명사)",
+     "내가 (주어)",
+     "보냈다",
+     "솔로몬에게 (사람 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I don't know if we have any statisticians in in the house, but there's definitely something going on.",
+   "start": 191.88,
+   "end": 198.52,
+   "meanings": {
+    "g": [
+     "나는 (주어)",
+     "~않는다 (조동사)",
+     "알다",
+     "~인지 (접속사)",
+     "우리가 (주어)",
+     "가지고 있는지",
+     "어떤 (형용사)",
+     "통계학자들",
+     "~안에 (전치사)",
+     "~안에 (전치사)",
+     "그 (관사)",
+     "장소, 청중",
+     "하지만 (접속사)",
+     "거기에 ~가 있다",
+     "분명히",
+     "어떤 것",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       16,
+       17
+      ],
+      "일어나고 있다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I said, \"Solomon, attached to this email you'll find a helpful chart.",
+   "start": 199.4,
+   "end": 202.88,
+   "meanings": {
+    "g": [
+     "나는 (주어)",
+     "말했다",
+     "솔로몬 (사람 이름)",
+     null,
+     null,
+     null,
+     null,
+     "당신은 ~할 것이다",
+     "찾다, 발견하다",
+     "하나의 (관사)",
+     "유용한",
+     "도표"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5,
+       6
+      ],
+      "이 이메일에 첨부된"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I've had one of my assistants run the numbers.",
+   "start": 203.56,
+   "end": 206.6,
+   "meanings": {
+    "g": [
+     "나는 ~했다",
+     "~하게 시키다",
+     "한 명의",
+     "~중에서 (전치사)",
+     "나의 (소유대명사)",
+     "조수들",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "수치를 분석하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "We need to be shipping as much gold as possible.\"",
+   "start": 207.24,
+   "end": 209.2,
+   "meanings": {
+    "g": [
+     "우리는 (주어)",
+     "~할 필요가 있다",
+     "~하기 위해 (부정사)",
+     "~인 상태이다",
+     "선적하다, 보내다",
+     null,
+     null,
+     "금",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "많이"
+     ],
+     [
+      [
+       8,
+       9
+      ],
+      "가능한 한"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "There's always a moment where they try to tug at your heartstrings, and this was it for Solomon.",
+   "start": 210.08,
+   "end": 213.12,
+   "meanings": {
+    "g": [
+     "거기에 ~가 있다",
+     "항상",
+     "어떤 (관사)",
+     "순간",
+     "~인 곳 (관계부사)",
+     "그들은 (주어)",
+     "노력하다",
+     "~하기 위해 (부정사)",
+     null,
+     null,
+     null,
+     null,
+     "그리고 (접속사)",
+     "이것은 (대명사)",
+     "~였다",
+     "그것 (대명사)",
+     "~에게 (전치사)",
+     "솔로몬 (사람 이름)"
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9,
+       10,
+       11
+      ],
+      "심금을 울리다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "He said, \"I will be so much happy if the deal goes well, because I'm going to get a very good commission as well.\"",
+   "start": 213.12,
+   "end": 218.6,
+   "meanings": {
+    "g": [
+     "그는 (주어)",
+     "말했다",
+     "나는 (주어)",
+     "~일 것이다 (조동사)",
+     "~이다",
+     "매우",
+     "많이",
+     "행복한",
+     "만약 ~라면 (접속사)",
+     "그 (관사)",
+     "거래",
+     "진행되다",
+     "잘",
+     "왜냐하면 (접속사)",
+     null,
+     null,
+     null,
+     null,
+     "하나의 (관사)",
+     "매우",
+     "좋은",
+     "수수료",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       14,
+       15,
+       16,
+       17
+      ],
+      "받을 것이다"
+     ],
+     [
+      [
+       22,
+       23
+      ],
+      "또한"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And I said, \"That's amazing.",
+   "start": 218.6,
+   "end": 219.94,
+   "meanings": {
+    "g": [
+     "그리고",
+     "나는",
+     "말했다",
+     "그것은",
+     "놀랍다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "What are you going to spend your cut on?\"",
+   "start": 219.94,
+   "end": 221.88,
+   "meanings": {
+    "g": [
+     "무엇을 (의문대명사)",
+     "~이다 (조동사)",
+     "당신은 (주어)",
+     "~할 예정인",
+     "~하기 위해 (부정사)",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6,
+       7,
+       8
+      ],
+      "~에 쓰다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And he said, \"On real estate, what about you?\"",
+   "start": 222.76,
+   "end": 225.4,
+   "meanings": {
+    "g": [
+     "그리고 (접속사)",
+     "그는 (대명사)",
+     "말했다",
+     "~에 관해 (전치사)",
+     "부동산의",
+     "부동산",
+     null,
+     null,
+     "너는 (대명사)"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7
+      ],
+      "~는 어때요?"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I thought about it for a long time, and I said, \"One word: hummus.\"",
+   "start": 226.28,
+   "end": 235,
+   "meanings": {
+    "g": [
+     "나는 (대명사)",
+     null,
+     null,
+     "그것을 (대명사)",
+     null,
+     null,
+     null,
+     null,
+     "그리고 (접속사)",
+     "나는 (대명사)",
+     "말했다",
+     "하나의",
+     "한 마디",
+     "후무스"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "고민하다"
+     ],
+     [
+      [
+       4,
+       5,
+       6,
+       7
+      ],
+      "오랫동안"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "It's going places.",
+   "start": 240,
+   "end": 241.8,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "성공하고 있다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I was in Sainsbury's the other day, and there were like 30 different varieties.",
+   "start": 242.7,
+   "end": 246.4,
+   "meanings": {
+    "g": [
+     "나는 (대명사)",
+     "~에 있었다",
+     "~에 (전치사)",
+     "세인즈버리스 (마트 이름)",
+     null,
+     null,
+     null,
+     "그리고 (접속사)",
+     "~가 있었다",
+     "~가 있었다",
+     "약 (부사)",
+     "30개의",
+     "다양한",
+     "종류들"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "며칠 전에"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Also, you can cut up carrots, and you can dip them.",
+   "start": 246.6,
+   "end": 250.2,
+   "meanings": {
+    "g": [
+     "게다가 (부사)",
+     "너는 (대명사)",
+     "~할 수 있다 (조동사)",
+     null,
+     null,
+     "당근들을",
+     "그리고 (접속사)",
+     "너는 (대명사)",
+     "~할 수 있다 (조동사)",
+     "찍어 먹다",
+     "그것들을 (대명사)"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4
+      ],
+      "잘라내다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Have you ever done that, Solomon?",
+   "start": 250.3,
+   "end": 252.6,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null,
+     "그것을 (대명사)",
+     "솔로몬 (사람 이름)"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "해본 적이 있니?"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "He said, \"I have to go to bed now.",
+   "start": 254.2,
+   "end": 256.5,
+   "meanings": {
+    "g": [
+     "그는 (대명사)",
+     "말했다",
+     "나는 (대명사)",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "지금 (부사)"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "잠자리에 들다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Till morrow.",
+   "start": 262,
+   "end": 263.5,
+   "meanings": {
+    "g": [
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "내일 봐요"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Have sweet dream.\"",
+   "start": 264.2,
+   "end": 265.357,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "좋은 꿈꿔"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I didn't know what to say!",
+   "start": 265.357,
+   "end": 267,
+   "meanings": {
+    "g": [
+     "나는 (대명사)",
+     null,
+     null,
+     "무엇을 (의문대명사)",
+     "~할지 (투부정사 표지)",
+     "말하다"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "몰랐다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I said, \"Bonsoir, my golden nugget, bonsoir.\"",
+   "start": 267.3,
+   "end": 271.5,
+   "meanings": {
+    "g": [
+     "나는 (대명사)",
+     "말했다",
+     "봉주르 (프랑스어 인사)",
+     "나의 (소유대명사)",
+     "소중한",
+     "사람",
+     "봉주르 (프랑스어 인사)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Guys, you have to understand, this had been going for like weeks,",
+   "start": 273,
+   "end": 275.7,
+   "meanings": {
+    "g": [
+     "여러분 (호칭)",
+     "너희들은 (대명사)",
+     null,
+     null,
+     null,
+     "이것은 (대명사)",
+     null,
+     null,
+     null,
+     "~동안 (전치사)",
+     "약 (부사)",
+     "몇 주 동안"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3,
+       4
+      ],
+      "~를 이해해야 한다"
+     ],
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "계속되고 있었다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "albeit hitherto the greatest weeks of my life, but I had to knock it on the head.",
+   "start": 275.7,
+   "end": 280.2,
+   "meanings": {
+    "g": [
+     "비록 ~이지만",
+     "지금까지",
+     "그 (관사)",
+     "가장 멋진",
+     "주들",
+     "~의",
+     "나의",
+     "인생",
+     "하지만",
+     "나는",
+     "~해야 했다",
+     "투부정사 표지",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       12,
+       13,
+       14,
+       15,
+       16
+      ],
+      "그만두다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "It was getting a bit out of hand.",
+   "start": 280.2,
+   "end": 282,
+   "meanings": {
+    "g": [
+     "그것은",
+     "과거진행 조동사",
+     "되어가고 있다",
+     "조금",
+     "조금",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      "통제를 벗어난"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Friends were saying to me, \"James, do you want to come out for a drink?\"",
+   "start": 282,
+   "end": 284.5,
+   "meanings": {
+    "g": [
+     "친구들이",
+     "과거진행 조동사",
+     "말하고 있었다",
+     "~에게",
+     "나에게",
+     "제임스 (사람 이름)",
+     "의문문 조동사",
+     "너는",
+     "원하니",
+     "투부정사 표지",
+     "나오다",
+     "밖으로",
+     "~를 위해",
+     "한 잔의",
+     "술"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I was like, \"Uh, can't, mate.",
+   "start": 284.5,
+   "end": 285.486,
+   "meanings": {
+    "g": [
+     "나는",
+     "~였다",
+     "~인 것처럼",
+     "어",
+     "못 해",
+     "친구"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I'm expecting an email about some gold, yeah.\"",
+   "start": 285.486,
+   "end": 287.7,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     "기대하고 있는",
+     "한 통의",
+     "이메일",
+     "~에 관한",
+     "어떤",
+     "금",
+     "그래"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "So I figured I had to knock it on the head, I had to take it to a ridiculous conclusion.",
+   "start": 287.7,
+   "end": 289.5,
+   "meanings": {
+    "g": [
+     "그래서 (부사)",
+     "나는 (대명사)",
+     "생각했다",
+     "나는 (대명사)",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "나는 (대명사)",
+     null,
+     null,
+     "가져가다",
+     "그것을 (대명사)",
+     "~로 (전치사)",
+     "하나의 (관사)",
+     "터무니없는",
+     "결론"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "~해야 했다"
+     ],
+     [
+      [
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "끝내다"
+     ],
+     [
+      [
+       12,
+       13
+      ],
+      "~해야 했다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "So I thought, I concocted a plan.",
+   "start": 289.5,
+   "end": 291.5,
+   "meanings": {
+    "g": [
+     "그래서",
+     "나는",
+     "생각했다",
+     "나는",
+     "꾸며냈다",
+     "하나의",
+     "계획"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"Look, Solomon.\"",
+   "start": 291.5,
+   "end": 293,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "봐봐",
+     "솔로몬 (사람 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "\"Solomon, I'm concerned about security.",
+   "start": 293.4,
+   "end": 295.7,
+   "meanings": {
+    "g": [
+     "솔로몬 (사람 이름)",
+     "나는 ~이다",
+     "걱정하는",
+     "~에 대해",
+     "보안"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "When we email each other, we need to use a code.\"",
+   "start": 295.7,
+   "end": 299.8,
+   "meanings": {
+    "g": [
+     "~할 때",
+     "우리가",
+     "이메일을 보낼",
+     null,
+     null,
+     "우리는",
+     "필요가 있다",
+     "투부정사 표지",
+     "사용하다",
+     "하나의",
+     "암호"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4
+      ],
+      "서로"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And he agreed.",
+   "start": 300.56,
+   "end": 302.4,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그는",
+     "동의했다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And I said, \"Solomon, I spent all night coming up with this code.",
+   "start": 303.04,
+   "end": 305.94,
+   "meanings": {
+    "g": [
+     "그리고",
+     "나는",
+     "말했다",
+     "솔로몬 (사람 이름)",
+     "나는",
+     "보냈다",
+     "모든",
+     "밤을",
+     null,
+     null,
+     null,
+     "~와 함께",
+     "이"
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9,
+       10
+      ],
+      "생각해 낸"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "We need to use in all further correspondence: Lawyer: Gummy Bear, Bank:",
+   "start": 306.42,
+   "end": 314.424,
+   "meanings": {
+    "g": [
+     "우리는",
+     "~할 필요가 있다",
+     "~하는",
+     "사용하다",
+     "~안에",
+     "모든",
+     "추가의",
+     "서신 왕래",
+     "변호사",
+     "거미 (이름의 일부)",
+     "곰 (이름의 일부)",
+     "은행"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Cream Egg, Legal: Fizzy Cola Bottle, Claim: Peanut M&Ms, Documents: Jelly Beans, Western Union:\"",
+   "start": 314.424,
+   "end": 320.08,
+   "meanings": {
+    "g": [
+     "크림 (이름의 일부)",
+     "달걀 (이름의 일부)",
+     "법률",
+     "탄산 (이름의 일부)",
+     "콜라 (이름의 일부)",
+     "병 (이름의 일부)",
+     "청구",
+     "땅콩 (이름의 일부)",
+     "초콜릿 (이름)",
+     "서류",
+     "젤리 (이름의 일부)",
+     "콩 (이름의 일부)",
+     "웨스턴 (회사 이름)",
+     "유니온 (회사 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Guys, \"A Giant Gummy Lizard.\"",
+   "start": 320.38,
+   "end": 323.12,
+   "meanings": {
+    "g": [
+     "여러분",
+     "하나의 (관사)",
+     "거대한",
+     "구미 (사탕)",
+     "도마뱀"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I knew these are all words they use, right?",
+   "start": 324.7,
+   "end": 327.1,
+   "meanings": {
+    "g": [
+     "나는",
+     "알았다",
+     "이것들은",
+     "~이다",
+     "모든",
+     "단어들",
+     "그들이",
+     "사용하는",
+     "그렇지?"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"Please call me 'KitKat' in all further correspondence.\"",
+   "start": 327.24,
+   "end": 331.34,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "제발",
+     "불러주세요",
+     "나를",
+     "킷캣 (사람 이름)",
+     "~안에",
+     "모든",
+     "추가의",
+     "서신 왕래"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I didn't hear back, I thought, I've gone too far.",
+   "start": 335.74,
+   "end": 337.64,
+   "meanings": {
+    "g": [
+     "나는",
+     null,
+     null,
+     null,
+     "나는",
+     "생각했다",
+     "나는 ~했다",
+     "가버렸다",
+     "너무",
+     "멀리"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      "연락을 받다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I've gone too far.",
+   "start": 338.42,
+   "end": 339.107,
+   "meanings": {
+    "g": [
+     "나는 ~했다",
+     "가버렸다",
+     "너무",
+     "멀리"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "So I had to I had to backpedal a little bit.",
+   "start": 339.107,
+   "end": 340.733,
+   "meanings": {
+    "g": [
+     "그래서",
+     "나는",
+     "~해야 했다",
+     "투부정사 표지",
+     "나는",
+     "~해야 했다",
+     "투부정사 표지",
+     "발을 빼다, 철회하다",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9,
+       10
+      ],
+      "조금"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I said, \"Look, Solomon, is the deal still on?",
+   "start": 340.733,
+   "end": 343.98,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "있어봐, 들어봐",
+     "솔로몬 (사람 이름)",
+     "~인가?",
+     "그 (관사)",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "여전히 유효한"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "KitKat.\"",
+   "start": 344.52,
+   "end": 346.02,
+   "meanings": {
+    "g": [
+     "킷캣 (사람 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Because you have to be consistent.",
+   "start": 346.92,
+   "end": 349.3,
+   "meanings": {
+    "g": [
+     "왜냐하면",
+     "당신은",
+     "~해야 한다",
+     "투부정사 표지",
+     "~이다",
+     "일관성 있는"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And then I did get an email back from him, he said,",
+   "start": 351.2,
+   "end": 353.217,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그때",
+     "나는",
+     "강조 조동사",
+     null,
+     "하나의 (관사)",
+     "이메일",
+     null,
+     "~로부터",
+     "그의",
+     "그는",
+     "말했다"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       7
+      ],
+      "답장을 받다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "\"The business is on, I'm try-\" blah-ba-ba-ba-ba, I said, \"Dude, you have to use the code!",
+   "start": 353.217,
+   "end": 358.6,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "거래",
+     null,
+     null,
+     "나는 ~하고 있다",
+     "시도하다",
+     "의미 없는 말",
+     "나는",
+     "말했다",
+     "친구여",
+     "너는",
+     "~해야 한다",
+     "~하는 것",
+     "사용하다",
+     "그 (관사)",
+     "코드"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "진행 중이다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "What followed is the greatest email I've ever received.",
+   "start": 361,
+   "end": 364.4,
+   "meanings": {
+    "g": [
+     "것",
+     "뒤따른 것",
+     "~이다",
+     "그 (관사)",
+     "가장 위대한",
+     "이메일",
+     "내가 ~해 본",
+     "지금껏",
+     "받은"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I'm not joking, this is what turned up in my inbox.",
+   "start": 367.52,
+   "end": 370.24,
+   "meanings": {
+    "g": [
+     "나는 ~가 아니다",
+     "아닌",
+     "농담하는",
+     "이것은",
+     "~이다",
+     "~한 것",
+     null,
+     null,
+     "~안에",
+     "나의",
+     "받은편지함"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7
+      ],
+      "나타났다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "This was a good day.",
+   "start": 370.88,
+   "end": 372.12,
+   "meanings": {
+    "g": [
+     "이것은",
+     "~였다",
+     "어느 (관사)",
+     "좋은",
+     "날"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "\"The business is on.",
+   "start": 373.24,
+   "end": 374.92,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "거래",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "진행 중이다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And I am trying to raise the balance for the Gummy Bear",
+   "start": 375.64,
+   "end": 380.32,
+   "meanings": {
+    "g": [
+     "그리고",
+     "나는",
+     "~하고 있다",
+     "노력하는",
+     "~하기 위해",
+     "모으다",
+     "그 (관사)",
+     "잔액",
+     "~를 위한",
+     "그 (관사)",
+     "거미 (상품명)",
+     "베어 (상품명)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "so he can submit all the needed Fizzy Cola Bottle Jelly Beans to the Creme Egg for the Peanut M&Ms process to start.",
+   "start": 383.24,
+   "end": 392.04,
+   "meanings": {
+    "g": [
+     "그래서",
+     "그는",
+     "~할 수 있다",
+     "제출하다",
+     "모든",
+     "그 (관사)",
+     "필요한",
+     "탄산 (상품명)",
+     "콜라 (상품명)",
+     "병 (상품명)",
+     "젤리 (상품명)",
+     "빈즈 (상품명)",
+     "~에게",
+     "그 (관사)",
+     "크림 (상품명)",
+     "에그 (상품명)",
+     "~를 위해",
+     "그 (관사)",
+     "땅콩 (상품명)",
+     "엠앤엠즈 (상품명)",
+     "과정",
+     "~하기 위해",
+     "시작하다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Send 1,500 pounds via a Giant Gummy Lizard.\"",
+   "start": 393.12,
+   "end": 402.4,
+   "meanings": {
+    "g": [
+     "보내다",
+     "1500",
+     "파운드",
+     "~를 통해",
+     "어느 (관사)",
+     "거대한 (상품명)",
+     "거미 (상품명)",
+     "도마뱀 (상품명)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And that was so much fun, right?",
+   "start": 408.96,
+   "end": 411.96,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그것은",
+     "~였다",
+     "매우",
+     "많은",
+     "재미",
+     "그렇죠?"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "That it got me thinking, like,",
+   "start": 412.28,
+   "end": 415.007,
+   "meanings": {
+    "g": [
+     "그것이",
+     "나로 하여금",
+     "~하게 만들었다",
+     "나를",
+     "생각하게",
+     "마치"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "what would happen if I just spent as much time as I could replying to as many scam emails as I could?",
+   "start": 415.007,
+   "end": 419.88,
+   "meanings": {
+    "g": [
+     "무엇이",
+     "~할 것인가",
+     "일어날",
+     "만약 ~한다면",
+     "내가",
+     "그냥",
+     "보낸다면",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "답장하는 데",
+     "~에게",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8,
+       9,
+       10,
+       11,
+       12
+      ],
+      "내가 할 수 있는 한 많은 시간을"
+     ],
+     [
+      [
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "내가 할 수 있는 한 많은 사기 이메일에"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And that's what I've been doing for three years on your behalf.",
+   "start": 420.1,
+   "end": 427.32,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그것은 ~이다",
+     "~인 것",
+     null,
+     null,
+     null,
+     "~동안",
+     "3년",
+     "동안",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5
+      ],
+      "내가 해오고 있는 것"
+     ],
+     [
+      [
+       9,
+       10,
+       11
+      ],
+      "~를 대신하여"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Not yet.",
+   "start": 428.86,
+   "end": 430.22,
+   "meanings": {
+    "g": [
+     "아직",
+     "아직 (부정문)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Let me tell you, crazy stuff happens when you start replying to scam emails.",
+   "start": 432.12,
+   "end": 435.62,
+   "meanings": {
+    "g": [
+     "~하게 해 주세요",
+     "나를",
+     "말하다",
+     "너에게",
+     "미친",
+     "것들",
+     "발생하다",
+     "~할 때",
+     "너는",
+     "시작하다",
+     "답장하기",
+     "~에",
+     "사기",
+     "이메일들"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "It's really difficult, and I highly recommend we do.",
+   "start": 435.62,
+   "end": 437.86,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "정말",
+     "어려운",
+     "그리고",
+     "나는",
+     "매우",
+     "추천하다",
+     "우리가",
+     "하다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I don't think what I'm doing is mean, right?",
+   "start": 437.86,
+   "end": 440.38,
+   "meanings": {
+    "g": [
+     "나는",
+     "~하지 않는다",
+     "생각하다",
+     "~것",
+     "나는 ~하고 있다",
+     "하고 있는",
+     "~이다",
+     "심술궂은",
+     "그렇지 않나요?"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "You know, there are a lot of people out there who do mean things to scammers.",
+   "start": 440.6,
+   "end": 443.34,
+   "meanings": {
+    "g": [
+     "너는",
+     "알다",
+     "유도 부사",
+     "있다",
+     null,
+     null,
+     null,
+     "사람들",
+     "저쪽에",
+     "있는",
+     "~하는",
+     "하다",
+     "고의적인",
+     "짓들",
+     "~에게",
+     "사기꾼들"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "많은"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I don't think what I'm do-- All I think I'm doing is is to-- All I'm doing is wasting their time.",
+   "start": 443.34,
+   "end": 447.24,
+   "meanings": {
+    "g": [
+     "나는",
+     "~하지 않는다",
+     "생각하다",
+     "~것",
+     "나는 ~하고 있다",
+     "말을 더듬음",
+     "모든 것",
+     "내가",
+     "생각하기에",
+     "나는 ~하고 있다",
+     "하고 있는",
+     "~이다",
+     "~이다",
+     "말을 더듬음",
+     "모든 것",
+     "나는 ~하고 있다",
+     "하고 있는",
+     "~이다",
+     "낭비하는 것",
+     "그들의",
+     "시간"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Right?",
+   "start": 447.3,
+   "end": 447.554,
+   "meanings": {
+    "g": [
+     "그렇지 않나요?"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And I think any time they're spending with me is time they're not spending scamming vulnerable adults out of their savings, right?",
+   "start": 447.554,
+   "end": 453.66,
+   "meanings": {
+    "g": [
+     "그리고",
+     "나는",
+     "생각하다",
+     "어떤",
+     "시간",
+     "그들이 ~하고 있는",
+     "쓰고 있는",
+     "~와 함께",
+     "나",
+     "~이다",
+     "시간",
+     "그들이 ~하고 있는",
+     "~않는",
+     "쓰고 있는",
+     "사기 치는",
+     "취약한",
+     "성인들",
+     null,
+     null,
+     null,
+     null,
+     "저축"
+    ],
+    "ph": [
+     [
+      [
+       17,
+       18,
+       19,
+       20
+      ],
+      "가로채어 빼앗다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And if you're going to do this, and I highly recommend you do, get yourself a pseudonymous email address.",
+   "start": 453.88,
+   "end": 459.46,
+   "meanings": {
+    "g": [
+     "그리고",
+     "만약 ~라면",
+     null,
+     null,
+     null,
+     null,
+     "이것을",
+     "그리고",
+     "나는",
+     "매우",
+     "추천하다",
+     "너는",
+     "하다",
+     "얻다",
+     "너 자신에게",
+     "하나의 (관사)",
+     "가명의",
+     "이메일",
+     "주소"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3,
+       4,
+       5
+      ],
+      "~하려고 하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Don't use your own email address because that's exactly what I was doing at the start, and it was a nightmare.",
+   "start": 459.46,
+   "end": 463.48,
+   "meanings": {
+    "g": [
+     "~하지 마라",
+     "사용하다",
+     "너의",
+     "자신의",
+     "이메일",
+     "주소",
+     "~때문에",
+     null,
+     null,
+     "~것",
+     "나는",
+     "~하고 있었다",
+     "하고 있는",
+     "~에",
+     "그 (관사)",
+     "시작",
+     "그리고",
+     "그것은",
+     "~이었다",
+     "하나의 (관사)",
+     "악몽"
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8
+      ],
+      "그것이 바로 ~이다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Because, you know, I'd wake up in the morning, and I'd have like a thousand emails about penis enlargements, you know?",
+   "start": 463.74,
+   "end": 467.76,
+   "meanings": {
+    "g": [
+     "~때문에",
+     "너는",
+     "알다",
+     "나는 ~하곤 했다",
+     null,
+     null,
+     "~안에",
+     "그 (관사)",
+     "아침",
+     "그리고",
+     "나는 ~하곤 했다",
+     "가지다",
+     "~와 같은",
+     "하나의 (관사)",
+     "천의",
+     "이메일들",
+     "~에 대한",
+     null,
+     null,
+     "너는",
+     "알다"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "일어나다"
+     ],
+     [
+      [
+       17,
+       18
+      ],
+      "음경 확대술"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Only one of which was a legitimate response to a medical question I'd ha-- But I tell you what though, guys.",
+   "start": 467.76,
+   "end": 474.74,
+   "meanings": {
+    "g": [
+     "오직",
+     "하나",
+     "~의",
+     "어느 것",
+     "~이었다",
+     "하나의 (관사)",
+     "합법적인",
+     "응답",
+     "~에",
+     "하나의 (관사)",
+     "의학의",
+     "질문",
+     "나는 ~하곤 했다",
+     "말을 더듬음",
+     "그러나",
+     null,
+     null,
+     null,
+     null,
+     "그렇지만",
+     "여러분들"
+    ],
+    "ph": [
+     [
+      [
+       15,
+       16,
+       17,
+       18
+      ],
+      "내 말 좀 들어봐"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I'll tell you what.",
+   "start": 475.2,
+   "end": 476.38,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "좋은 생각이 있어"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Any day is a good day.",
+   "start": 476.38,
+   "end": 478.04,
+   "meanings": {
+    "g": [
+     "어떤",
+     "날",
+     "~이다",
+     "하나의 (관사)",
+     "좋은",
+     "날"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Any day is a good day if you receive an email that begins like \"I am Winnie Mandela,",
+   "start": 478.26,
+   "end": 486.44,
+   "meanings": {
+    "g": [
+     "어떤",
+     "날",
+     "~이다",
+     "하나의 (관사)",
+     "좋은",
+     "날",
+     "만약 ~한다면",
+     "당신이",
+     "받다",
+     "어떤 (관사)",
+     "이메일",
+     "~하는 (관계대명사)",
+     "시작하다",
+     "~처럼",
+     "나는",
+     "~이다",
+     "위니 (사람 이름)",
+     "만델라 (사람 이름)"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "the second wife of Nelson Mandela, the former South African president.\"",
+   "start": 487.04,
+   "end": 490.24,
+   "meanings": {
+    "g": [
+     "그 (정관사)",
+     "두 번째의",
+     "아내",
+     "~의",
+     "넬슨 (사람 이름)",
+     "만델라 (사람 이름)",
+     "그 (정관사)",
+     "전직의",
+     "남아프리카의",
+     "아프리카의",
+     "대통령"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I was like, \"Oh, that Winnie Mandela.\"",
+   "start": 490.24,
+   "end": 493.24,
+   "meanings": {
+    "g": [
+     "나는",
+     null,
+     null,
+     "아 (감탄사)",
+     "저",
+     "위니 (사람 이름)",
+     "만델라 (사람 이름)"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "~라고 생각했다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I know so many.",
+   "start": 493.24,
+   "end": 495,
+   "meanings": {
+    "g": [
+     "나는",
+     "알다",
+     "매우",
+     "많은 것"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "\"I need to transfer 45 million dollars out of the country because of my husband Nelson's health condition.\"",
+   "start": 495.44,
+   "end": 502.12,
+   "meanings": {
+    "g": [
+     "나는",
+     "필요하다",
+     "~하는 것 (to 부정사)",
+     "송금하다",
+     "4천5백",
+     "백만",
+     "달러",
+     null,
+     null,
+     "그 (관사)",
+     "나라",
+     null,
+     null,
+     "나의",
+     "남편",
+     "넬슨의 (사람 이름)",
+     "건강",
+     "상태"
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8
+      ],
+      "밖으로"
+     ],
+     [
+      [
+       11,
+       12
+      ],
+      "~ 때문에"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Let that sink in.",
+   "start": 502.12,
+   "end": 503.8,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "깊이 이해하다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "She sent me this, which is hysterical.",
+   "start": 504.28,
+   "end": 507.88,
+   "meanings": {
+    "g": [
+     "그녀는",
+     "보내다",
+     "나에게",
+     "이것을",
+     "그리고 그것은 (관계대명사)",
+     "~이다",
+     "배꼽이 빠지게 웃기는"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And this.",
+   "start": 509.24,
+   "end": 510.68,
+   "meanings": {
+    "g": [
+     "그리고",
+     "이것"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "And this looks fairly legitimate.",
+   "start": 510.84,
+   "end": 512.84,
+   "meanings": {
+    "g": [
+     "그리고",
+     "이것은",
+     "~처럼 보이다",
+     "꽤",
+     "타당한"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "This is a letter of authorization, but to be honest, if there's nothing written on it, it's just a shape.",
+   "start": 512.84,
+   "end": 518.2,
+   "meanings": {
+    "g": [
+     "이것은",
+     "~이다",
+     "하나의 (관사)",
+     "편지",
+     "~의",
+     "위임장",
+     "하지만",
+     null,
+     null,
+     null,
+     "만약 ~라면",
+     "~가 있다",
+     "아무것도 없는",
+     "쓰여진",
+     "~위에",
+     "그것",
+     "그것은 ~이다",
+     "단지",
+     "하나의 (관사)",
+     "모양"
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8,
+       9
+      ],
+      "솔직히 말해서"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "I say, \"Winnie, I'm really sorry to hear of this.",
+   "start": 519.4,
+   "end": 521.48,
+   "meanings": {
+    "g": [
+     "나 (대명사)",
+     "말하다",
+     "위니 (사람 이름)",
+     "나는 ~이다",
+     "정말로",
+     "유감스러운",
+     "~해서",
+     null,
+     null,
+     "이것"
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8
+      ],
+      "~에 대해 듣다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Given that Nelson died three months ago, I'd describe his health condition as...\"",
+   "start": 521.48,
+   "end": 526.24,
+   "meanings": {
+    "g": [
+     "~를 고려하면",
+     "~라는 것",
+     "넬슨 (사람 이름)",
+     "죽었다",
+     "세",
+     "달",
+     "전에",
+     "나는 ~할 것이다",
+     "묘사하다",
+     "그의",
+     "건강",
+     "상태",
+     "~로서"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "That's the worst health condition you can have, not being alive.",
+   "start": 529.52,
+   "end": 533.92,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "그 (관사)",
+     "가장 나쁜",
+     "건강",
+     "상태",
+     "당신이",
+     "~할 수 있다",
+     "가지다",
+     "~아닌",
+     "존재하는",
+     "살아 있는"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "She said, \"Kindly comply with my banker's instructions.",
+   "start": 535.44,
+   "end": 538.04,
+   "meanings": {
+    "g": [
+     "그녀는",
+     "말했다",
+     "부디",
+     null,
+     null,
+     "나의",
+     "은행가의",
+     "지시사항"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4
+      ],
+      "~를 따르다"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "One love.\"",
+   "start": 538.04,
+   "end": 540,
+   "meanings": {
+    "g": [
+     "하나의",
+     "사랑"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"Of course.",
+   "start": 542.08,
+   "end": 544.049,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "물론이지"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "No woman, no cry.\"",
+   "start": 544.049,
+   "end": 545.92,
+   "meanings": {
+    "g": [
+     "아니다",
+     "여자",
+     "아니다",
+     "울다"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "She said, \"My banker will need transfer of $3,000.",
+   "start": 552.12,
+   "end": 555.871,
+   "meanings": {
+    "g": [
+     "그녀는",
+     "말했다",
+     "나의",
+     "은행가는",
+     "~할 것이다",
+     "필요로 하다",
+     "송금",
+     "~의",
+     "3,000달러"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "One love.\"",
+   "start": 555.871,
+   "end": 556.68,
+   "meanings": {
+    "g": [
+     "하나의",
+     "사랑"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I said, \"No problemo.",
+   "start": 559.96,
+   "end": 561.8,
+   "meanings": {
+    "g": [
+     "나는",
+     "말했다",
+     "없는",
+     "문제 없어"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "I shot the sheriff.\"",
+   "start": 564.32,
+   "end": 566.08,
+   "meanings": {
+    "g": [
+     "나는",
+     "총을 쏘았다",
+     "그 (관사)",
+     "보안관"
+    ],
+    "ph": []
+   }
+  },
+  {
+   "text": "Thank you.",
+   "start": 572.8,
+   "end": 574.36,
+   "meanings": {
+    "g": [
+     "감사합니다",
+     "당신"
+    ],
+    "ph": []
+   }
+  }
+ ]
+}
