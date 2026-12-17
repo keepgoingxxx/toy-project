@@ -19,6 +19,25 @@ bun dev
 
 [http://localhost:3000](http://localhost:3000)에서 결과를 확인할 수 있습니다.
 
+## Supabase 설정
+
+이메일·비밀번호 로그인은 Supabase Cloud를 사용합니다. 저장소 루트에 `.env.local`을 만들고 대시보드의 Connect 창에서 두 값을 복사해 넣습니다. 이 파일은 Git에 올라가지 않습니다. publishable 키만 쓰고, secret 키는 넣지 않습니다.
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+데이터베이스 스키마는 `supabase/migrations/`에 있고, 연결된 프로젝트에는 Supabase CLI(v3)로 적용합니다. 로그인한 뒤 프로젝트를 연결합니다.
+
+```bash
+bunx supabase login
+bunx supabase link --project-ref <project-ref>
+bunx supabase db push --remote
+```
+
+대시보드의 Authentication → Sign In / Providers → Email에서 **Confirm email**을 꺼야 가입 직후 로그인됩니다.
+
 ## 스크립트
 
 | 명령어 | 설명 |
