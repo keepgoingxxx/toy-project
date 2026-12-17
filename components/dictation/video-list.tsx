@@ -7,11 +7,10 @@ import Link from "next/link";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Progress } from "@/components/ui/progress";
 import { correctCount, progressStatus } from "@/lib/practice/progress";
-import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
+import type { VideoSummary } from "@/lib/practice/catalog";
+import { formatDuration } from "@/lib/practice/videos";
 
 import { useProgress } from "./use-progress";
-
-type VideoSummary = Omit<PracticeVideo, "sentences"> & { sentenceCount: number };
 
 function VideoProgress({ video }: { video: VideoSummary }) {
   const progress = useProgress(video.id, video.sentenceCount);
@@ -67,9 +66,9 @@ export function VideoList({ videos }: { videos: VideoSummary[] }) {
           <ItemContent className="min-w-0">
             <ItemTitle className="line-clamp-2 text-[15px] leading-snug">{video.title}</ItemTitle>
             <ItemDescription className="text-[13px]">
-              {video.channel} · 문장 {video.sentenceCount}개
+              {video.channel} · {video.status === "ready" ? `문장 ${video.sentenceCount}개` : "스크립트 만드는 중"}
             </ItemDescription>
-            <VideoProgress video={video} />
+            {video.status === "ready" && <VideoProgress video={video} />}
           </ItemContent>
         </Item>
       ))}

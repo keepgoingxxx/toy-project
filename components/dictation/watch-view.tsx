@@ -16,7 +16,7 @@ import { BottomBar, PageColumn } from "./page-shell";
 import { useProgress } from "./use-progress";
 import { YouTubePlayer } from "./youtube-player";
 
-type Props = { video: Omit<PracticeVideo, "sentences"> & { sentenceCount: number } };
+type Props = { video: Omit<PracticeVideo, "sentences"> & { sentenceCount: number; aiMade?: boolean } };
 
 export function WatchView({ video }: Props) {
   const router = useRouter();
@@ -59,6 +59,9 @@ export function WatchView({ video }: Props) {
         <p className="mt-1 text-[13px] text-muted-foreground">
           {video.channel} · {formatDuration(video.durationSec)} · 문장 {n}개
         </p>
+        {video.aiMade && (
+          <p className="mt-1 text-[13px] text-muted-foreground">AI가 받아 적은 스크립트라 실제 말과 다를 수 있어요</p>
+        )}
       </div>
 
       {!unavailable && status === "new" && (

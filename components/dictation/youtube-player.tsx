@@ -12,6 +12,7 @@ type YTPlayer = {
   setPlaybackRate(rate: number): void;
   getCurrentTime(): number;
   getPlayerState(): number;
+  getDuration(): number;
   destroy(): void;
 };
 type YTNamespace = {
@@ -24,9 +25,9 @@ type YTNamespace = {
       playerVars: Record<string, string | number>;
       events: {
         onReady: () => void;
-        onStateChange: (e: { data: number }) => void;
+        onStateChange?: (e: { data: number }) => void;
         onError: (e: { data: number }) => void;
-        onAutoplayBlocked: () => void;
+        onAutoplayBlocked?: () => void;
       };
     },
   ) => YTPlayer;
@@ -45,7 +46,7 @@ const PAUSED = 2;
 const UNAVAILABLE = new Set([2, 5, 100, 101, 150, 153]);
 
 let apiPromise: Promise<YTNamespace> | null = null;
-function loadApi(): Promise<YTNamespace> {
+export function loadApi(): Promise<YTNamespace> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   apiPromise ??= new Promise((resolve) => {
     const previous = window.onYouTubeIframeAPIReady;

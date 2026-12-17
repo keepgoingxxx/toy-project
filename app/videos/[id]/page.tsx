@@ -1,15 +1,17 @@
 import { notFound } from "next/navigation";
 
+import { TranscriptionView } from "@/components/dictation/transcription-view";
 import { WatchView } from "@/components/dictation/watch-view";
-import { findVideo, VIDEOS } from "@/lib/practice/videos";
-
-export function generateStaticParams() {
-  return VIDEOS.map((v) => ({ id: v.id }));
-}
+import { getVideo } from "@/lib/practice/catalog";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function WatchPage({ params }: PageProps<"/videos/[id]">) {
-  const video = findVideo((await params).id);
-  if (!video) notFound();
-  const { sentences, ...rest } = video;
-  return <WatchView video={{ ...rest, sentenceCount: sentences.length }} />;
+  const found = await getVideo((await params).id);
+  if (!found) notFound();
+  const { video } = found;
+  if (video.status !== "ready") {
+    const { data } = await (await createClient()).auth.getClaims();
+    return <TranscriptionView video={video} signedIn={Boolean(data?.claims)} />;
+  }
+  return <WatchView video={video} />;
 }

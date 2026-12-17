@@ -1,11 +1,28 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
 
-import Home from "@/app/page";
+import { VideoList } from "@/components/dictation/video-list";
+import type { VideoSummary } from "@/lib/practice/catalog";
 import { saveResult } from "@/lib/practice/progress";
 import { VIDEOS } from "@/lib/practice/videos";
 
+// The home page is a server component that also reads user-added videos from
+// Supabase; the list it renders is tested here with the same summaries.
 const video = VIDEOS[0];
+const summary = (over: Partial<VideoSummary> = {}): VideoSummary => ({
+  id: video.id,
+  title: video.title,
+  channel: video.channel,
+  durationSec: video.durationSec,
+  sentenceCount: video.sentences.length,
+  aiMade: false,
+  status: "ready",
+  failure: null,
+  clipsDone: 0,
+  clipsTotal: 0,
+  ...over,
+});
+const Home = () => <VideoList videos={[summary()]} />;
 const n = video.sentences.length;
 const right = { correct: true, missed: [], hint: false, revealed: false };
 
@@ -15,7 +32,6 @@ const item = () => screen.getByRole("link", { name: new RegExp(video.title) });
 
 test("첫 화면에 연습 영상이 목록으로 나오고 항목마다 길이, 제목, 채널, 문장 수가 보인다", () => {
   render(<Home />);
-  expect(screen.getByRole("heading", { level: 1, name: "오늘 들을 영상" })).toBeInTheDocument();
   expect(item()).toHaveAttribute("href", `/videos/${video.id}`);
   expect(within(item()).getByText("9:49")).toBeInTheDocument();
   expect(within(item()).getByText(`TED · 문장 ${n}개`)).toBeInTheDocument();
@@ -40,5 +56,12 @@ test("끝낸 영상에는 완료 · 맞힌 문장 n / N이 보인다", () => {
   for (let i = 0; i < n; i++) saveResult(video.id, n, i, { ...right, correct: i !== 0 });
   render(<Home />);
   expect(within(item()).getByText(`완료 · 맞힌 문장 ${n - 1} / ${n}`)).toBeInTheDocument();
+  expect(within(item()).queryByRole("progressbar")).not.toBeInTheDocument();
+});
+
+test("스크립트를 만드는 중인 영상은 문장 수 대신 스크립트 만드는 중으로 표시된다", () => {
+  saveResult(video.id, n, 0, right);
+  render(<VideoList videos={[summary({ aiMade: true, status: "transcribing", sentenceCount: 0, clipsTotal: 10 })]} />);
+  expect(within(item()).getByText("TED · 스크립트 만드는 중")).toBeInTheDocument();
   expect(within(item()).queryByRole("progressbar")).not.toBeInTheDocument();
 });
