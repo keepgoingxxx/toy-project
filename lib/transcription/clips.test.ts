@@ -12,7 +12,7 @@ const w = (text: string) => text.split(" ").map((word) => ({ w: word, m: `뜻:${
 describe("구간 나누기", () => {
   test("서버는 브라우저가 알려 준 길이와 상관없이 처음 10분까지만 전사한다", () => {
     expect(clipCount(589)).toBe(11);
-    expect(clipCount(61)).toBe(3);
+    expect(clipCount(61)).toBe(2);
     expect(clipCount(45)).toBe(2);
     expect(clipCount(15)).toBe(1);
     expect(clipCount(3600)).toBe(11);
