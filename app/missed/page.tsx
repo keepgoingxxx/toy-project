@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { AccountResult } from "@/lib/practice/account-results";
-import { findVideo, VIDEOS } from "@/lib/practice/videos";
+import { findVideo, practiceIndex, VIDEOS } from "@/lib/practice/videos";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -27,16 +27,6 @@ function Notice({ icon, title, description, action }: { icon: ReactNode; title: 
       {action}
     </Empty>
   );
-}
-
-/** Where to practice a saved sentence again, or null if the captions no longer have it. */
-function practiceIndex(row: Row): number | null {
-  const sentences = findVideo(row.video_id)?.sentences;
-  if (!sentences) return null;
-  if (sentences[row.sentence_index]?.text === row.sentence_text) return row.sentence_index;
-  // The caption file changed; follow the sentence by its text.
-  const moved = sentences.findIndex((s) => s.text === row.sentence_text);
-  return moved >= 0 ? moved : null;
 }
 
 export default async function MissedSentencesPage() {

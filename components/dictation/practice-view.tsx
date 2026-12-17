@@ -168,6 +168,8 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
 
       {outcome && (
         <AnswerFeedback
+          videoId={video.id}
+          index={index}
           sentence={sentence}
           outcome={outcome}
           hintUsed={hintUsed}
