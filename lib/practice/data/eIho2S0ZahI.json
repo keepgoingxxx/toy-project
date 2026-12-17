@@ -1,0 +1,4223 @@
+{
+ "sentences": [
+  {
+   "text": "The human voice.",
+   "start": 12,
+   "end": 14,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "인간의",
+     "목소리"
+    ],
+    "ph": []
+   },
+   "ko": "인간의 목소리입니다."
+  },
+  {
+   "text": "It's the instrument we all play.",
+   "start": 14,
+   "end": 16,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "그 (관사)",
+     "악기",
+     "우리",
+     "모두",
+     "연주하다"
+    ],
+    "ph": []
+   },
+   "ko": "그것은 우리 모두가 연주하는 악기죠."
+  },
+  {
+   "text": "It's the most powerful sound in the world, probably.",
+   "start": 16,
+   "end": 20,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "그 (관사)",
+     "가장",
+     "강력한",
+     "소리",
+     "~안에",
+     "그 (관사)",
+     "세계",
+     "아마도"
+    ],
+    "ph": []
+   },
+   "ko": "아마도 세상에서 가장 강력한 소리일 겁니다."
+  },
+  {
+   "text": "It's the only one that can start a war or say \"I love you.\"",
+   "start": 20,
+   "end": 24,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "그 (관사)",
+     "유일한",
+     "것",
+     "~하는 (관계대명사)",
+     "~할 수 있다",
+     "시작하다",
+     "하나의 (관사)",
+     "전쟁",
+     "또는",
+     "말하다",
+     "나",
+     "사랑하다",
+     "너"
+    ],
+    "ph": []
+   },
+   "ko": "전쟁을 시작하게 할 수도 있고, \"사랑해\"라고 말할 수도 있는 유일한 것이죠."
+  },
+  {
+   "text": "And yet many people have the experience that when they speak, people don't listen to them.",
+   "start": 24,
+   "end": 28,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그럼에도",
+     "많은",
+     "사람들",
+     "가지다",
+     "그 (관사)",
+     "경험",
+     "~라는 (접속사)",
+     "~할 때",
+     "그들",
+     "말하다",
+     "사람들",
+     null,
+     null,
+     "~에게",
+     "그들"
+    ],
+    "ph": [
+     [
+      [
+       12,
+       13
+      ],
+      "듣지 않다"
+     ]
+    ]
+   },
+   "ko": "그런데도 많은 사람이 자신이 말할 때 사람들이 귀담아듣지 않는다는 경험을 합니다."
+  },
+  {
+   "text": "And why is that?",
+   "start": 28,
+   "end": 30,
+   "meanings": {
+    "g": [
+     "그리고",
+     "왜",
+     "~인가",
+     "그것"
+    ],
+    "ph": []
+   },
+   "ko": "왜 그럴까요?"
+  },
+  {
+   "text": "How can we speak powerfully to make change in the world?",
+   "start": 30,
+   "end": 33,
+   "meanings": {
+    "g": [
+     "어떻게",
+     "~할 수 있다",
+     "우리",
+     "말하다",
+     "강력하게",
+     "~하기 위해",
+     "만들다",
+     "변화",
+     "~안에",
+     "그 (관사)",
+     "세계"
+    ],
+    "ph": []
+   },
+   "ko": "어떻게 하면 세상을 변화시킬 수 있도록 힘 있게 말할 수 있을까요?"
+  },
+  {
+   "text": "What I'd like to suggest there are a number of habits that we need to move away from.",
+   "start": 33,
+   "end": 37,
+   "meanings": {
+    "g": [
+     "무엇",
+     "나는 ~하고 싶다",
+     "나는 ~하고 싶다",
+     "~하기 위해",
+     "제안하다",
+     "거기에",
+     "~이 있다",
+     null,
+     null,
+     null,
+     "습관",
+     "~하는 (관계대명사)",
+     "우리",
+     "필요하다",
+     "~하기 위해",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8,
+       9
+      ],
+      "많은"
+     ],
+     [
+      [
+       15,
+       16,
+       17
+      ],
+      "멀리하다"
+     ]
+    ]
+   },
+   "ko": "제가 제안하고 싶은 것은 우리가 버려야 할 몇 가지 습관이 있다는 것입니다."
+  },
+  {
+   "text": "I've assembled for your pleasure here seven deadly sins of speaking.",
+   "start": 37,
+   "end": 41,
+   "meanings": {
+    "g": [
+     "나는 ~했다",
+     "모으다",
+     "~을 위해",
+     "너의",
+     "즐거움",
+     "여기에",
+     "일곱",
+     "치명적인",
+     "죄",
+     "~의",
+     "말하기"
+    ],
+    "ph": []
+   },
+   "ko": "여러분을 위해 말하기의 7가지 치명적인 죄악을 정리해 보았습니다."
+  },
+  {
+   "text": "I'm not pretending this is an exhaustive list, but these seven I think are pretty large, habits that we can all fall into.",
+   "start": 41,
+   "end": 49,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     "아니다",
+     "가장하다",
+     "이것",
+     "~이다",
+     "하나의 (관사)",
+     "철저한",
+     "목록",
+     "그러나",
+     "이들",
+     "일곱",
+     "나",
+     "생각하다",
+     "~이다",
+     "꽤",
+     "큰",
+     "습관",
+     "~하는 (관계대명사)",
+     "우리",
+     "~할 수 있다",
+     "모두",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       21,
+       22
+      ],
+      "빠지다"
+     ]
+    ]
+   },
+   "ko": "이 목록이 전부라고 할 수는 없지만, 이 7가지는 우리 모두가 빠지기 쉬운 아주 큰 습관들이라고 생각합니다."
+  },
+  {
+   "text": "First, gossip.",
+   "start": 49,
+   "end": 51,
+   "meanings": {
+    "g": [
+     "첫째로",
+     "험담"
+    ],
+    "ph": []
+   },
+   "ko": "첫째, 험담입니다."
+  },
+  {
+   "text": "Speaking ill of somebody who's not present.",
+   "start": 51,
+   "end": 54,
+   "meanings": {
+    "g": [
+     "말하기",
+     "나쁘게",
+     "~에 대해",
+     "누군가",
+     "누구 ~이다",
+     "아니다",
+     "출석한"
+    ],
+    "ph": []
+   },
+   "ko": "자리에 없는 사람에 대해 나쁘게 말하는 것이죠."
+  },
+  {
+   "text": "Not a nice habit and we know perfectly well the person gossiping five minutes later will be gossiping about us.",
+   "start": 54,
+   "end": 60,
+   "meanings": {
+    "g": [
+     "아니다",
+     "하나의 (관사)",
+     "좋은",
+     "습관",
+     "그리고",
+     "우리",
+     "알다",
+     "완벽하게",
+     "잘",
+     "그 (관사)",
+     "사람",
+     "험담하는",
+     "다섯",
+     "분",
+     "나중에",
+     "~할 것이다",
+     "~하고 있다",
+     "험담하는",
+     "~에 대해",
+     "우리"
+    ],
+    "ph": []
+   },
+   "ko": "좋은 습관이 아니며, 험담하는 사람은 5분 뒤에 우리에 대해서도 험담할 것이라는 걸 우리는 잘 알고 있습니다."
+  },
+  {
+   "text": "Second, judging.",
+   "start": 61,
+   "end": 63,
+   "meanings": {
+    "g": [
+     "둘째로",
+     "판단하기"
+    ],
+    "ph": []
+   },
+   "ko": "둘째, 판단입니다."
+  },
+  {
+   "text": "We know people who are like this in conversation and it's very hard to listen to somebody",
+   "start": 63,
+   "end": 69,
+   "meanings": {
+    "g": [
+     "우리",
+     "알다",
+     "사람들",
+     "누구 ~이다",
+     "~이다",
+     "~처럼",
+     "이것",
+     "~안에",
+     "대화",
+     "그리고",
+     "그것은 ~이다",
+     "매우",
+     "어려운",
+     "~하기에",
+     "듣다",
+     "~에게",
+     "누군가"
+    ],
+    "ph": []
+   },
+   "ko": "대화할 때 이런 사람들을 본 적이 있을 텐데, 누군가의 말을 듣는 것은 매우 어렵습니다."
+  },
+  {
+   "text": "if you know that you're being judged and found wanting at the same time.",
+   "start": 69,
+   "end": 72,
+   "meanings": {
+    "g": [
+     "만약",
+     "너",
+     "알다",
+     "~라는 것",
+     "너",
+     "~하고 있다",
+     "판단되는",
+     "그리고",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9
+      ],
+      "부족하다고 여겨지는"
+     ],
+     [
+      [
+       10,
+       11,
+       12,
+       13
+      ],
+      "동시에"
+     ]
+    ]
+   },
+   "ko": "만약 당신이 판단받고 있고 동시에 부족하다고 평가받고 있다는 것을 안다면 말이죠."
+  },
+  {
+   "text": "Third, negativity.",
+   "start": 72,
+   "end": 74,
+   "meanings": {
+    "g": [
+     "셋째로",
+     "부정적인 태도"
+    ],
+    "ph": []
+   },
+   "ko": "셋째, 부정적인 태도입니다."
+  },
+  {
+   "text": "You can fall into this.",
+   "start": 74,
+   "end": 76,
+   "meanings": {
+    "g": [
+     "너",
+     "~할 수 있다",
+     null,
+     null,
+     "이것"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "빠지다"
+     ]
+    ]
+   },
+   "ko": "이런 태도에 빠질 수 있습니다."
+  },
+  {
+   "text": "My mother in the last years of her life became very, very negative and it's hard to listen.",
+   "start": 76,
+   "end": 81,
+   "meanings": {
+    "g": [
+     "나의",
+     "어머니",
+     "~안에",
+     "그 (관사)",
+     "마지막",
+     "년",
+     "~의",
+     "그녀의",
+     "삶",
+     "되었다",
+     "매우",
+     "매우",
+     "부정적인",
+     "그리고",
+     "그것은 ~이다",
+     "어려운",
+     "~하기에",
+     "듣다"
+    ],
+    "ph": []
+   },
+   "ko": "제 어머니는 말년에 매우 부정적으로 변하셨는데, 듣기가 힘들더군요."
+  },
+  {
+   "text": "I remember one day I said to her, \"It's October the first today,\" and she said, \"I know, isn't it dreadful?\"",
+   "start": 81,
+   "end": 87,
+   "meanings": {
+    "g": [
+     "나는",
+     "기억하다",
+     "하나의",
+     "날",
+     "나는",
+     "말했다",
+     "~에게",
+     "그녀",
+     "그것은 ~이다",
+     "10월",
+     "그 (관사)",
+     "첫 번째",
+     "오늘",
+     "그리고",
+     "그녀",
+     "말했다",
+     "나는",
+     "알다",
+     "~이 아니다",
+     "그것",
+     "끔찍한"
+    ],
+    "ph": []
+   },
+   "ko": "어느 날 제가 \"오늘 10월 1일이에요\"라고 말했더니, 어머니께서 \"알아, 끔찍하지 않니?\"라고 하셨던 기억이 납니다."
+  },
+  {
+   "text": "It's hard to listen when somebody's that negative.",
+   "start": 87,
+   "end": 90,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "어려운",
+     "~하기에",
+     "듣다",
+     "~할 때",
+     "누군가 ~이다",
+     "그렇게",
+     "부정적인"
+    ],
+    "ph": []
+   },
+   "ko": "누군가가 그렇게 부정적이면 듣기가 힘듭니다."
+  },
+  {
+   "text": "And then another form of negativity, complaining.",
+   "start": 90,
+   "end": 93,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그 다음에",
+     "또 다른",
+     "형태",
+     "~의",
+     "부정적인 태도",
+     "불평하기"
+    ],
+    "ph": []
+   },
+   "ko": "그리고 또 다른 형태의 부정적인 태도인 불평입니다."
+  },
+  {
+   "text": "Well, this is the national art of the UK.",
+   "start": 93,
+   "end": 96,
+   "meanings": {
+    "g": [
+     "음",
+     "이것",
+     "~이다",
+     "그 (관사)",
+     "국가의",
+     "예술",
+     "~의",
+     "그 (관사)",
+     "영국"
+    ],
+    "ph": []
+   },
+   "ko": "음, 이건 영국에서 국가적인 예술과도 같습니다."
+  },
+  {
+   "text": "It's our national sport.",
+   "start": 96,
+   "end": 98,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "우리의",
+     "국가의",
+     "스포츠"
+    ],
+    "ph": []
+   },
+   "ko": "우리의 국민 스포츠죠."
+  },
+  {
+   "text": "We complain about the weather, about sport, about politics, about everything, but actually complaining is viral misery.",
+   "start": 98,
+   "end": 104,
+   "meanings": {
+    "g": [
+     "우리",
+     "불평하다",
+     "~에 대해",
+     "그 (관사)",
+     "날씨",
+     "~에 대해",
+     "스포츠",
+     "~에 대해",
+     "정치",
+     "~에 대해",
+     "모든 것",
+     "그러나",
+     "실제로",
+     "불평하기",
+     "~이다",
+     "바이러스 같은",
+     "비참함"
+    ],
+    "ph": []
+   },
+   "ko": "우리는 날씨, 스포츠, 정치, 모든 것에 대해 불평하지만, 사실 불평은 전염성 있는 불행입니다."
+  },
+  {
+   "text": "It's not spreading sunshine and lightness in the world.",
+   "start": 104,
+   "end": 108,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "~하지 않는다",
+     "퍼뜨리는",
+     "햇살",
+     "그리고",
+     "가벼움",
+     "~안에",
+     "그 (관사)",
+     "세상"
+    ],
+    "ph": []
+   },
+   "ko": "세상에 햇살과 밝음을 퍼뜨리는 것이 아니죠."
+  },
+  {
+   "text": "Excuses.",
+   "start": 108,
+   "end": 109,
+   "meanings": {
+    "g": [
+     "변명들"
+    ],
+    "ph": []
+   },
+   "ko": "변명입니다."
+  },
+  {
+   "text": "We've all met this guy, maybe we've all been this guy.",
+   "start": 109,
+   "end": 112,
+   "meanings": {
+    "g": [
+     "우리는 ~했다",
+     "모두",
+     "만난",
+     "이",
+     "사람",
+     "아마도",
+     "우리는 ~했다",
+     "모두",
+     "였던",
+     "이",
+     "사람"
+    ],
+    "ph": []
+   },
+   "ko": "우리 모두 이런 사람을 만난 적이 있고, 어쩌면 우리 자신이 그런 사람이었을지도 모릅니다."
+  },
+  {
+   "text": "Some people have a blame-thrower.",
+   "start": 112,
+   "end": 115,
+   "meanings": {
+    "g": [
+     "몇몇",
+     "사람들",
+     "가지고 있다",
+     "하나의 (관사)",
+     "비난을 던지는 사람"
+    ],
+    "ph": []
+   },
+   "ko": "어떤 사람들은 비난을 쏟아내는 기계를 가지고 있습니다."
+  },
+  {
+   "text": "They just pass it on to everybody else and don't take responsibility for their actions.",
+   "start": 115,
+   "end": 121,
+   "meanings": {
+    "g": [
+     "그들은",
+     "그저",
+     null,
+     "그것을",
+     null,
+     "~에게",
+     "모든 사람",
+     "다른",
+     "그리고",
+     "~하지 않는다",
+     "책임을 지다",
+     "책임",
+     "~에 대한",
+     "그들의",
+     "행동들"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       4
+      ],
+      "전달하다"
+     ]
+    ]
+   },
+   "ko": "그들은 책임을 다른 사람에게 떠넘기고 자신의 행동에 책임을 지지 않죠."
+  },
+  {
+   "text": "and again, hard to listen to somebody who's being like that.",
+   "start": 121,
+   "end": 124,
+   "meanings": {
+    "g": [
+     "그리고",
+     "다시",
+     "어려운",
+     "~하기에",
+     "듣다",
+     "~에게",
+     "누군가",
+     "~인",
+     "행동하는",
+     "~처럼",
+     "그것"
+    ],
+    "ph": []
+   },
+   "ko": "다시 말하지만, 그런 사람의 말을 듣기는 어렵습니다."
+  },
+  {
+   "text": "Penultimate, the sixth of the seven, embroidery, exaggeration.",
+   "start": 124,
+   "end": 127,
+   "meanings": {
+    "g": [
+     "끝에서 두 번째의",
+     "그 (관사)",
+     "여섯 번째",
+     "~의",
+     "그 (관사)",
+     "일곱",
+     "수놓기(과장)",
+     "과장"
+    ],
+    "ph": []
+   },
+   "ko": "여섯 번째는 과장입니다."
+  },
+  {
+   "text": "It demeans our language actually sometimes.",
+   "start": 127,
+   "end": 130,
+   "meanings": {
+    "g": [
+     "그것은",
+     "비하한다",
+     "우리의",
+     "언어",
+     "실제로",
+     "때때로"
+    ],
+    "ph": []
+   },
+   "ko": "사실 때로는 우리의 언어를 격하시키기도 합니다."
+  },
+  {
+   "text": "For example, if I see something that really is awesome, what do I call it?",
+   "start": 130,
+   "end": 135,
+   "meanings": {
+    "g": [
+     "~를 위해",
+     "예시",
+     "만약 ~라면",
+     "나는",
+     "보다",
+     "무언가",
+     "~하는",
+     "정말로",
+     "~이다",
+     "멋진",
+     "무엇을",
+     "의문문 조동사",
+     "나는",
+     "부르다",
+     "그것을"
+    ],
+    "ph": []
+   },
+   "ko": "예를 들어, 정말 멋진 것을 봤을 때 저는 뭐라고 부를까요?"
+  },
+  {
+   "text": "And then of course this exaggeration becomes lying, out and out lying,",
+   "start": 138,
+   "end": 141.695,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그때",
+     null,
+     null,
+     "이",
+     "과장",
+     "~이 되다",
+     "거짓말",
+     null,
+     "그리고",
+     null,
+     "거짓말"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "물론"
+     ],
+     [
+      [
+       8,
+       10
+      ],
+      "완전한"
+     ]
+    ]
+   },
+   "ko": "그리고 물론 이런 과장은 거짓말, 완전한 거짓말로 이어집니다."
+  },
+  {
+   "text": "and we don't want to listen to people we know are lying to us.",
+   "start": 141.695,
+   "end": 144,
+   "meanings": {
+    "g": [
+     "그리고",
+     "우리는",
+     "~하지 않는다",
+     "원하다",
+     "~하기를",
+     "듣다",
+     "~에게",
+     "사람들",
+     "우리가",
+     "알다",
+     "~하고 있는",
+     "거짓말",
+     "~에게",
+     "우리"
+    ],
+    "ph": []
+   },
+   "ko": "우리는 우리에게 거짓말을 한다는 것을 아는 사람들의 말을 듣고 싶어 하지 않습니다."
+  },
+  {
+   "text": "And finally, dogmatism.",
+   "start": 144,
+   "end": 147,
+   "meanings": {
+    "g": [
+     "그리고",
+     "마지막으로",
+     "독단주의"
+    ],
+    "ph": []
+   },
+   "ko": "마지막으로 독단입니다."
+  },
+  {
+   "text": "The confusion of facts with opinions.",
+   "start": 147,
+   "end": 151,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "혼동",
+     "~의",
+     "사실들",
+     "~와",
+     "의견들"
+    ],
+    "ph": []
+   },
+   "ko": "사실과 의견을 혼동하는 것이죠."
+  },
+  {
+   "text": "When those two things get conflated, you're listening into the wind.",
+   "start": 151,
+   "end": 154,
+   "meanings": {
+    "g": [
+     "~할 때",
+     "그",
+     "두",
+     "것들",
+     "되다",
+     "혼합된",
+     "당신은 ~이다",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8,
+       9,
+       10
+      ],
+      "헛수고하다"
+     ]
+    ]
+   },
+   "ko": "그 두 가지가 뒤섞이면, 허공에 대고 듣는 것과 같습니다."
+  },
+  {
+   "text": "You know, somebody is bombarding you with their opinions as if they were true.",
+   "start": 154,
+   "end": 157,
+   "meanings": {
+    "g": [
+     "당신은",
+     "알다",
+     "누군가",
+     "~이다",
+     "퍼붓는",
+     "당신에게",
+     "~로",
+     "그들의",
+     "의견들",
+     null,
+     null,
+     "그들이",
+     "였던",
+     "진실인"
+    ],
+    "ph": [
+     [
+      [
+       9,
+       10
+      ],
+      "마치 ~인 것처럼"
+     ]
+    ]
+   },
+   "ko": "누군가가 자신의 의견을 마치 사실인 것처럼 쏟아내고 있는 것이죠."
+  },
+  {
+   "text": "It's difficult to listen to that.",
+   "start": 157,
+   "end": 160,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "어려운",
+     "~하기에",
+     "듣다",
+     "~에게",
+     "그것"
+    ],
+    "ph": []
+   },
+   "ko": "그런 말을 듣기는 어렵습니다."
+  },
+  {
+   "text": "So here they are, seven deadly sins of speaking.",
+   "start": 160,
+   "end": 163,
+   "meanings": {
+    "g": [
+     "그래서",
+     "여기",
+     "그들은",
+     "~이다",
+     "일곱",
+     "치명적인",
+     "죄들",
+     "~의",
+     "말하기"
+    ],
+    "ph": []
+   },
+   "ko": "자, 여기 말하기의 7가지 치명적인 죄악이 있습니다."
+  },
+  {
+   "text": "These are things I think we need to avoid.",
+   "start": 163,
+   "end": 166,
+   "meanings": {
+    "g": [
+     "이것들은",
+     "~이다",
+     "것들",
+     "나는",
+     "생각한다",
+     "우리가",
+     "필요하다",
+     "~하기에",
+     "피하다"
+    ],
+    "ph": []
+   },
+   "ko": "이것들은 우리가 피해야 할 것들이라고 생각합니다."
+  },
+  {
+   "text": "But is there a positive way to think about this?",
+   "start": 166,
+   "end": 169,
+   "meanings": {
+    "g": [
+     "하지만",
+     "~인가",
+     "거기에",
+     "하나의 (관사)",
+     "긍정적인",
+     "방법",
+     "~하기 위한",
+     "생각하다",
+     "~에 대해",
+     "이것"
+    ],
+    "ph": []
+   },
+   "ko": "하지만 이것에 대해 긍정적으로 생각할 방법이 있을까요?"
+  },
+  {
+   "text": "Yes, there is.",
+   "start": 169,
+   "end": 171,
+   "meanings": {
+    "g": [
+     "네",
+     "거기에",
+     "~가 있다"
+    ],
+    "ph": []
+   },
+   "ko": "네, 있습니다."
+  },
+  {
+   "text": "I'd like to suggest that there are four really powerful cornerstones,",
+   "start": 171,
+   "end": 174,
+   "meanings": {
+    "g": [
+     "나는 ~하고 싶다",
+     "좋아하다",
+     "~하기를",
+     "제안하다",
+     "~라는 것을",
+     "거기에",
+     "~가 있다",
+     "네 개의",
+     "정말로",
+     "강력한",
+     "초석들"
+    ],
+    "ph": []
+   },
+   "ko": "저는 정말 강력한 네 가지 초석을 제안하고 싶습니다."
+  },
+  {
+   "text": "foundations that we can stand on if we want our speech to be powerful and to make change in the world.",
+   "start": 174,
+   "end": 180,
+   "meanings": {
+    "g": [
+     "기반들",
+     "~하는",
+     "우리가",
+     "할 수 있는",
+     "서다",
+     "~위에",
+     "만약 ~라면",
+     "우리가",
+     "원하다",
+     "우리의",
+     "말하기",
+     "~하기를",
+     "~이다",
+     "강력한",
+     "그리고",
+     "~하기를",
+     "만들다",
+     "변화",
+     "~안에",
+     "그 (관사)",
+     "세상"
+    ],
+    "ph": []
+   },
+   "ko": "우리가 우리의 말이 힘을 얻고 세상을 변화시키길 원한다면, 우리가 발을 딛고 설 수 있는 토대들이죠."
+  },
+  {
+   "text": "Fortunately these things spell a word, the word is HAIL and it has a great definition as well.",
+   "start": 182,
+   "end": 186,
+   "meanings": {
+    "g": [
+     "다행히",
+     "이",
+     "것들",
+     "철자를 쓰다",
+     "하나의 (관사)",
+     "단어",
+     "그 (관사)",
+     "단어",
+     "~이다",
+     "HAIL(단어)",
+     "그리고",
+     "그것은",
+     "가지고 있다",
+     "하나의 (관사)",
+     "훌륭한",
+     "정의",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       16,
+       17
+      ],
+      "또한"
+     ]
+    ]
+   },
+   "ko": "다행히도 이 단어들은 하나의 단어를 만드는데, 바로 HAIL(우박)이며 아주 훌륭한 정의도 가지고 있습니다."
+  },
+  {
+   "text": "I'm not talking about the stuff that falls from the sky and hits you on the head, I'm talking about this definition:",
+   "start": 187,
+   "end": 192,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     "~하지 않는다",
+     "말하는",
+     "~에 대해",
+     "그 (관사)",
+     "것",
+     "~하는",
+     "떨어지는",
+     "~로부터",
+     "그 (관사)",
+     "하늘",
+     "그리고",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "나는 ~이다",
+     "말하는",
+     "~에 대해",
+     "이",
+     "정의"
+    ],
+    "ph": [
+     [
+      [
+       12,
+       13,
+       14,
+       15,
+       16
+      ],
+      "머리를 때리다"
+     ]
+    ]
+   },
+   "ko": "하늘에서 떨어져 머리를 때리는 그런 것을 말하는 게 아니라, 이 정의를 말하는 겁니다."
+  },
+  {
+   "text": "to greet or acclaim enthusiastically, which is I think how our words will be received if we stand on these four things.",
+   "start": 193,
+   "end": 198,
+   "meanings": {
+    "g": [
+     "~하기 위해",
+     "맞이하다",
+     "또는",
+     "환호하다",
+     "열렬히",
+     "그것은",
+     "~이다",
+     "나는",
+     "생각한다",
+     "어떻게",
+     "우리의",
+     "말들",
+     "~할 것이다",
+     "~되다",
+     "받아들여지는",
+     "만약 ~라면",
+     "우리가",
+     "서다",
+     "~위에",
+     "이",
+     "네 개의",
+     "것들"
+    ],
+    "ph": []
+   },
+   "ko": "열렬히 환영하거나 찬사를 보내다라는 뜻인데, 우리가 이 네 가지를 지킨다면 우리의 말도 그렇게 받아들여질 것이라고 생각합니다."
+  },
+  {
+   "text": "So what do they stand for?",
+   "start": 199,
+   "end": 200,
+   "meanings": {
+    "g": [
+     "그래서",
+     "무엇",
+     "의문문 조동사",
+     "그것들",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "의미하다"
+     ]
+    ]
+   },
+   "ko": "그럼 이것들이 무엇을 의미할까요?"
+  },
+  {
+   "text": "See if you can guess.",
+   "start": 200,
+   "end": 202,
+   "meanings": {
+    "g": [
+     "알아보다",
+     "~인지",
+     "당신",
+     "할 수 있다",
+     "추측하다"
+    ],
+    "ph": []
+   },
+   "ko": "한번 맞춰보세요."
+  },
+  {
+   "text": "The H, honesty of course, being true in what you say, being straight and clear.",
+   "start": 203,
+   "end": 207,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "H (알파벳)",
+     "정직",
+     null,
+     null,
+     "~하는 것",
+     "진실한",
+     "~에 있어",
+     "것",
+     "당신",
+     "말하다",
+     "~하는 것",
+     "솔직한",
+     "그리고",
+     "명확한"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4
+      ],
+      "물론"
+     ]
+    ]
+   },
+   "ko": "H는 물론 정직함(Honesty)입니다. 말하는 것에 진실하고, 솔직하고 명확한 것이죠."
+  },
+  {
+   "text": "The A is authenticity, just being yourself.",
+   "start": 208,
+   "end": 212,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "A (알파벳)",
+     "이다",
+     "진정성",
+     "그저",
+     "~하는 것",
+     "당신 자신"
+    ],
+    "ph": []
+   },
+   "ko": "A는 진정성(Authenticity)으로, 그냥 자기 자신이 되는 것입니다."
+  },
+  {
+   "text": "A friend of mine described it as standing in your own truth, which I think is a lovely way to put it.",
+   "start": 213,
+   "end": 217,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null,
+     "묘사했다",
+     "그것",
+     "~로서",
+     "서 있는",
+     "~안에",
+     "당신의",
+     "자신의",
+     "진실",
+     "관계대명사",
+     "나",
+     "생각하다",
+     "이다",
+     "하나의",
+     "멋진",
+     "방법",
+     "~할",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "내 친구 중 한 명"
+     ],
+     [
+      [
+       20,
+       21
+      ],
+      "표현하다"
+     ]
+    ]
+   },
+   "ko": "제 친구 하나는 이것을 '자신의 진실 안에 서 있는 것'이라고 표현했는데, 참 아름다운 표현이라고 생각합니다."
+  },
+  {
+   "text": "The I is integrity, being your word, actually doing what you say and being somebody people can trust.",
+   "start": 218,
+   "end": 224,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "I (알파벳)",
+     "이다",
+     "진실성",
+     null,
+     null,
+     null,
+     "실제로",
+     "행하는 것",
+     "것",
+     "당신",
+     "말하다",
+     "그리고",
+     "되는 것",
+     "누군가",
+     "사람들",
+     "할 수 있다",
+     "신뢰하다"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "약속을 지키다"
+     ]
+    ]
+   },
+   "ko": "I는 성실함(Integrity)입니다. 자신의 말에 책임을 지고, 말한 대로 행동하며, 사람들이 신뢰할 수 있는 사람이 되는 것이죠."
+  },
+  {
+   "text": "And the L is love.",
+   "start": 225,
+   "end": 227,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그 (관사)",
+     "L (알파벳)",
+     "이다",
+     "사랑"
+    ],
+    "ph": []
+   },
+   "ko": "그리고 L은 사랑(Love)입니다."
+  },
+  {
+   "text": "I don't mean romantic love, but I do mean wishing people well.",
+   "start": 227,
+   "end": 231,
+   "meanings": {
+    "g": [
+     "나",
+     "~하지 않는다",
+     "의미하다",
+     "낭만적인",
+     "사랑",
+     "그러나",
+     "나",
+     "정말로",
+     "의미하다",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       9,
+       10,
+       11
+      ],
+      "사람들의 행복을 빌다"
+     ]
+    ]
+   },
+   "ko": "남녀 간의 사랑을 말하는 게 아니라, 사람들의 행복을 바라는 마음을 의미합니다."
+  },
+  {
+   "text": "For two reasons: first of all, I think absolute honesty may not be what we want.",
+   "start": 232,
+   "end": 235,
+   "meanings": {
+    "g": [
+     "~에 대해",
+     "두 가지",
+     "이유",
+     null,
+     null,
+     null,
+     "나",
+     "생각하다",
+     "절대적인",
+     "정직",
+     "~일지도 모른다",
+     "~하지 않다",
+     "이다",
+     "것",
+     "우리",
+     "원하다"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5
+      ],
+      "우선"
+     ]
+    ]
+   },
+   "ko": "두 가지 이유 때문인데, 첫째로 저는 절대적인 정직함이 우리가 항상 원하는 것은 아닐 수도 있다고 생각합니다."
+  },
+  {
+   "text": "I mean, my goodness, you look ugly this morning.",
+   "start": 235,
+   "end": 238,
+   "meanings": {
+    "g": [
+     "내 말은",
+     "즉",
+     null,
+     null,
+     "당신",
+     "보이다",
+     "못생긴",
+     "오늘",
+     "아침"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       3
+      ],
+      "세상에 (감탄사)"
+     ]
+    ]
+   },
+   "ko": "예를 들어, '세상에, 오늘 아침 당신 정말 못생겨 보이네요'라고 말하는 것처럼요."
+  },
+  {
+   "text": "Mmm, perhaps that's not necessary.",
+   "start": 239,
+   "end": 241,
+   "meanings": {
+    "g": [
+     "음",
+     "아마도",
+     "그것은 ~이다",
+     "아닌",
+     "필요한"
+    ],
+    "ph": []
+   },
+   "ko": "음, 아마 그건 불필요한 말이겠죠."
+  },
+  {
+   "text": "Tempered with love, of course, honesty is a great thing.",
+   "start": 242,
+   "end": 245,
+   "meanings": {
+    "g": [
+     "완화된",
+     "~와 함께",
+     "사랑",
+     null,
+     null,
+     "정직",
+     "이다",
+     "하나의",
+     "훌륭한",
+     "것"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4
+      ],
+      "물론"
+     ]
+    ]
+   },
+   "ko": "물론 사랑으로 다듬어진 정직함은 아주 훌륭한 것입니다."
+  },
+  {
+   "text": "But also, if you're really wishing somebody well, it's very hard to judge them at the same time.",
+   "start": 245,
+   "end": 251,
+   "meanings": {
+    "g": [
+     "그러나",
+     "또한",
+     "만약",
+     "당신은 ~이다",
+     "정말로",
+     null,
+     null,
+     null,
+     "그것은 ~이다",
+     "매우",
+     "어려운",
+     "~하기에",
+     "판단하다",
+     "그들",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      "행복을 빌다"
+     ],
+     [
+      [
+       14,
+       15,
+       16,
+       17
+      ],
+      "동시에"
+     ]
+    ]
+   },
+   "ko": "또한, 누군가의 행복을 진심으로 바란다면, 동시에 그들을 판단하기란 매우 어렵습니다."
+  },
+  {
+   "text": "I'm not even sure you can do those two things simultaneously.",
+   "start": 251,
+   "end": 255,
+   "meanings": {
+    "g": [
+     "나는 ~이다",
+     "~하지 않다",
+     "심지어",
+     "확신하는",
+     "당신",
+     "할 수 있다",
+     "하다",
+     "그 두 가지",
+     "두",
+     "것들",
+     "동시에"
+    ],
+    "ph": []
+   },
+   "ko": "그 두 가지를 동시에 할 수 있을지도 의문이고요."
+  },
+  {
+   "text": "So, HAIL.",
+   "start": 255,
+   "end": 257,
+   "meanings": {
+    "g": [
+     "그래서",
+     "HAIL (약어)"
+    ],
+    "ph": []
+   },
+   "ko": "그래서, HAIL입니다."
+  },
+  {
+   "text": "Also, now that's what you say, and it's like the old song, it is what you say, it's also the way that you say it.",
+   "start": 257,
+   "end": 263,
+   "meanings": {
+    "g": [
+     "또한",
+     "이제",
+     "그것은 ~이다",
+     "것",
+     "당신",
+     "말하다",
+     "그리고",
+     "그것은 ~이다",
+     "~와 같은",
+     "그 (관사)",
+     "오래된",
+     "노래",
+     "그것",
+     "이다",
+     "것",
+     "당신",
+     "말하다",
+     "그것은 ~이다",
+     "또한",
+     null,
+     null,
+     "관계대명사",
+     "당신",
+     "말하다",
+     "그것"
+    ],
+    "ph": [
+     [
+      [
+       19,
+       20
+      ],
+      "방식"
+     ]
+    ]
+   },
+   "ko": "또한, 지금까지는 '무엇을 말하는가'에 대한 것이었고, 옛 노래 가사처럼 '무엇을 말하는가'도 중요하지만 '어떻게 말하는가'도 중요합니다."
+  },
+  {
+   "text": "You have an amazing toolbox.",
+   "start": 263,
+   "end": 265,
+   "meanings": {
+    "g": [
+     "당신",
+     "가지다",
+     "하나의",
+     "놀라운",
+     "도구 상자"
+    ],
+    "ph": []
+   },
+   "ko": "여러분은 놀라운 도구 상자를 가지고 있습니다."
+  },
+  {
+   "text": "This instrument is incredible, and yet this is a toolbox that very few people have ever opened.",
+   "start": 265,
+   "end": 270,
+   "meanings": {
+    "g": [
+     "이",
+     "악기",
+     "이다",
+     "믿을 수 없는",
+     "그리고",
+     "아직",
+     "이것",
+     "이다",
+     "하나의",
+     "도구 상자",
+     "관계대명사",
+     "매우",
+     "거의 없는",
+     "사람들",
+     "완료 조동사",
+     "지금까지",
+     "열었다"
+    ],
+    "ph": []
+   },
+   "ko": "이 악기는 정말 놀랍지만, 거의 아무도 열어본 적 없는 도구 상자이기도 하죠."
+  },
+  {
+   "text": "I'd like to have a little rummage in there with you now",
+   "start": 270,
+   "end": 272.462,
+   "meanings": {
+    "g": [
+     "나는 ~하고 싶다",
+     "좋아하다",
+     "~하기",
+     null,
+     null,
+     null,
+     null,
+     "~안에",
+     "거기",
+     "~와 함께",
+     "당신",
+     "지금"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5,
+       6
+      ],
+      "뒤지다"
+     ]
+    ]
+   },
+   "ko": "이제 여러분과 함께 그 안을 조금 뒤져보고 싶습니다."
+  },
+  {
+   "text": "and just pull a few tools out that you might like to take away and play with,",
+   "start": 272.462,
+   "end": 275.89,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그저",
+     null,
+     "하나의",
+     "몇몇의",
+     "도구",
+     null,
+     "관계대명사",
+     "당신",
+     "~일지도 모른다",
+     "좋아하다",
+     "~하기",
+     null,
+     null,
+     "그리고",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       2,
+       6
+      ],
+      "꺼내다"
+     ],
+     [
+      [
+       12,
+       13
+      ],
+      "가져가다"
+     ],
+     [
+      [
+       15,
+       16
+      ],
+      "가지고 놀다"
+     ]
+    ]
+   },
+   "ko": "가져가서 활용해 볼 만한 몇 가지 도구를 꺼내 보려고 합니다."
+  },
+  {
+   "text": "which will increase the power of your speaking.",
+   "start": 275.89,
+   "end": 278,
+   "meanings": {
+    "g": [
+     "관계대명사",
+     "~할 것이다",
+     "증가시키다",
+     "그 (관사)",
+     "힘",
+     "~의",
+     "당신의",
+     "말하기"
+    ],
+    "ph": []
+   },
+   "ko": "그 도구들이 여러분의 말하기 능력을 향상해 줄 것입니다."
+  },
+  {
+   "text": "Register, for example.",
+   "start": 278,
+   "end": 280,
+   "meanings": {
+    "g": [
+     "음역(말하기의 높낮이)",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "예를 들어"
+     ]
+    ]
+   },
+   "ko": "예를 들어, 음역대(Register)가 있습니다."
+  },
+  {
+   "text": "Now, falsetto register may not be very useful most of the time.",
+   "start": 280,
+   "end": 284,
+   "meanings": {
+    "g": [
+     "이제",
+     "가성",
+     "음역",
+     "~일지도 모른다",
+     "~하지 않다",
+     "이다",
+     "매우",
+     "유용한",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9,
+       10,
+       11
+      ],
+      "대부분의 시간"
+     ]
+    ]
+   },
+   "ko": "가성(falsetto)은 대부분의 경우 별로 유용하지 않을 수 있습니다."
+  },
+  {
+   "text": "But there's a register in between.",
+   "start": 284,
+   "end": 286,
+   "meanings": {
+    "g": [
+     "그러나",
+     "거기에 ~이 있다",
+     "하나의",
+     "음역",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "중간에"
+     ]
+    ]
+   },
+   "ko": "하지만 그 중간에 있는 음역대가 있죠."
+  },
+  {
+   "text": "I'm not going to get very technical about this for any of you who are voice coaches.",
+   "start": 286,
+   "end": 289,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "~에 대해",
+     "이것",
+     "~을 위해",
+     "어떤",
+     "~의",
+     "당신",
+     "관계대명사",
+     "이다",
+     "목소리",
+     "코치"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "나는 ~하지 않을 것이다"
+     ],
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "전문적으로 되다"
+     ]
+    ]
+   },
+   "ko": "보컬 코치분들을 위해 너무 전문적인 이야기를 하려는 건 아닙니다."
+  },
+  {
+   "text": "You can locate your voice, however.",
+   "start": 289,
+   "end": 291,
+   "meanings": {
+    "g": [
+     "당신은",
+     "~할 수 있다",
+     "찾다",
+     "당신의",
+     "목소리",
+     "하지만"
+    ],
+    "ph": []
+   },
+   "ko": "하지만 여러분의 목소리 위치를 찾을 수는 있습니다."
+  },
+  {
+   "text": "So if I talk up here in my nose, you can hear the difference.",
+   "start": 291,
+   "end": 294,
+   "meanings": {
+    "g": [
+     "그래서",
+     "만약",
+     "나는",
+     "말하다",
+     "위쪽으로",
+     "여기",
+     "~안에서",
+     "나의",
+     "코",
+     "당신은",
+     "~할 수 있다",
+     "듣다",
+     "그 (관사)",
+     "차이"
+    ],
+    "ph": []
+   },
+   "ko": "만약 제가 이렇게 코로 말하면, 차이를 느끼실 수 있을 겁니다."
+  },
+  {
+   "text": "If I go down here in my throat, which is where most of us speak from most of the time.",
+   "start": 294,
+   "end": 299,
+   "meanings": {
+    "g": [
+     "만약",
+     "나는",
+     "가다",
+     "아래로",
+     "여기",
+     "~안에서",
+     "나의",
+     "목구멍",
+     "그것은",
+     "~이다",
+     "곳",
+     null,
+     null,
+     null,
+     "말하다",
+     "~로부터",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       11,
+       12,
+       13
+      ],
+      "우리 대부분"
+     ],
+     [
+      [
+       16,
+       17,
+       18,
+       19
+      ],
+      "대부분의 시간"
+     ]
+    ]
+   },
+   "ko": "만약 제가 목으로 말하면, 이건 우리 대부분이 평소에 말하는 방식이죠."
+  },
+  {
+   "text": "But if you want weight, you need to go down here to the chest.",
+   "start": 299,
+   "end": 303,
+   "meanings": {
+    "g": [
+     "하지만",
+     "만약",
+     "당신이",
+     "원하다",
+     "무게감",
+     "당신은",
+     "필요하다",
+     "~하기 위해",
+     null,
+     null,
+     "여기",
+     "~로",
+     "그 (관사)",
+     "가슴"
+    ],
+    "ph": [
+     [
+      [
+       8,
+       9
+      ],
+      "내려가다"
+     ]
+    ]
+   },
+   "ko": "하지만 무게감을 원한다면, 여기 가슴 쪽으로 내려와야 합니다."
+  },
+  {
+   "text": "You hear the difference?",
+   "start": 303,
+   "end": 305,
+   "meanings": {
+    "g": [
+     "당신은",
+     "듣다",
+     "그 (관사)",
+     "차이"
+    ],
+    "ph": []
+   },
+   "ko": "차이가 들리시나요?"
+  },
+  {
+   "text": "We vote for politicians with lower voices.",
+   "start": 305,
+   "end": 308,
+   "meanings": {
+    "g": [
+     "우리는",
+     "투표하다",
+     "~에게",
+     "정치인",
+     "~을 가진",
+     "더 낮은",
+     "목소리"
+    ],
+    "ph": []
+   },
+   "ko": "우리는 낮은 목소리를 가진 정치인에게 투표합니다."
+  },
+  {
+   "text": "It's true.",
+   "start": 308,
+   "end": 309,
+   "meanings": {
+    "g": [
+     "그것은 사실이다",
+     "사실인"
+    ],
+    "ph": []
+   },
+   "ko": "사실입니다."
+  },
+  {
+   "text": "Because we associate depth with power and with authority.",
+   "start": 309,
+   "end": 314,
+   "meanings": {
+    "g": [
+     "왜냐하면",
+     "우리는",
+     "연관 짓다",
+     "깊이",
+     "~와",
+     "권력",
+     "그리고",
+     "~와",
+     "권위"
+    ],
+    "ph": []
+   },
+   "ko": "우리는 낮은 음성을 힘과 권위와 연관 짓기 때문이죠."
+  },
+  {
+   "text": "That's register.",
+   "start": 314,
+   "end": 316,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "음역"
+    ],
+    "ph": []
+   },
+   "ko": "그게 바로 음역대입니다."
+  },
+  {
+   "text": "And we have timbre, it's the way your voice feels.",
+   "start": 316,
+   "end": 319,
+   "meanings": {
+    "g": [
+     "그리고",
+     "우리는",
+     "가지다",
+     "음색",
+     "그것은 ~이다",
+     "그 (관사)",
+     "방식",
+     "당신의",
+     "목소리",
+     "느껴지다"
+    ],
+    "ph": []
+   },
+   "ko": "그리고 음색(timbre)이 있는데, 목소리가 느껴지는 방식입니다."
+  },
+  {
+   "text": "Again, the research shows that we prefer voices which are rich, smooth, warm, like hot chocolate.",
+   "start": 319,
+   "end": 326,
+   "meanings": {
+    "g": [
+     "다시",
+     "그 (관사)",
+     "연구",
+     "보여주다",
+     "~라는 것",
+     "우리는",
+     "선호하다",
+     "목소리",
+     "관계대명사",
+     "~이다",
+     "풍부한",
+     "부드러운",
+     "따뜻한",
+     "~처럼",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       14,
+       15
+      ],
+      "뜨거운 초콜릿"
+     ]
+    ]
+   },
+   "ko": "연구에 따르면 우리는 핫초코처럼 풍부하고 부드럽고 따뜻한 목소리를 선호합니다."
+  },
+  {
+   "text": "Well, if that's not you, that's not the end of the world, because you can train.",
+   "start": 326,
+   "end": 330,
+   "meanings": {
+    "g": [
+     "음",
+     "만약",
+     "그것은 ~이다",
+     "아니다",
+     "당신",
+     "그것은 ~이다",
+     "아니다",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "왜냐하면",
+     "당신은",
+     "~할 수 있다",
+     "훈련하다"
+    ],
+    "ph": [
+     [
+      [
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "세상의 끝"
+     ]
+    ]
+   },
+   "ko": "만약 여러분의 목소리가 그렇지 않더라도 세상이 끝나는 건 아닙니다. 훈련할 수 있으니까요."
+  },
+  {
+   "text": "Go get a voice coach.",
+   "start": 330,
+   "end": 332,
+   "meanings": {
+    "g": [
+     "가다",
+     "구하다",
+     "한 (관사)",
+     "목소리",
+     "코치"
+    ],
+    "ph": []
+   },
+   "ko": "보컬 코치를 찾아가 보세요."
+  },
+  {
+   "text": "And there are amazing things you can do with breathing, with posture, and with exercises to improve the timbre of your voice.",
+   "start": 332,
+   "end": 339,
+   "meanings": {
+    "g": [
+     "그리고",
+     "거기에",
+     "~이 있다",
+     "놀라운",
+     "것들",
+     "당신은",
+     "~할 수 있다",
+     "하다",
+     "~로",
+     "호흡",
+     "~로",
+     "자세",
+     "그리고",
+     "~로",
+     "연습",
+     "~하기 위해",
+     "향상시키다",
+     "그 (관사)",
+     "음색",
+     "~의",
+     "당신의",
+     "목소리"
+    ],
+    "ph": []
+   },
+   "ko": "호흡, 자세, 그리고 연습을 통해 목소리의 음색을 개선할 수 있는 놀라운 방법들이 있습니다."
+  },
+  {
+   "text": "Then prosody, I love prosody.",
+   "start": 339,
+   "end": 341,
+   "meanings": {
+    "g": [
+     "그러면",
+     "운율",
+     "나는",
+     "사랑하다",
+     "운율"
+    ],
+    "ph": []
+   },
+   "ko": "다음은 운율(prosody)인데, 저는 운율을 정말 좋아합니다."
+  },
+  {
+   "text": "This is the sing-song, the meta-language that we use in order to impart meaning, it's root one for meaning in conversation.",
+   "start": 341,
+   "end": 348,
+   "meanings": {
+    "g": [
+     "이것은",
+     "~이다",
+     "그 (관사)",
+     "노래하듯 말하기",
+     "그 (관사)",
+     "메타 언어",
+     "관계대명사",
+     "우리는",
+     "사용하다",
+     null,
+     null,
+     null,
+     "전달하다",
+     "의미",
+     "그것은 ~이다",
+     "뿌리",
+     "하나",
+     "~을 위한",
+     "의미",
+     "~안에서",
+     "대화"
+    ],
+    "ph": [
+     [
+      [
+       9,
+       10,
+       11
+      ],
+      "~하기 위해서"
+     ]
+    ]
+   },
+   "ko": "이것이 바로 우리가 의미를 전달하기 위해 사용하는 노래 같은 억양, 즉 메타 언어이며 대화에서 의미를 전달하는 가장 근본적인 요소입니다."
+  },
+  {
+   "text": "People who speak all on one note are really quite hard to listen to if they don't have any prosody at all.",
+   "start": 348,
+   "end": 355,
+   "meanings": {
+    "g": [
+     "사람들",
+     "관계대명사",
+     "말하다",
+     "모두",
+     "~위에",
+     "하나의",
+     "음",
+     "~이다",
+     "정말로",
+     "꽤",
+     "어려운",
+     "~하기에",
+     "듣다",
+     "~에게",
+     "만약",
+     "그들은",
+     "가지지 않는다",
+     "가지다",
+     "어떤",
+     "운율",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       20,
+       21
+      ],
+      "전혀"
+     ]
+    ]
+   },
+   "ko": "억양이 전혀 없이 한 가지 음으로만 말하는 사람들의 이야기는 정말 듣기가 꽤 힘듭니다."
+  },
+  {
+   "text": "That's where the word monotonic comes from, or monotonous, mono-tone.",
+   "start": 355,
+   "end": 360,
+   "meanings": {
+    "g": [
+     "그것은 ~이다",
+     "곳",
+     "그 (관사)",
+     "단어",
+     "단조로운",
+     null,
+     null,
+     "또는",
+     "단조로운",
+     "단조"
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "~에서 유래하다"
+     ]
+    ]
+   },
+   "ko": "단조롭다는 뜻의 'monotonic'이나 'monotonous'라는 단어가 바로 여기서 유래했는데, 'mono'는 '하나의'라는 뜻이죠."
+  },
+  {
+   "text": "where every sentence ends as if it were a question?",
+   "start": 363,
+   "end": 366,
+   "meanings": {
+    "g": [
+     "곳",
+     "모든",
+     "문장",
+     "끝나다",
+     null,
+     null,
+     null,
+     null,
+     "한 (관사)",
+     "질문"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6,
+       7
+      ],
+      "마치 ~인 것처럼"
+     ]
+    ]
+   },
+   "ko": "모든 문장을 마치 질문인 것처럼 끝내는 경우 말이죠?"
+  },
+  {
+   "text": "When it's actually not a question, it's a statement?",
+   "start": 366,
+   "end": 369,
+   "meanings": {
+    "g": [
+     "언제",
+     "그것은 ~이다",
+     "실제로",
+     "아니다",
+     "한 (관사)",
+     "질문",
+     "그것은 ~이다",
+     "한 (관사)",
+     "진술"
+    ],
+    "ph": []
+   },
+   "ko": "사실은 질문이 아닌데도 진술을 질문처럼 하는 경우요?"
+  },
+  {
+   "text": "And if you repeat that one over and over, it's actually restricting your ability to communicate through prosody, which I think is a shame.",
+   "start": 369,
+   "end": 377,
+   "meanings": {
+    "g": [
+     "그리고",
+     "만약",
+     "당신이",
+     "반복하다",
+     "그것",
+     "하나",
+     null,
+     null,
+     null,
+     "그것은 ~이다",
+     "실제로",
+     "제한하다",
+     "당신의",
+     "능력",
+     "~하기 위해",
+     "의사소통하다",
+     "~을 통해",
+     "운율",
+     "관계대명사",
+     "나는",
+     "생각하다",
+     "~이다",
+     "한 (관사)",
+     "아쉬운 일"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "반복해서"
+     ]
+    ]
+   },
+   "ko": "만약 그것을 계속 반복한다면, 사실 억양을 통해 소통하는 능력을 제한하는 것이며, 저는 그것이 참 안타깝다고 생각합니다."
+  },
+  {
+   "text": "So let's try and break that habit.",
+   "start": 377,
+   "end": 380,
+   "meanings": {
+    "g": [
+     "그래서",
+     null,
+     null,
+     null,
+     null,
+     "그",
+     "습관"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      "시도해서 깨뜨리자"
+     ]
+    ]
+   },
+   "ko": "그러니 그 습관을 고쳐보도록 합시다."
+  },
+  {
+   "text": "Pace.",
+   "start": 380,
+   "end": 381,
+   "meanings": {
+    "g": [
+     "속도"
+    ],
+    "ph": []
+   },
+   "ko": "속도입니다."
+  },
+  {
+   "text": "I can get very, very excited by saying something really, really quickly, or I can slow right down to emphasize.",
+   "start": 381,
+   "end": 388,
+   "meanings": {
+    "g": [
+     "나는",
+     "~할 수 있다",
+     "되다",
+     "매우",
+     "매우",
+     "흥분한",
+     "~함으로써",
+     "말하다",
+     "무언가",
+     "정말로",
+     "정말로",
+     "빠르게",
+     "또는",
+     "나는",
+     "~할 수 있다",
+     null,
+     null,
+     null,
+     "~하기 위해",
+     "강조하다"
+    ],
+    "ph": [
+     [
+      [
+       15,
+       16,
+       17
+      ],
+      "천천히 하다"
+     ]
+    ]
+   },
+   "ko": "무언가를 아주 빠르게 말해서 매우 흥분한 상태를 표현할 수도 있고, 강조하기 위해 속도를 아주 늦출 수도 있습니다."
+  },
+  {
+   "text": "And at the end of that, of course, is our old friend silence.",
+   "start": 388,
+   "end": 393,
+   "meanings": {
+    "g": [
+     "그리고",
+     "~에",
+     "그 (관사)",
+     "끝",
+     "~의",
+     "그것",
+     null,
+     null,
+     "~이다",
+     "우리의",
+     "오래된",
+     "친구",
+     "침묵"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7
+      ],
+      "물론"
+     ]
+    ]
+   },
+   "ko": "그리고 그 끝에는 물론 우리의 오랜 친구인 침묵이 있습니다."
+  },
+  {
+   "text": "There's nothing wrong with a bit of silence in a talk, is there?",
+   "start": 393,
+   "end": 397,
+   "meanings": {
+    "g": [
+     "거기에는 ~가 있다",
+     "아무것도 아닌",
+     "잘못된",
+     "~와 함께",
+     null,
+     null,
+     null,
+     "침묵",
+     "~안에",
+     "하나의 (관사)",
+     "대화",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "약간의"
+     ],
+     [
+      [
+       11,
+       12
+      ],
+      "그렇지 않나요?"
+     ]
+    ]
+   },
+   "ko": "발표 중에 약간의 침묵이 있는 건 전혀 문제 될 게 없죠, 그렇지 않나요?"
+  },
+  {
+   "text": "We don't have to fill it with ums and ahs.",
+   "start": 397,
+   "end": 400,
+   "meanings": {
+    "g": [
+     "우리",
+     null,
+     null,
+     null,
+     "채우다",
+     "그것",
+     "~로",
+     "음 (주저하는 소리)",
+     "그리고",
+     "아 (주저하는 소리)"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      "~할 필요가 없다"
+     ]
+    ]
+   },
+   "ko": "음이나 아 같은 추임새로 침묵을 채울 필요는 없습니다."
+  },
+  {
+   "text": "It can be very powerful.",
+   "start": 400,
+   "end": 403,
+   "meanings": {
+    "g": [
+     "그것",
+     "~할 수 있다",
+     "이다",
+     "매우",
+     "강력한"
+    ],
+    "ph": []
+   },
+   "ko": "침묵은 매우 강력할 수 있습니다."
+  },
+  {
+   "text": "Of course, pitch often goes along with pace to indicate arousal, but you can do it just with pitch.",
+   "start": 403,
+   "end": 409,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "음조",
+     "종종",
+     null,
+     null,
+     null,
+     "속도",
+     "~하기 위해",
+     "나타내다",
+     "흥분",
+     "그러나",
+     "당신",
+     "~할 수 있다",
+     "하다",
+     "그것",
+     "단지",
+     "~로",
+     "음조"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "물론"
+     ],
+     [
+      [
+       4,
+       5,
+       6
+      ],
+      "~와 함께 가다"
+     ]
+    ]
+   },
+   "ko": "물론 흥분을 나타내기 위해 음의 높낮이가 속도와 함께 가는 경우가 많지만, 음의 높낮이만으로도 표현할 수 있습니다."
+  },
+  {
+   "text": "Where did you leave my keys?",
+   "start": 409,
+   "end": 411,
+   "meanings": {
+    "g": [
+     "어디에",
+     "과거 의문문 조동사",
+     "당신",
+     "두다",
+     "나의",
+     "열쇠들"
+    ],
+    "ph": []
+   },
+   "ko": "내 열쇠 어디에 뒀어?"
+  },
+  {
+   "text": "Where did you leave my keys?",
+   "start": 411,
+   "end": 413,
+   "meanings": {
+    "g": [
+     "어디에",
+     "과거 의문문 조동사",
+     "당신",
+     "두다",
+     "나의",
+     "열쇠들"
+    ],
+    "ph": []
+   },
+   "ko": "내 열쇠 어디에 뒀어?"
+  },
+  {
+   "text": "So it's a slightly different meaning in those two deliveries.",
+   "start": 413,
+   "end": 416,
+   "meanings": {
+    "g": [
+     "그래서",
+     "그것은 ~이다",
+     "하나의 (관사)",
+     "약간",
+     "다른",
+     "의미",
+     "~안에",
+     "저 두",
+     "둘",
+     "전달 방식"
+    ],
+    "ph": []
+   },
+   "ko": "그러니 이 두 가지 전달 방식에는 약간의 의미 차이가 있는 겁니다."
+  },
+  {
+   "text": "And finally, volume.",
+   "start": 416,
+   "end": 418,
+   "meanings": {
+    "g": [
+     "그리고",
+     "마지막으로",
+     "음량"
+    ],
+    "ph": []
+   },
+   "ko": "마지막으로, 볼륨입니다."
+  },
+  {
+   "text": "I can get really excited by using volume.",
+   "start": 418,
+   "end": 421,
+   "meanings": {
+    "g": [
+     "나",
+     "~할 수 있다",
+     null,
+     "정말로",
+     null,
+     "~함으로써",
+     "사용하기",
+     "음량"
+    ],
+    "ph": [
+     [
+      [
+       2,
+       4
+      ],
+      "흥분하게 되다"
+     ]
+    ]
+   },
+   "ko": "볼륨을 사용해서 아주 신난 상태를 표현할 수 있습니다."
+  },
+  {
+   "text": "Sorry about that if I startled anybody.",
+   "start": 420,
+   "end": 423,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     "만약 ~라면",
+     "나",
+     "깜짝 놀라게 했다",
+     "누군가"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "그것에 대해 미안하다"
+     ]
+    ]
+   },
+   "ko": "혹시 놀라셨다면 죄송합니다."
+  },
+  {
+   "text": "Or I can have you really pay attention by getting very quiet.",
+   "start": 423,
+   "end": 428,
+   "meanings": {
+    "g": [
+     "또는",
+     "나",
+     "~할 수 있다",
+     "시키다",
+     "당신",
+     "정말로",
+     null,
+     null,
+     "~함으로써",
+     "되다",
+     "매우",
+     "조용한"
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7
+      ],
+      "주의를 기울이다"
+     ]
+    ]
+   },
+   "ko": "아니면 아주 조용하게 말해서 여러분이 집중하게 만들 수도 있죠."
+  },
+  {
+   "text": "Some people broadcast the whole time, try not to do that.",
+   "start": 428,
+   "end": 432,
+   "meanings": {
+    "g": [
+     "몇몇",
+     "사람들",
+     "방송하다",
+     null,
+     null,
+     null,
+     "노력하다",
+     "아니게",
+     "~하는 것",
+     "하다",
+     "그것"
+    ],
+    "ph": [
+     [
+      [
+       3,
+       4,
+       5
+      ],
+      "내내"
+     ]
+    ]
+   },
+   "ko": "어떤 사람들은 항상 큰 소리로 방송하듯 말하는데, 그러지 않도록 노력하세요."
+  },
+  {
+   "text": "That's called sodcasting.",
+   "start": 432,
+   "end": 434,
+   "meanings": {
+    "g": [
+     "그것은 ~라고 불린다",
+     "불리는",
+     "소드캐스팅 (공공장소에서 소음을 내는 행위)"
+    ],
+    "ph": []
+   },
+   "ko": "그걸 '소드캐스팅(sodcasting)'이라고 합니다."
+  },
+  {
+   "text": "Imposing your sound on people around you carelessly and inconsiderately, not nice.",
+   "start": 434,
+   "end": 441,
+   "meanings": {
+    "g": [
+     "강요하기",
+     "당신의",
+     "소리",
+     "~위에",
+     "사람들",
+     "주변의",
+     "당신",
+     "부주의하게",
+     "그리고",
+     "배려 없이",
+     "아닌",
+     "좋은"
+    ],
+    "ph": []
+   },
+   "ko": "주변 사람들에게 부주의하고 배려 없이 자신의 소리를 강요하는 것인데, 좋지 않은 행동이죠."
+  },
+  {
+   "text": "Of course where this all comes into play most of all is when you've got something really important to do.",
+   "start": 441,
+   "end": 446,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "어디에",
+     "이것",
+     "모두",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "이다",
+     "때",
+     "당신이 ~를 가지고 있다",
+     "가진",
+     "무언가",
+     "정말로",
+     "중요한",
+     "~할",
+     "하다"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "물론"
+     ],
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      "작용하다"
+     ],
+     [
+      [
+       8,
+       9,
+       10
+      ],
+      "무엇보다도"
+     ]
+    ]
+   },
+   "ko": "물론 이 모든 것이 가장 중요하게 작용하는 순간은 정말 중요한 일을 앞두고 있을 때입니다."
+  },
+  {
+   "text": "It might be standing on a stage like this and giving a talk to people.",
+   "start": 446,
+   "end": 450,
+   "meanings": {
+    "g": [
+     "그것",
+     "~일지도 모른다",
+     "이다",
+     "서 있는 것",
+     "~위에",
+     "하나의 (관사)",
+     "무대",
+     "~처럼",
+     "이것",
+     "그리고",
+     "주는 것",
+     "하나의 (관사)",
+     "대화",
+     "~에게",
+     "사람들"
+    ],
+    "ph": []
+   },
+   "ko": "이런 무대에 서서 사람들 앞에서 발표하는 것일 수도 있고요."
+  },
+  {
+   "text": "It might be proposing marriage, asking for a raise, a wedding speech, whatever it is.",
+   "start": 450,
+   "end": 455,
+   "meanings": {
+    "g": [
+     "그것",
+     "~일지도 모른다",
+     "이다",
+     "청혼하는 것",
+     "결혼",
+     "요청하는 것",
+     "~를 위해",
+     "하나의 (관사)",
+     "임금 인상",
+     "하나의 (관사)",
+     "결혼식",
+     "연설",
+     "무엇이든",
+     "그것",
+     "이다"
+    ],
+    "ph": []
+   },
+   "ko": "청혼을 하거나, 연봉 인상을 요구하거나, 결혼식 축사를 하는 등 무엇이든 될 수 있습니다."
+  },
+  {
+   "text": "If it's really important, you owe it to yourself to look at this toolbox and the engine that it's going to work on.",
+   "start": 455,
+   "end": 460,
+   "meanings": {
+    "g": [
+     "만약",
+     "그것은 ~이다",
+     "정말로",
+     "중요한",
+     "당신",
+     null,
+     null,
+     null,
+     null,
+     "~하기 위해",
+     null,
+     null,
+     "이",
+     "도구 상자",
+     "그리고",
+     "그 (관사)",
+     "엔진",
+     "관계대명사",
+     "그것은 ~이다",
+     "~할 예정이다",
+     "~하기 위해",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6,
+       7,
+       8
+      ],
+      "스스로에게 ~할 의무가 있다"
+     ],
+     [
+      [
+       10,
+       11
+      ],
+      "살펴보다"
+     ],
+     [
+      [
+       21,
+       22
+      ],
+      "작동하다"
+     ]
+    ]
+   },
+   "ko": "정말 중요한 일이라면, 이 도구 상자와 그것이 작동할 엔진을 점검하는 것은 자신에 대한 의무입니다."
+  },
+  {
+   "text": "And no engine works well without being warmed up.",
+   "start": 460,
+   "end": 465,
+   "meanings": {
+    "g": [
+     "그리고",
+     "어떤 ~도 아닌",
+     "엔진",
+     "작동하다",
+     "잘",
+     "~없이",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7,
+       8
+      ],
+      "준비 운동을 하다"
+     ]
+    ]
+   },
+   "ko": "그리고 엔진은 예열 없이는 제대로 작동하지 않습니다."
+  },
+  {
+   "text": "Warm up your voice.",
+   "start": 465,
+   "end": 467,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "당신의",
+     "목소리"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "준비 운동을 하다"
+     ]
+    ]
+   },
+   "ko": "목을 푸세요."
+  },
+  {
+   "text": "Actually, let me show you how to do that.",
+   "start": 467,
+   "end": 470,
+   "meanings": {
+    "g": [
+     "사실",
+     "하게 해주다",
+     "나",
+     "보여주다",
+     "당신",
+     "방법",
+     "~하는",
+     "하다",
+     "그것"
+    ],
+    "ph": []
+   },
+   "ko": "사실, 어떻게 하는지 보여드릴게요."
+  },
+  {
+   "text": "Would you all like to stand up for a moment?",
+   "start": 470,
+   "end": 473,
+   "meanings": {
+    "g": [
+     "의문문 조동사",
+     "당신",
+     "모두",
+     "좋아하다",
+     "~하는 것을",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "일어서다"
+     ],
+     [
+      [
+       7,
+       8,
+       9
+      ],
+      "잠시 동안"
+     ]
+    ]
+   },
+   "ko": "잠시 모두 일어나 주시겠어요?"
+  },
+  {
+   "text": "I'm going to show you the six vocal warm-up exercises that I do before every talk I ever do.",
+   "start": 473,
+   "end": 478,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     "보여주다",
+     "당신에게",
+     "그 (관사)",
+     "여섯",
+     "발성의",
+     "준비 운동",
+     "연습들",
+     "~하는 (관계대명사)",
+     "나는",
+     "하다",
+     "~전에",
+     "모든",
+     "강연",
+     "내가",
+     "지금까지",
+     "하는"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "~할 것이다"
+     ]
+    ]
+   },
+   "ko": "제가 모든 발표 전에 하는 6가지 목 풀기 운동을 보여드리겠습니다."
+  },
+  {
+   "text": "Anytime you're going to talk to anybody important, do these.",
+   "start": 478,
+   "end": 481,
+   "meanings": {
+    "g": [
+     "언제든지",
+     "당신은 ~이다",
+     "가는 중인",
+     "~하기 위해",
+     "대화하다",
+     "~에게",
+     "누군가",
+     "중요한",
+     "하다",
+     "이것들"
+    ],
+    "ph": []
+   },
+   "ko": "중요한 사람과 대화하기 전에는 언제든 이 운동을 하세요."
+  },
+  {
+   "text": "First, arms up.",
+   "start": 481,
+   "end": 483,
+   "meanings": {
+    "g": [
+     "첫째로",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "팔을 위로 올리다"
+     ]
+    ]
+   },
+   "ko": "먼저, 팔을 위로 올리세요."
+  },
+  {
+   "text": "Deep breath in and and sigh out.",
+   "start": 483,
+   "end": 486,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "안으로",
+     "그리고",
+     "그리고",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "깊게 숨을 들이마시다"
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      "숨을 내뱉다"
+     ]
+    ]
+   },
+   "ko": "숨을 깊게 들이마시고 한숨을 내뱉으세요."
+  },
+  {
+   "text": "Hah, like that.",
+   "start": 486,
+   "end": 488,
+   "meanings": {
+    "g": [
+     "하 (감탄사)",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "그렇게"
+     ]
+    ]
+   },
+   "ko": "하, 이런 식으로요."
+  },
+  {
+   "text": "One more time.",
+   "start": 488,
+   "end": 489,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "한 번 더"
+     ]
+    ]
+   },
+   "ko": "한 번 더요."
+  },
+  {
+   "text": "Hah.",
+   "start": 489,
+   "end": 491,
+   "meanings": {
+    "g": [
+     "하 (감탄사)"
+    ],
+    "ph": []
+   },
+   "ko": "하."
+  },
+  {
+   "text": "Very good.",
+   "start": 491,
+   "end": 492,
+   "meanings": {
+    "g": [
+     "아주",
+     "좋아요"
+    ],
+    "ph": []
+   },
+   "ko": "아주 좋습니다."
+  },
+  {
+   "text": "Now we're going to warm up our lips and we're going to go ba, ba, ba, ba, ba, ba, ba, ba.",
+   "start": 492,
+   "end": 498,
+   "meanings": {
+    "g": [
+     "이제",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "우리의",
+     "입술",
+     "그리고",
+     null,
+     null,
+     null,
+     "하다",
+     "바",
+     "바",
+     "바",
+     "바",
+     "바",
+     "바",
+     "바",
+     "바"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "준비 운동하다"
+     ],
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      "~할 것이다"
+     ],
+     [
+      [
+       9,
+       10,
+       11
+      ],
+      "~할 것이다"
+     ]
+    ]
+   },
+   "ko": "이제 입술을 풀 건데, 바, 바, 바, 바, 바, 바, 바, 바라고 해보세요."
+  },
+  {
+   "text": "Very good.",
+   "start": 498,
+   "end": 499,
+   "meanings": {
+    "g": [
+     "아주",
+     "좋아요"
+    ],
+    "ph": []
+   },
+   "ko": "아주 좋습니다."
+  },
+  {
+   "text": "And now...",
+   "start": 499,
+   "end": 503,
+   "meanings": {
+    "g": [
+     "그리고",
+     "이제"
+    ],
+    "ph": []
+   },
+   "ko": "그리고 이제..."
+  },
+  {
+   "text": "Just like when you were a kid.",
+   "start": 503,
+   "end": 505,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "~할 때",
+     "당신이",
+     "였을 때",
+     "한 명의 (관사)",
+     "아이"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "마치 ~처럼"
+     ]
+    ]
+   },
+   "ko": "어릴 때처럼요."
+  },
+  {
+   "text": "Now your lips should be coming alive.",
+   "start": 505,
+   "end": 507,
+   "meanings": {
+    "g": [
+     "이제",
+     "당신의",
+     "입술이",
+     "~해야 한다",
+     "상태이다",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "생기가 돌다"
+     ]
+    ]
+   },
+   "ko": "이제 입술이 생생하게 살아나는 느낌이 들 겁니다."
+  },
+  {
+   "text": "We're going to do the tongue next with exaggerated la, la, la, la, la, la, la, la.",
+   "start": 507,
+   "end": 513,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null,
+     "그 (관사)",
+     "혀",
+     "다음으로",
+     "~로",
+     "과장된",
+     "라",
+     "라",
+     "라",
+     "라",
+     "라",
+     "라",
+     "라",
+     "라"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "~할 것이다"
+     ]
+    ]
+   },
+   "ko": "다음은 혀 운동을 할 건데, '라, 라, 라, 라, 라, 라, 라, 라'를 과장되게 해보세요."
+  },
+  {
+   "text": "Beautiful.",
+   "start": 513,
+   "end": 514,
+   "meanings": {
+    "g": [
+     "아름다워요"
+    ],
+    "ph": []
+   },
+   "ko": "아주 좋아요."
+  },
+  {
+   "text": "You're getting really good at this.",
+   "start": 514,
+   "end": 515,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     null,
+     "~에",
+     "이것"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      "아주 잘하고 있어요"
+     ]
+    ]
+   },
+   "ko": "정말 잘하시네요."
+  },
+  {
+   "text": "And then roll an R.",
+   "start": 515,
+   "end": 518,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그 다음에",
+     "굴리다",
+     "하나의 (관사)",
+     "알(R) 발음"
+    ],
+    "ph": []
+   },
+   "ko": "그다음엔 R 발음을 굴려보세요."
+  },
+  {
+   "text": "That's like champagne for the tongue.",
+   "start": 518,
+   "end": 520,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     "샴페인",
+     "~를 위한",
+     "그 (관사)",
+     "혀"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "~와 같다"
+     ]
+    ]
+   },
+   "ko": "혀를 위한 샴페인 같은 거죠."
+  },
+  {
+   "text": "Finally, and if I can only do one, the pros call this the siren.",
+   "start": 520,
+   "end": 524,
+   "meanings": {
+    "g": [
+     "마지막으로",
+     "그리고",
+     "만약",
+     "내가",
+     "할 수 있다",
+     "오직",
+     "하다",
+     "하나",
+     "그 (관사)",
+     null,
+     null,
+     "이것을",
+     "그 (관사)",
+     "사이렌"
+    ],
+    "ph": [
+     [
+      [
+       9,
+       10
+      ],
+      "전문가들이 부르다"
+     ]
+    ]
+   },
+   "ko": "마지막으로, 하나만 할 수 있다면 전문가들은 이걸 '사이렌'이라고 부릅니다."
+  },
+  {
+   "text": "It's really good.",
+   "start": 524,
+   "end": 525,
+   "meanings": {
+    "g": [
+     "그것은",
+     "정말",
+     "좋아요"
+    ],
+    "ph": []
+   },
+   "ko": "정말 좋은 운동이에요."
+  },
+  {
+   "text": "It starts with 'we' and goes to 'aw'.",
+   "start": 525,
+   "end": 527,
+   "meanings": {
+    "g": [
+     "그것은",
+     null,
+     null,
+     "위",
+     "그리고",
+     null,
+     null,
+     "어"
+    ],
+    "ph": [
+     [
+      [
+       1,
+       2
+      ],
+      "~로 시작하다"
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      "~로 가다"
+     ]
+    ]
+   },
+   "ko": "'위(we)'로 시작해서 '어(aw)'로 끝납니다."
+  },
+  {
+   "text": "The 'we' is high, the 'aw' is low.",
+   "start": 527,
+   "end": 529,
+   "meanings": {
+    "g": [
+     "그 (관사)",
+     "위",
+     "이다",
+     "높은",
+     "그 (관사)",
+     "어",
+     "이다",
+     "낮은"
+    ],
+    "ph": []
+   },
+   "ko": "'위'는 높게, '어'는 낮게 발음하세요."
+  },
+  {
+   "text": "So you go 'we-aw, we-aw'.",
+   "start": 529,
+   "end": 535,
+   "meanings": {
+    "g": [
+     "그래서",
+     "당신은",
+     "하다",
+     "위-어",
+     "위-어"
+    ],
+    "ph": []
+   },
+   "ko": "그러니까 '위-어, 위-어'라고 하는 거죠."
+  },
+  {
+   "text": "Fantastic.",
+   "start": 535,
+   "end": 536,
+   "meanings": {
+    "g": [
+     "환상적이에요"
+    ],
+    "ph": []
+   },
+   "ko": "환상적입니다."
+  },
+  {
+   "text": "Give yourselves a round of applause.",
+   "start": 536,
+   "end": 538,
+   "meanings": {
+    "g": [
+     null,
+     "스스로에게",
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       2,
+       3,
+       4,
+       5
+      ],
+      "박수를 보내다"
+     ]
+    ]
+   },
+   "ko": "스스로에게 박수를 보내주세요."
+  },
+  {
+   "text": "Take a seat, thank you.",
+   "start": 538,
+   "end": 540,
+   "meanings": {
+    "g": [
+     null,
+     null,
+     null,
+     "감사합니다",
+     "당신"
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1,
+       2
+      ],
+      "앉으세요"
+     ]
+    ]
+   },
+   "ko": "자리에 앉으세요, 감사합니다."
+  },
+  {
+   "text": "Next time you speak, do those in advance.",
+   "start": 540,
+   "end": 542,
+   "meanings": {
+    "g": [
+     "다음",
+     "때",
+     "당신이",
+     "말할",
+     "하다",
+     "그것들을",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       6,
+       7
+      ],
+      "미리"
+     ]
+    ]
+   },
+   "ko": "다음번에 말할 일이 있을 때 미리 이 연습들을 해보세요."
+  },
+  {
+   "text": "Now let me just put this in context to close.",
+   "start": 542,
+   "end": 545,
+   "meanings": {
+    "g": [
+     "이제",
+     "하게 해주세요",
+     "나를",
+     "그저",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5,
+       6,
+       7
+      ],
+      "맥락을 설명하다"
+     ],
+     [
+      [
+       8,
+       9
+      ],
+      "마무리하다"
+     ]
+    ]
+   },
+   "ko": "이제 마무리하기 전에 이 내용을 맥락 속에서 짚어보겠습니다."
+  },
+  {
+   "text": "There's a serious point here.",
+   "start": 545,
+   "end": 547,
+   "meanings": {
+    "g": [
+     "~이 있다",
+     "하나의 (관사)",
+     "심각한",
+     "요점",
+     "여기에"
+    ],
+    "ph": []
+   },
+   "ko": "여기엔 중요한 의미가 있습니다."
+  },
+  {
+   "text": "This is where we are now, right?",
+   "start": 547,
+   "end": 549,
+   "meanings": {
+    "g": [
+     "이것",
+     "이다",
+     "~하는 곳",
+     "우리",
+     "있다",
+     "지금",
+     "그렇지?"
+    ],
+    "ph": []
+   },
+   "ko": "우리가 현재 처한 상황이 이렇죠, 그렇죠?"
+  },
+  {
+   "text": "We speak not very well into people who simply aren't listening in an environment that's all about noise and bad acoustics.",
+   "start": 549,
+   "end": 555,
+   "meanings": {
+    "g": [
+     "우리",
+     "말한다",
+     "아니게",
+     "매우",
+     "잘",
+     "~에게",
+     "사람들",
+     "~하는 (관계대명사)",
+     "단순히",
+     null,
+     null,
+     "~안에서",
+     "하나의 (관사)",
+     "환경",
+     "~인 (관계대명사)",
+     null,
+     null,
+     "소음",
+     "그리고",
+     "나쁜",
+     "음향"
+    ],
+    "ph": [
+     [
+      [
+       9,
+       10
+      ],
+      "듣지 않는"
+     ],
+     [
+      [
+       15,
+       16
+      ],
+      "온통 ~인"
+     ]
+    ]
+   },
+   "ko": "우리는 소음과 나쁜 음향 환경 속에서, 듣지 않는 사람들을 향해 제대로 말하지 못하고 있습니다."
+  },
+  {
+   "text": "I have talked about that on this stage in different phases.",
+   "start": 555,
+   "end": 558,
+   "meanings": {
+    "g": [
+     "나",
+     "했다 (현재완료)",
+     "말했다",
+     "~에 대해",
+     "그것",
+     "~에서",
+     "이",
+     "무대",
+     "~에서",
+     "다른",
+     "단계들"
+    ],
+    "ph": []
+   },
+   "ko": "저는 이 무대에서 여러 차례 그 점에 대해 이야기했습니다."
+  },
+  {
+   "text": "What would the world be like if we were speaking powerfully to people who are listening consciously in environments which were actually fit for purpose?",
+   "start": 558,
+   "end": 567,
+   "meanings": {
+    "g": [
+     "무엇",
+     "~일 것이다",
+     "그 (관사)",
+     "세상",
+     "이다",
+     "~와 같은",
+     "만약 ~라면",
+     "우리",
+     "과거형 (가정법)",
+     "말하고 있다면",
+     "강력하게",
+     "~에게",
+     "사람들",
+     "~하는 (관계대명사)",
+     "이다",
+     "듣고 있는",
+     "의식적으로",
+     "~안에서",
+     "환경들",
+     "~하는 (관계대명사)",
+     "과거형 (가정법)",
+     "실제로",
+     null,
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       22,
+       23,
+       24
+      ],
+      "목적에 적합한"
+     ]
+    ]
+   },
+   "ko": "만약 우리가 의식적으로 듣는 사람들에게 힘 있게 말하고, 소리를 듣기에 적합한 환경에서 대화한다면 세상은 어떻게 바뀔까요?"
+  },
+  {
+   "text": "Or to make that a bit larger,",
+   "start": 567,
+   "end": 570,
+   "meanings": {
+    "g": [
+     "또는",
+     "~하기 위해",
+     "만들다",
+     "그것",
+     null,
+     null,
+     "더 큰"
+    ],
+    "ph": [
+     [
+      [
+       4,
+       5
+      ],
+      "조금"
+     ]
+    ]
+   },
+   "ko": "조금 더 크게 생각해보면,"
+  },
+  {
+   "text": "what would the world be like if we were creating sound consciously and consuming sound consciously and designing all our environments consciously for sound?",
+   "start": 570,
+   "end": 579,
+   "meanings": {
+    "g": [
+     "무엇",
+     "~일 것이다",
+     "그 (관사)",
+     "세상",
+     "이다",
+     "~와 같은",
+     "만약 ~라면",
+     "우리",
+     "과거형 (가정법)",
+     "만들고 있다면",
+     "소리",
+     "의식적으로",
+     "그리고",
+     "소비하고 있다면",
+     "소리",
+     "의식적으로",
+     "그리고",
+     "설계하고 있다면",
+     "모든",
+     "우리의",
+     "환경들",
+     "의식적으로",
+     "~을 위해",
+     "소리"
+    ],
+    "ph": []
+   },
+   "ko": "우리가 의식적으로 소리를 만들고, 의식적으로 소리를 소비하며, 모든 환경을 소리를 위해 의식적으로 설계한다면 세상은 어떻게 될까요?"
+  },
+  {
+   "text": "That would be a world that does sound beautiful, and one where understanding would be the norm.",
+   "start": 579,
+   "end": 585,
+   "meanings": {
+    "g": [
+     "그것",
+     "~일 것이다",
+     "이다",
+     "하나의 (관사)",
+     "세상",
+     "~하는 (관계대명사)",
+     "정말로",
+     "들린다",
+     "아름답게",
+     "그리고",
+     "하나",
+     "~하는 곳",
+     "이해",
+     "~일 것이다",
+     "이다",
+     "그 (관사)",
+     "표준"
+    ],
+    "ph": []
+   },
+   "ko": "그곳은 아름다운 소리가 울려 퍼지고, 서로 이해하는 것이 당연한 세상이 될 것입니다."
+  },
+  {
+   "text": "And that is an idea worth spreading.",
+   "start": 585,
+   "end": 588,
+   "meanings": {
+    "g": [
+     "그리고",
+     "그것",
+     "이다",
+     "하나의 (관사)",
+     "아이디어",
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       5,
+       6
+      ],
+      "퍼뜨릴 가치가 있는"
+     ]
+    ]
+   },
+   "ko": "그리고 그것이 바로 널리 퍼뜨릴 가치가 있는 아이디어입니다."
+  },
+  {
+   "text": "Thank you.",
+   "start": 588,
+   "end": 589,
+   "meanings": {
+    "g": [
+     null,
+     null
+    ],
+    "ph": [
+     [
+      [
+       0,
+       1
+      ],
+      "감사합니다"
+     ]
+    ]
+   },
+   "ko": "감사합니다."
+  }
+ ]
+}

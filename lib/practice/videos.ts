@@ -1,4 +1,5 @@
 import spamEmail from "./data/_QdPW8JrYzQ.json";
+import speakToListen from "./data/eIho2S0ZahI.json";
 import type { PracticeSentence } from "./material";
 
 export type PracticeVideo = {
@@ -17,6 +18,13 @@ export const VIDEOS: PracticeVideo[] = [
     channel: "TED",
     durationSec: 589,
     sentences: spamEmail.sentences as PracticeSentence[],
+  },
+  {
+    id: "eIho2S0ZahI",
+    title: "How to Speak So That People Want to Listen",
+    channel: "TED",
+    durationSec: 599,
+    sentences: speakToListen.sentences as PracticeSentence[],
   },
 ];
 

@@ -16,7 +16,8 @@ import { buildSentences } from "../lib/practice/sentences";
 import { parseSrt } from "../lib/practice/srt";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
-const BATCH = 12;
+// Sentences per gloss request; raise it (GLOSS_BATCH) to spend fewer requests.
+const BATCH = Number(process.env.GLOSS_BATCH) || 12;
 
 const key = process.env.GEMINI_API_KEY;
 const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
