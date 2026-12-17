@@ -1,0 +1,261 @@
+"use client";
+
+import { CircleAlertIcon, EyeIcon, LightbulbIcon, RotateCcwIcon, Volume2Icon, XIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
+import { grade, hintFor } from "@/lib/practice/grading";
+import type { PracticeSentence } from "@/lib/practice/material";
+import { saveResult } from "@/lib/practice/progress";
+import type { PracticeVideo } from "@/lib/practice/videos";
+import { cn } from "@/lib/utils";
+
+import { AnswerFeedback, type Outcome } from "./answer-feedback";
+import { BottomBar, PageColumn } from "./page-shell";
+import { useProgress } from "./use-progress";
+import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
+
+const SLOW_RATE = 0.75;
+
+// Buttons used while typing keep the text box focused, so the phone keyboard stays up.
+function keepKeyboard(e: PointerEvent) {
+  if (document.activeElement instanceof HTMLTextAreaElement) e.preventDefault();
+}
+
+type StepProps = {
+  video: PracticeVideo;
+  index: number;
+  onDone: () => void;
+  onNext: () => void;
+};
+
+/** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
+function SentenceStep({ video, index, onDone, onNext }: StepProps) {
+  const sentence: PracticeSentence = video.sentences[index];
+  const last = index === video.sentences.length - 1;
+  const [input, setInput] = useState("");
+  const [hintUsed, setHintUsed] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const finish = (next: Outcome) => {
+    if (outcome) return; // one check per sentence
+    setOutcome(next);
+    const result =
+      next.kind === "graded"
+        ? { correct: next.grade.correct, missed: next.grade.missed, hint: hintUsed, revealed: false }
+        : { correct: false, missed: [], hint: hintUsed, revealed: true };
+    saveResult(video.id, video.sentences.length, index, result);
+    inputRef.current?.blur();
+    onDone();
+  };
+  const confirm = () => {
+    if (input.trim()) finish({ kind: "graded", grade: grade(sentence.text, input) });
+  };
+
+  return (
+    <>
+      {!outcome && (
+        <div className="flex flex-col gap-2">
+          {hintUsed && (
+            <p className="flex items-baseline gap-2.5 rounded-2xl bg-muted px-3.5 py-2.5">
+              <span className="shrink-0 text-xs text-muted-foreground">힌트</span>
+              <span lang="en" className="font-mono text-[15px] leading-relaxed font-medium tracking-[.08em] [overflow-wrap:anywhere] [word-spacing:.15em]">
+                {hintFor(sentence.text)}
+              </span>
+            </p>
+          )}
+          <Textarea
+            ref={inputRef}
+            lang="en"
+            rows={2}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter confirms; Enter that commits a Korean IME composition does not.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+                e.preventDefault();
+                confirm();
+              }
+            }}
+            placeholder="들은 문장을 그대로 입력하세요"
+            aria-label="들은 문장"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            className="min-h-[92px] rounded-2xl px-3.5 text-base md:text-base"
+          />
+          <div className="-mr-2 flex justify-end gap-0.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              disabled={hintUsed}
+              onPointerDown={keepKeyboard}
+              onClick={() => setHintUsed(true)}
+            >
+              <LightbulbIcon data-icon="inline-start" />
+              힌트
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={() => finish({ kind: "revealed" })}
+            >
+              <EyeIcon data-icon="inline-start" />
+              정답 보기
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {outcome && (
+        <AnswerFeedback
+          sentence={sentence}
+          outcome={outcome}
+          hintUsed={hintUsed}
+          selected={selected}
+          onSelect={setSelected}
+        />
+      )}
+
+      <BottomBar>
+        {outcome ? (
+          <Button size="lg" className="flex-1" onClick={onNext}>
+            {last ? "결과 보기" : "다음 문장"}
+          </Button>
+        ) : (
+          <Button size="lg" className="flex-1" disabled={!input.trim()} onClick={confirm}>
+            확인
+          </Button>
+        )}
+      </BottomBar>
+    </>
+  );
+}
+
+export function PracticeView({ video }: { video: PracticeVideo }) {
+  const router = useRouter();
+  const n = video.sentences.length;
+  const progress = useProgress(video.id, n);
+  const [index, setIndex] = useState<number | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const player = useRef<PlayerHandle>(null);
+  const resultPath = `/videos/${video.id}/result`;
+
+  // Start from the saved next sentence once this device's progress is read.
+  if (index === null && progress && progress.pos < n) setIndex(progress.pos);
+  useEffect(() => {
+    if (index === null && progress && progress.pos >= n) router.replace(resultPath);
+  }, [index, progress, n, router, resultPath]);
+
+  const rate = slow ? SLOW_RATE : 1;
+  const play = (i: number) => {
+    const s = video.sentences[i];
+    player.current?.playSegment(s.start, s.end, rate);
+  };
+
+  // A new sentence plays its segment once by itself.
+  useEffect(() => {
+    if (index === null) return;
+    const s = video.sentences[index];
+    player.current?.playSegment(s.start, s.end, rate);
+    // Only a sentence change replays; toggling slow applies to the next play.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  const next = () => {
+    if (index === null) return;
+    if (index < n - 1) setIndex(index + 1);
+    else {
+      player.current?.stop();
+      router.push(resultPath);
+    }
+  };
+
+  const shown = index ?? 0;
+  const pos = progress?.pos ?? 0;
+
+  return (
+    <PageColumn>
+      <div className="-ml-2 flex items-center gap-2.5">
+        <Link
+          href={`/videos/${video.id}`}
+          aria-label="연습 나가기"
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+        >
+          <XIcon />
+        </Link>
+        <Progress value={(pos / n) * 100} aria-label="연습 진행" className="flex-1 [&_[data-slot=progress-track]]:h-1.5" />
+        <span className="min-w-10 text-right text-[13px] text-muted-foreground tabular-nums">
+          {shown + 1} / {n}
+        </span>
+      </div>
+
+      <YouTubePlayer
+        ref={player}
+        videoId={video.id}
+        className="sticky top-0 z-20"
+        onSegmentPlayingChange={setPlaying}
+        onBlocked={() => setBlocked(true)}
+        onPlay={() => setBlocked(false)}
+      />
+
+      {blocked && (
+        <Alert role="status">
+          <CircleAlertIcon />
+          <AlertTitle>영상을 한 번 직접 눌러 재생해 주세요</AlertTitle>
+          <AlertDescription>
+            휴대폰 브라우저는 첫 재생을 직접 눌러야 시작해요. 그다음부터는 다시 듣기가 바로 됩니다.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          className={cn(
+            "min-w-28",
+            playing && "border-primary/35 text-correct [&_svg]:animate-pulse",
+          )}
+          onPointerDown={keepKeyboard}
+          onClick={() => index !== null && play(index)}
+        >
+          {playing ? <Volume2Icon data-icon="inline-start" /> : <RotateCcwIcon data-icon="inline-start" />}
+          {playing ? "듣는 중" : "다시 듣기"}
+        </Button>
+        <Toggle
+          variant="outline"
+          pressed={slow}
+          onPressedChange={setSlow}
+          onPointerDown={keepKeyboard}
+          className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
+        >
+          느리게
+        </Toggle>
+      </div>
+
+      {index !== null && (
+        <SentenceStep
+          key={index}
+          video={video}
+          index={index}
+          onDone={() => player.current?.stop()}
+          onNext={next}
+        />
+      )}
+    </PageColumn>
+  );
+}
