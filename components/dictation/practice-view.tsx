@@ -8,6 +8,7 @@ import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
@@ -22,6 +23,8 @@ import { useProgress } from "./use-progress";
 import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
 
 const SLOW_RATE = 0.75;
+// How far the user may shift every sentence segment, in seconds.
+const SYNC_RANGE = 2;
 
 // Buttons used while typing keep the text box focused, so the phone keyboard stays up.
 function keepKeyboard(e: PointerEvent) {
@@ -192,6 +195,8 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
   const progress = useProgress(video.id, n);
   const [index, setIndex] = useState<number | null>(null);
   const [slow, setSlow] = useState(false);
+  // Moves every segment earlier (-) or later (+) when the captions run off the audio.
+  const [sync, setSync] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const player = useRef<PlayerHandle>(null);
@@ -204,17 +209,16 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
   }, [index, progress, n, router, resultPath]);
 
   const rate = slow ? SLOW_RATE : 1;
-  const play = (i: number) => {
+  const play = (i: number, shift = sync) => {
     const s = video.sentences[i];
-    player.current?.playSegment(s.start, s.end, rate);
+    player.current?.playSegment(Math.max(0, s.start + shift), s.end + shift, rate);
   };
 
   // A new sentence plays its segment once by itself.
   useEffect(() => {
     if (index === null) return;
-    const s = video.sentences[index];
-    player.current?.playSegment(s.start, s.end, rate);
-    // Only a sentence change replays; toggling slow applies to the next play.
+    play(index);
+    // Only a sentence change replays; toggling slow or sync applies to the next play.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
@@ -288,6 +292,33 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
           느리게
         </Toggle>
       </div>
+
+      <div className="flex items-center gap-3">
+        <span className="shrink-0 text-xs text-muted-foreground">싱크</span>
+        <Slider
+          aria-label="싱크 조절"
+          min={-SYNC_RANGE}
+          max={SYNC_RANGE}
+          step={0.1}
+          value={sync}
+          onValueChange={(v) => setSync(Math.round((v as number) * 10) / 10)}
+          onValueCommitted={(v) => index !== null && play(index, Math.round((v as number) * 10) / 10)}
+          onPointerDown={keepKeyboard}
+          className="flex-1"
+        />
+        <button
+          type="button"
+          onPointerDown={keepKeyboard}
+          onClick={() => setSync(0)}
+          disabled={sync === 0}
+          aria-label="싱크 되돌리기"
+          className="min-w-14 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums disabled:cursor-default"
+        >
+          {sync > 0 ? "+" : ""}
+          {sync.toFixed(1)}초
+        </button>
+      </div>
+      <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
 
       {index !== null && (
         <SentenceStep
