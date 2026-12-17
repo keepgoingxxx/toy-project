@@ -246,6 +246,10 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
 
   // The sentence at `index` may not exist yet while the next clip is made.
   const waiting = index !== null && index >= n;
+  // The last clips had no speech: the video is finished where the user already is.
+  useEffect(() => {
+    if (waiting && total === n) router.replace(resultPath);
+  }, [waiting, total, n, router, resultPath]);
   const current = index === null ? undefined : video.sentences[index];
   const madeUntil = growth?.madeUntilSec ?? video.durationSec;
   const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
