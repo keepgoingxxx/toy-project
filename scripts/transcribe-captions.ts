@@ -4,13 +4,18 @@
 //
 // Usage:
 //   bun scripts/transcribe-captions.ts --list-models
-//   bun scripts/transcribe-captions.ts <youtube-video-id> [...more ids]
+//   bun scripts/transcribe-captions.ts <youtube-video-id>:<duration-seconds> [...]
 //
-// Reads GEMINI_API_KEY (and optional GEMINI_MODEL) from the environment;
+// The video is sent in one-minute clips so that on-screen text is not mistaken
+// for speech and timestamps stay tight. Reads GEMINI_API_KEY and GEMINI_MODEL
+// (default gemini-3.5-flash) from the environment;
 // Bun loads .env.local automatically. Output: data/captions/<id>.srt
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
+
+import { type Cue, parseSrt } from "../lib/practice/srt";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const OUT_DIR = path.join(process.cwd(), "data", "captions");
@@ -22,80 +27,118 @@ if (!key) {
 }
 
 async function call(urlPath: string, init?: RequestInit) {
-  const res = await fetch(`${API}/${urlPath}`, {
-    ...init,
-    headers: {
-      "content-type": "application/json",
-      "x-goog-api-key": key!,
-      ...init?.headers,
-    },
-  });
-  const body = await res.text();
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${body.slice(0, 500)}`);
-  return JSON.parse(body);
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${API}/${urlPath}`, {
+      ...init,
+      headers: { "content-type": "application/json", "x-goog-api-key": key!, ...init?.headers },
+    });
+    const body = await res.text();
+    if (res.ok) return JSON.parse(body);
+    // Overloaded, flaky, or over the per-minute quota: wait and retry.
+    // A daily quota keeps failing and gives up after the last attempt.
+    if ((res.status === 429 || res.status === 500 || res.status === 503) && attempt < 4) {
+      const wait = res.status === 429 ? 65 : attempt * 15;
+      console.warn(`  Gemini ${res.status}, retrying in ${wait}s`);
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      continue;
+    }
+    throw new Error(`Gemini ${res.status}: ${body.slice(0, 500)}`);
+  }
 }
 
-type Cue = { start: number; end: number; text: string };
+const WINDOW = 60; // seconds per request; short clips give tighter timestamps
+const OVERLAP = 5; // extra seconds on both sides so a cue at a window edge is heard whole
 
-const PROMPT = `Transcribe every word spoken in this video, from the very beginning to the very end, verbatim in English.
+const prompt = (from: number, to: number) => `Transcribe verbatim, in English, only the words actually spoken aloud in this clip of the video. Ignore text that only appears on screen.
 Rules:
 - Write exactly what is said, including contractions as spoken (e.g. "doesn't" vs "does not"). Do not paraphrase, summarize, or fix grammar.
-- Omit sound descriptions such as [Music] or [Applause], and omit speaker labels.
-- Split into short caption cues of one sentence or clause each (roughly 3-15 words).
-- Output only SRT. Timestamps are HH:MM:SS,mmm measured from the start of the video and must match when each cue is actually spoken. Cues must be in order and must not overlap.`;
+- Omit sound descriptions such as [Music] or (Laughter), and omit speaker labels.
+- Split into short caption cues of one sentence or clause each.
+- Output only SRT. Timestamps are HH:MM:SS,mmm relative to the full video: this clip covers ${from} to ${to} seconds of the video.`;
 
-function parseTime(t: string) {
-  const m = t.trim().match(/^(?:(\d+):)?(\d+):(\d+)[,.](\d+)$/);
-  if (!m) throw new Error(`Bad timestamp: ${t}`);
-  return (+(m[1] ?? 0)) * 3600 + +m[2] * 60 + +m[3] + +m[4].padEnd(3, "0").slice(0, 3) / 1000;
-}
-
-export function parseSrt(srt: string): Cue[] {
-  return srt
-    .replace(/\r/g, "")
-    .replace(/^```\w*\n?|```\s*$/g, "")
-    .split(/\n\s*\n/)
-    .map((block) => block.trim().split("\n"))
-    .filter((lines) => lines.some((l) => l.includes("-->")))
-    .map((lines) => {
-      const i = lines.findIndex((l) => l.includes("-->"));
-      const [start, end] = lines[i].split("-->").map(parseTime);
-      return { start, end, text: lines.slice(i + 1).join(" ").trim() };
-    })
-    .filter((c) => c.text);
-}
-
-function problems(cues: Cue[]) {
-  const out: string[] = [];
-  cues.forEach((c, i) => {
-    if (c.end <= c.start) out.push(`cue ${i + 1}: end <= start`);
-    const prev = cues[i - 1];
-    if (prev && c.start < prev.end) out.push(`cue ${i + 1}: overlaps previous`);
-    if (prev && c.start - prev.end > 20) out.push(`cue ${i + 1}: ${Math.round(c.start - prev.end)}s gap`);
-  });
-  return out;
-}
-
-async function transcribe(videoId: string, model: string): Promise<Cue[]> {
+async function transcribeClip(videoId: string, model: string, from: number, to: number) {
   const data = await call(`models/${model}:generateContent`, {
     method: "POST",
     body: JSON.stringify({
       contents: [
         {
           parts: [
-            { fileData: { fileUri: `https://www.youtube.com/watch?v=${videoId}` } },
-            { text: PROMPT },
+            {
+              fileData: { fileUri: `https://www.youtube.com/watch?v=${videoId}` },
+              videoMetadata: { startOffset: `${from}s`, endOffset: `${to}s` },
+            },
+            { text: prompt(from, to) },
           ],
         },
       ],
       generationConfig: { temperature: 0 },
     }),
   });
-  const text = data.candidates?.[0]?.content?.parts
-    ?.map((p: { text?: string }) => p.text ?? "")
-    .join("");
-  if (!text) throw new Error(`Empty response: ${JSON.stringify(data).slice(0, 500)}`);
-  return parseSrt(text);
+  const text: string =
+    data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+  const cues = parseSrt(text.replace(/^```\w*\n?|```\s*$/g, ""));
+  // Some answers come back relative to the clip; shift them onto the video timeline.
+  if (cues.length && cues.every((c) => c.end <= to - from + 1) && from > 0 && cues[0].start < from - OVERLAP) {
+    return cues.map((c) => ({ ...c, start: c.start + from, end: c.end + from }));
+  }
+  return cues;
+}
+
+const CONCURRENCY = 2;
+
+async function transcribe(videoId: string, model: string, duration: number): Promise<Cue[]> {
+  const starts = Array.from({ length: Math.ceil(duration / WINDOW) }, (_, i) => i * WINDOW);
+  const clips: Cue[][] = new Array(starts.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < starts.length) {
+      const i = next++;
+      const at = starts[i];
+      const from = Math.max(0, at - OVERLAP);
+      const to = Math.min(duration, at + WINDOW + OVERLAP);
+      // Finished clips are kept in a temp file so a rerun after a failure costs no quota.
+      const cache = path.join(tmpdir(), `transcribe-${videoId}-${model}-${at}.json`);
+      let clip: Cue[] = await readFile(cache, "utf8").then(JSON.parse, () => []);
+      for (let attempt = 0; attempt < 3 && clip.length === 0; attempt++) {
+        clip = await transcribeClip(videoId, model, from, to);
+      }
+      await writeFile(cache, JSON.stringify(clip));
+      clips[i] = clip.filter((c) => c.start >= at && c.start < at + WINDOW);
+      console.log(`  ${at}s-${to}s: ${clip.length} cues`);
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  return clips.reduce<Cue[]>((all, clip) => [...all, ...dropRepeatedStart(all.at(-1), clip)], []);
+}
+
+const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Two clips can both transcribe the words spoken around their shared edge.
+// When the next clip opens with words the previous cue ended on, keep them once.
+function dropRepeatedStart(prev: Cue | undefined, clip: Cue[]): Cue[] {
+  const [first, ...rest] = clip;
+  if (!prev || !first) return clip;
+  const tail = prev.text.split(/\s+/).map(norm);
+  const head = first.text.split(/\s+/);
+  for (let k = Math.min(tail.length, head.length); k >= 3; k--) {
+    if (tail.slice(-k).join(" ") === head.slice(0, k).map(norm).join(" ")) {
+      const text = head.slice(k).join(" ");
+      return text ? [{ ...first, start: Math.max(first.start, prev.end), text }, ...rest] : rest;
+    }
+  }
+  return clip;
+}
+
+function problems(cues: Cue[]) {
+  const out: string[] = [];
+  cues.forEach((c, i) => {
+    const words = c.text.split(/\s+/).length;
+    if (c.end <= c.start) out.push(`cue ${i + 1}: end <= start`);
+    else if ((c.end - c.start) / words < 0.12) out.push(`cue ${i + 1}: ${words} words in ${(c.end - c.start).toFixed(1)}s`);
+    const prev = cues[i - 1];
+    if (prev && c.start < prev.end - 0.05) out.push(`cue ${i + 1}: overlaps previous`);
+  });
+  return out;
 }
 
 function srtTime(seconds: number) {
@@ -123,19 +166,17 @@ if (args[0] === "--list-models") {
 }
 
 if (args.length === 0) {
-  console.error("Usage: bun scripts/transcribe-captions.ts <video-id> [...] | --list-models");
+  console.error("Usage: bun scripts/transcribe-captions.ts <video-id>:<seconds> [...] | --list-models");
   process.exit(1);
 }
 
-const model = process.env.GEMINI_MODEL;
-if (!model) {
-  console.error("Set GEMINI_MODEL (pick one from --list-models).");
-  process.exit(1);
-}
+const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
 
 await mkdir(OUT_DIR, { recursive: true });
-for (const id of args) {
-  const cues = await transcribe(id, model);
+for (const arg of args) {
+  const [id, seconds] = arg.split(":");
+  if (!id || !Number(seconds)) throw new Error(`Expected <video-id>:<seconds>, got ${arg}`);
+  const cues = await transcribe(id, model, Number(seconds));
   const file = path.join(OUT_DIR, `${id}.srt`);
   await writeFile(file, toSrt(cues));
   for (const p of problems(cues)) console.warn(`${id}: ${p}`);
