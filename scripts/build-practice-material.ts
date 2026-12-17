@@ -1,6 +1,7 @@
 // Setup-only tool: turn a reviewed caption file into practice material.
 // Splits the captions into sentences and asks Gemini once for the in-context
-// Korean meaning of every word and phrase. The app never calls Gemini.
+// Korean meaning of every word and phrase, plus a Korean translation of each
+// sentence. The app never calls Gemini.
 // See docs/decisions/caption-source.md.
 //
 // Usage: bun scripts/build-practice-material.ts <youtube-video-id>
@@ -78,13 +79,17 @@ async function gloss(batch: { index: number; text: string }[]): Promise<Answer> 
   const listing = batch
     .map((s) => `Sentence ${s.index}: ${s.text}\n${wordsOf(s.text).map((w, i) => `${i}=${w}`).join("  ")}`)
     .join("\n\n");
+  return (await ask(`${PROMPT}\n\n${listing}`, SCHEMA)) as Answer;
+}
+
+async function ask(text: string, schema: object): Promise<unknown> {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`${API}/models/${model}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key! },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `${PROMPT}\n\n${listing}` }] }],
-        generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: SCHEMA },
+        contents: [{ parts: [{ text }] }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: schema },
       }),
     });
     const body = await res.text();
@@ -127,6 +132,7 @@ const save = async () => {
 const previous = await readFile(out, "utf8")
   .then((t) => (JSON.parse(t) as { sentences: PracticeSentence[] }).sentences, () => [] as PracticeSentence[]);
 const known = new Map(previous.map((s) => [s.text, s.meanings]));
+const knownKo = new Map(previous.map((s) => [s.text, s.ko]));
 
 const srt = await readFile(path.join("data", "captions", `${id}.srt`), "utf8");
 const sentences: PracticeSentence[] = buildSentences(parseSrt(srt)).map((s) => {
@@ -136,6 +142,7 @@ const sentences: PracticeSentence[] = buildSentences(parseSrt(srt)).map((s) => {
     start: Math.round(s.start * 1000) / 1000,
     end: Math.round(s.end * 1000) / 1000,
     meanings: kept && coverageGaps(s.text, kept).length === 0 ? kept : { g: wordsOf(s.text).map(() => null), ph: [] },
+    ko: knownKo.get(s.text) ?? "",
   };
 });
 
@@ -154,9 +161,46 @@ for (let round = 0; round < 4 && pending.length; round++) {
   }
   pending = missing();
 }
+
+// Whole-sentence translations, shown by the Korean-meaning hint.
+const KO_BATCH = 45;
+const KO_SCHEMA = {
+  type: "object",
+  properties: {
+    sentences: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { index: { type: "integer" }, ko: { type: "string" } },
+        required: ["index", "ko"],
+      },
+    },
+  },
+  required: ["sentences"],
+};
+const untranslated = () => sentences.map((_, i) => i).filter((i) => !sentences[i].ko.trim());
+for (let round = 0; round < 3 && untranslated().length; round++) {
+  const todo = untranslated();
+  for (let b = 0; b < todo.length; b += KO_BATCH) {
+    const batch = todo.slice(b, b + KO_BATCH);
+    // Neighbouring sentences give the translation its context.
+    const listing = batch.map((i) => `Sentence ${i}: ${sentences[i].text}`).join("\n");
+    const answer = (await ask(
+      `Translate each English sentence from a talk into natural Korean for a learner checking what they heard. The sentences are consecutive lines of one talk. Return JSON only.\n\n${listing}`,
+      KO_SCHEMA,
+    )) as { sentences: { index: number; ko: string }[] };
+    for (const { index, ko } of answer.sentences) {
+      if (batch.includes(index) && ko.trim()) sentences[index].ko = ko.trim();
+    }
+    await save();
+    console.log(`translations: ${Math.min(b + KO_BATCH, todo.length)} / ${todo.length}`);
+  }
+}
+if (untranslated().length) pending = [...new Set([...pending, ...untranslated()])].sort((a, b) => a - b);
+
 await save();
 if (pending.length) {
-  console.error(`Sentences still missing meanings: ${pending.map((i) => i + 1).join(", ")}`);
+  console.error(`Sentences still missing meanings or translations: ${pending.map((i) => i + 1).join(", ")}`);
   process.exit(1);
 }
 console.log(`${id}: ${sentences.length} sentences -> ${out}`);
