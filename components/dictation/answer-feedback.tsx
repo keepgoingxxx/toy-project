@@ -24,6 +24,7 @@ type Props = {
 };
 
 function AnswerWords({ sentence, missed, selected, onSelect }: Pick<Props, "sentence" | "selected" | "onSelect"> & { missed: number[] }) {
+  const missedWords = new Set(missed);
   const chosen = new Set(selected === null ? [] : selectionFor(sentence.meanings, selected));
   return (
     <p lang="en" className="text-base leading-[1.7]">
@@ -39,7 +40,7 @@ function AnswerWords({ sentence, missed, selected, onSelect }: Pick<Props, "sent
               onClick={() => onSelect(chosen.has(i) ? null : i)}
               className={cn(
                 "-mx-0.5 rounded px-0.5 underline decoration-foreground/35 decoration-dotted decoration-[1.5px] underline-offset-[5px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                missed.includes(i) && "missed-word no-underline",
+                missedWords.has(i) && "missed-word no-underline",
                 chosen.has(i) && "bg-foreground/12 no-underline",
               )}
             >
@@ -55,6 +56,7 @@ function AnswerWords({ sentence, missed, selected, onSelect }: Pick<Props, "sent
 
 export function AnswerFeedback({ videoId, index, sentence, outcome, hintUsed, selected, onSelect }: Props) {
   const meaning = selected === null ? null : meaningAt(sentence.text, sentence.meanings, selected);
+  const wrong = new Set(outcome.kind === "graded" ? outcome.grade.wrong : []);
   const right = outcome.kind === "graded" && outcome.grade.correct;
 
   return (
@@ -91,7 +93,7 @@ export function AnswerFeedback({ videoId, index, sentence, outcome, hintUsed, se
               {outcome.grade.shown.map((word, j) => (
                 <Fragment key={j}>
                   {j > 0 && " "}
-                  {outcome.grade.wrong.includes(j) ? (
+                  {wrong.has(j) ? (
                     <s className="text-destructive decoration-[1.5px]">{word}</s>
                   ) : (
                     word

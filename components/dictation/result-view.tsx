@@ -20,6 +20,7 @@ import { useProgress } from "./use-progress";
 type Props = { video: Omit<PracticeVideo, "sentences">; sentences: string[]; aiMade?: boolean };
 
 export function MarkedSentence({ text, missed }: { text: string; missed: number[] }) {
+  const missedWords = new Set(missed);
   return (
     <p lang="en" className="text-[15px] leading-normal">
       {sentenceWords(text).map((word, i) => {
@@ -27,7 +28,7 @@ export function MarkedSentence({ text, missed }: { text: string; missed: number[
         return (
           <Fragment key={i}>
             {i > 0 && " "}
-            {missed.includes(i) ? (
+            {missedWords.has(i) ? (
               <>
                 {lead}
                 <mark className="missed-word px-0.5 text-foreground">{core}</mark>
