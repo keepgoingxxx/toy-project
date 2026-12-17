@@ -26,7 +26,12 @@ import { FAILURE, useClipMaking } from "./use-clip-making";
 import { useProgress } from "./use-progress";
 import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
 
-const SLOW_RATE = 0.75;
+// Playback speeds offered next to "다시 듣기"; key is the shortcut.
+const SPEEDS = [
+  { rate: 0.75, label: "느리게", key: "X", code: "KeyX" },
+  { rate: 1, label: "보통", key: "V", code: "KeyV" },
+  { rate: 1.25, label: "빠르게", key: "B", code: "KeyB" },
+] as const;
 // How far the user may shift every sentence segment, in seconds.
 const SYNC_RANGE = 2;
 
@@ -233,7 +238,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const total = growth && !growth.complete ? Infinity : n;
   const progress = useProgress(video.id, count);
   const [index, setIndex] = useState<number | null>(null);
-  const [slow, setSlow] = useState(false);
+  const [rate, setRate] = useState<number>(1);
   // Moves every segment earlier (-) or later (+) when the captions run off the audio.
   const [sync, setSync] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -263,7 +268,6 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
   const { retry } = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
 
-  const rate = slow ? SLOW_RATE : 1;
   const play = (i: number, shift = sync) => {
     const s = video.sentences[i];
     player.current?.playSegment(Math.max(0, s.start + shift), s.end + shift, rate);
@@ -273,7 +277,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   useEffect(() => {
     if (index === null || waiting) return;
     play(index);
-    // Only a sentence change replays; toggling slow or sync applies to the next play.
+    // Only a sentence change replays; changing speed or sync applies to the next play.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, waiting]);
 
@@ -301,9 +305,11 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
       } else if ((ctrl || alt) && e.code === "KeyP") {
         if (index > 0) setIndex(index - 1);
       } else if ((plain || alt) && e.code === "KeyR") play(index);
-      else if ((plain || alt) && e.code === "KeyX") setSlow(true);
-      else if ((plain || alt) && e.code === "KeyV") setSlow(false);
-      else handled = false;
+      else if (plain || alt) {
+        const speed = SPEEDS.find((sp) => sp.code === e.code);
+        if (speed) setRate(speed.rate);
+        else handled = false;
+      } else handled = false;
       if (handled) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
@@ -387,17 +393,22 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
           {playing ? "듣는 중" : "다시 듣기"}
           <Key>R</Key>
         </Button>
-        <Toggle
-          variant="outline"
-          pressed={slow}
-          onPressedChange={setSlow}
-          title="느리게 X · 보통 속도 V (입력 중에는 Alt+X, Alt+V)"
-          onPointerDown={keepKeyboard}
-          className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
-        >
-          느리게
-          <Key>X</Key>
-        </Toggle>
+        <div role="group" aria-label="재생 속도" className="flex gap-1">
+          {SPEEDS.map((sp) => (
+            <Toggle
+              key={sp.rate}
+              variant="outline"
+              pressed={rate === sp.rate}
+              onPressedChange={() => setRate(sp.rate)}
+              title={`${sp.label} ${sp.key} (입력 중에는 Alt+${sp.key})`}
+              onPointerDown={keepKeyboard}
+              className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
+            >
+              {sp.label}
+              <Key>{sp.key}</Key>
+            </Toggle>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
