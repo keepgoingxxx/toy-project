@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
@@ -245,9 +245,29 @@ export function PracticeView({ video }: { video: PracticeVideo }) {
           <XIcon />
         </Link>
         <Progress value={(pos / n) * 100} aria-label="연습 진행" className="flex-1 [&_[data-slot=progress-track]]:h-1.5" />
-        <span className="min-w-10 text-right text-[13px] text-muted-foreground tabular-nums">
-          {shown + 1} / {n}
-        </span>
+        <div className="-mr-2 flex items-center">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="이전 문장으로"
+            disabled={index === null || index === 0}
+            onClick={() => index !== null && setIndex(index - 1)}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <span className="min-w-14 text-center text-[13px] text-muted-foreground tabular-nums">
+            {shown + 1} / {n}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="다음 문장으로"
+            disabled={index === null || index >= n - 1}
+            onClick={() => index !== null && setIndex(index + 1)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
       </div>
 
       <YouTubePlayer

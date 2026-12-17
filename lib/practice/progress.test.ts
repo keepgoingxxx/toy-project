@@ -23,6 +23,13 @@ describe("진행", () => {
     expect(progressStatus(progress, 3)).toBe("doing");
   });
 
+  test("앞 문장으로 돌아가 다시 확인해도 이어서 할 위치는 뒤로 가지 않는다", () => {
+    saveResult("v1", 3, 0, wrong);
+    saveResult("v1", 3, 1, wrong);
+    saveResult("v1", 3, 0, right);
+    expect(readProgress("v1", 3)).toEqual({ pos: 2, results: [right, wrong] });
+  });
+
   test("마지막 문장까지 마치면 끝낸 영상이 되고, 정답 본 문장은 맞힌 문장에 들지 않는다", () => {
     saveResult("v1", 3, 0, right);
     saveResult("v1", 3, 1, { ...right, hint: true });

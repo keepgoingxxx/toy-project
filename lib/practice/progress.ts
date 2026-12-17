@@ -42,10 +42,11 @@ function write(videoId: string, sentenceCount: number, progress: Progress): Prog
 }
 
 export function saveResult(videoId: string, sentenceCount: number, index: number, result: SentenceResult): Progress {
-  const { results } = readProgress(videoId, sentenceCount);
+  const { pos, results } = readProgress(videoId, sentenceCount);
   const next = Array.from({ length: Math.max(results.length, index + 1) }, (_, i) => results[i] ?? null);
   next[index] = result;
-  return write(videoId, sentenceCount, { pos: index + 1, results: next });
+  // Going back to an earlier sentence must not move where the user continues from.
+  return write(videoId, sentenceCount, { pos: Math.max(pos, index + 1), results: next });
 }
 
 /** Back to sentence 1; earlier results stay until each sentence is checked again. */
