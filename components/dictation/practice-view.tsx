@@ -41,6 +41,15 @@ export type Growth = { complete: boolean; madeUntilSec: number; pending: Pending
 /** Ask for the next clip once the current sentence is this close to the end of what is made. */
 const PREFETCH_SEC = 30;
 
+// Shortcut key shown inside a button, only on devices with a mouse (PC).
+function Key({ children }: { children: string }) {
+  return (
+    <kbd aria-hidden className="ml-0.5 hidden rounded border bg-muted px-1 font-sans text-[10px] leading-4 font-medium text-muted-foreground pointer-fine:inline">
+      {children}
+    </kbd>
+  );
+}
+
 type StepProps = {
   video: PracticeVideo;
   count: SentenceCount;
@@ -277,6 +286,30 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
     }
   };
 
+  // PC shortcuts. Plain R/X/C would type into the answer box, so while typing they need Alt.
+  // Chrome keeps Ctrl+N for a new window, so Alt+N/Alt+P work everywhere as well.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || index === null) return;
+      const typing = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
+      const ctrl = e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
+      const alt = e.altKey && !e.ctrlKey && !e.metaKey;
+      const plain = !typing && !e.ctrlKey && !e.altKey && !e.metaKey;
+      let handled = true;
+      if ((ctrl || alt) && e.code === "KeyN") {
+        if (index < n - 1) setIndex(index + 1);
+      } else if ((ctrl || alt) && e.code === "KeyP") {
+        if (index > 0) setIndex(index - 1);
+      } else if ((plain || alt) && e.code === "KeyR") play(index);
+      else if ((plain || alt) && e.code === "KeyX") setSlow(true);
+      else if ((plain || alt) && e.code === "KeyV") setSlow(false);
+      else handled = false;
+      if (handled) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const shown = index ?? 0;
   const pos = progress?.pos ?? 0;
   const timed = total === Infinity;
@@ -298,6 +331,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             variant="ghost"
             size="icon-sm"
             aria-label="이전 문장으로"
+            title="이전 문장 (Ctrl+P · Alt+P)"
             disabled={index === null || index === 0}
             onClick={() => index !== null && setIndex(index - 1)}
           >
@@ -310,6 +344,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             variant="ghost"
             size="icon-sm"
             aria-label="다음 문장으로"
+            title="다음 문장 (Ctrl+N · Alt+N)"
             disabled={index === null || index >= Math.min(n, total) - 1}
             onClick={() => index !== null && setIndex(index + 1)}
           >
@@ -344,20 +379,24 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             "min-w-28",
             playing && "border-primary/35 text-correct [&_svg]:animate-pulse",
           )}
+          title="다시 듣기 (R · 입력 중에는 Alt+R)"
           onPointerDown={keepKeyboard}
           onClick={() => index !== null && play(index)}
         >
           {playing ? <Volume2Icon data-icon="inline-start" /> : <RotateCcwIcon data-icon="inline-start" />}
           {playing ? "듣는 중" : "다시 듣기"}
+          <Key>R</Key>
         </Button>
         <Toggle
           variant="outline"
           pressed={slow}
           onPressedChange={setSlow}
+          title="느리게 X · 보통 속도 V (입력 중에는 Alt+X, Alt+V)"
           onPointerDown={keepKeyboard}
           className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
         >
           느리게
+          <Key>X</Key>
         </Toggle>
       </div>
 
