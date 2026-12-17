@@ -89,3 +89,15 @@ test("소수점 위치는 채점에 반영하고 끝의 마침표와 퍼센트 �
   expect(grade("It is 3.14.", "It is 3.14").correct).toBe(true);
   expect(grade("Only 3.14%.", "only 3.14 percent").correct).toBe(true);
 });
+
+test("정답 뒤에 불필요한 단어가 있으면 다음 단어 버튼이 초과분을 지운다", () => {
+  expect(nextWordInput("I bought a lemon.", "I bought a lemon today")).toBe("I bought a lemon. ");
+});
+
+test("숫자 일부만 맞아도 원래 단어 위치에 오답을 표시한다", () => {
+  expect(grade("We saw 21 birds", "we saw twenty two birds")).toEqual({
+    correct: false, missed: [2], wrong: [3], shown: ["we", "saw", "twenty", "two", "birds"],
+  });
+  expect(grade("twenty", "21").wrong).toEqual([0]);
+  expect(grade("21", "twenty").missed).toEqual([0]);
+});

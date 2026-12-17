@@ -36,6 +36,8 @@ function numberWords(n: number): string[] {
 // apostrophes drop out, hyphens split, and whole numbers become English words.
 // Decimals and numbers glued to letters stay as written.
 function tokens(word: string): string[] {
+  // Most words need no number expansion or splitting.
+  if (/^[A-Za-z]+$/.test(word)) return [word.toLowerCase()];
   return word
     .toLowerCase()
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
@@ -56,13 +58,24 @@ const splitWords = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 
 export function grade(answer: string, input: string): Grade {
   const shown = splitWords(input);
+  if (answer === input) return { correct: true, missed: [], wrong: [], shown };
   const A = splitWords(answer).flatMap((w, i) => tokens(w).map((t) => ({ t, i })));
   const U = shown.flatMap((w, j) => tokens(w).map((t) => ({ t, j })));
 
+  // The original traceback always matches an equal prefix. Only align the remainder.
+  let start = 0;
+  while (start < A.length && start < U.length && A[start].t === U[start].t) start++;
+  if (start === A.length || start === U.length) {
+    const missed = [...new Set(A.slice(start).map((a) => a.i))];
+    const wrong = [...new Set(U.slice(start).map((u) => u.j))];
+    return { correct: !missed.length && !wrong.length, missed, wrong, shown };
+  }
+  A.splice(0, start);
+  U.splice(0, start);
   // Longest common subsequence over tokens.
   const n = A.length;
   const k = U.length;
-  const dp = Array.from({ length: n + 1 }, () => new Array<number>(k + 1).fill(0));
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(k + 1));
   for (let x = n - 1; x >= 0; x--) {
     for (let y = k - 1; y >= 0; y--) {
       dp[x][y] = A[x].t === U[y].t ? dp[x + 1][y + 1] + 1 : Math.max(dp[x + 1][y], dp[x][y + 1]);
@@ -105,7 +118,7 @@ export function nextWordInput(answer: string, input: string): string {
   const U = splitWords(input).flatMap(tokens);
   let m = 0;
   while (m < A.length && m < U.length && A[m].t === U[m]) m++;
-  if (m === A.length) return input;
+  if (m === A.length) return m === U.length ? input : `${words.join(" ")} `;
   return `${words.slice(0, A[m].i + 1).join(" ")} `;
 }
 

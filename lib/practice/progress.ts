@@ -46,16 +46,27 @@ export function readProgress(videoId: string, sentenceCount: SentenceCount): Pro
   return parseProgress(storedProgress(videoId), sentenceCount);
 }
 
+function validResult(result: SentenceResult | null): boolean {
+  return result !== null && typeof result.correct === "boolean"
+    && typeof result.hint === "boolean" && typeof result.revealed === "boolean"
+    && Array.isArray(result.missed) && result.missed.every((i) => Number.isSafeInteger(i) && i >= 0);
+}
+
 export function parseProgress(raw: string | null, sentenceCount: SentenceCount): Progress {
   try {
     const stored = JSON.parse(raw ?? "null") as Stored | null;
     // A changed caption file means the saved sentence positions no longer line up.
     if (!stored || stored.sentenceCount !== sentenceCount || !Array.isArray(stored.results)) return empty();
     if (!Number.isSafeInteger(stored.pos) || stored.pos < 0) return empty();
-    const pos = Math.min(stored.pos, stored.results.length);
+    const results = stored.results;
+    if (sentenceCount !== null && results.length > sentenceCount) results.length = sentenceCount;
+    // Keep indices stable even when one entry is corrupt.
+    for (let i = 0; i < results.length; i++) {
+      if (!validResult(results[i])) results[i] = null;
+    }
     return {
-      pos: sentenceCount === null ? pos : Math.min(pos, sentenceCount),
-      results: stored.results,
+      pos: Math.min(stored.pos, results.length),
+      results,
       ...(typeof stored.at === "number" && Number.isFinite(stored.at) && stored.at >= 0 ? { at: stored.at } : {}),
     };
   } catch {
