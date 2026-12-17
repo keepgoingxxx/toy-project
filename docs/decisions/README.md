@@ -6,3 +6,4 @@
 - [dependency-versions](dependency-versions.md) — Read when upgrading dependencies, pinning versions, or wondering why TypeScript stays on 6.x.
 - [caption-source](caption-source.md) — Read when deciding where practice sentences, captions, or word meanings come from, or when adding practice videos.
 - [skill-installation](skill-installation.md) — Read when installing, updating, or editing project skills, or wondering why `.claude/skills` holds copies instead of symlinks.
+- [account-sentence-results](account-sentence-results.md) — Read when saving practice results to a signed-in account or changing the missed-sentence page.

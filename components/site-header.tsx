@@ -16,6 +16,12 @@ export async function SiteHeader() {
           Toy Project
         </Link>
         <nav className="flex items-center gap-2">
+          <Link
+            href="/missed"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            틀린 문장
+          </Link>
           {isSignedIn ? (
             <>
               <Link
