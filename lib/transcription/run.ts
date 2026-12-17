@@ -50,13 +50,21 @@ async function transcribe(supabase: SupabaseClient, videoId: string) {
 
   // Saves run one after another and send the latest state, so an older snapshot never lands last.
   let saving: Promise<unknown> = Promise.resolve();
-  const saveClips = () =>
+  type Saved = { data: unknown[] | null; error: unknown };
+  const saveClips = (): Promise<Saved> =>
     (saving = saving.then(() =>
       supabase
         .from("user_videos")
         .update({ clips, clips_done: clips.filter(Boolean).length })
-        .eq("id", videoId),
-    ));
+        .eq("id", videoId)
+        .select("id"),
+    )) as Promise<Saved>;
+  // No row updated: another user took the video over, or the session ran out.
+  // Stop instead of spending quota on work nobody can save.
+  const assertSaved = ({ data, error }: Saved) => {
+    if (error) throw error;
+    if (!data?.length) throw new Error("Lost write access to the video");
+  };
 
   let next = 0;
   const worker = async () => {
@@ -69,7 +77,7 @@ async function transcribe(supabase: SupabaseClient, videoId: string) {
         cues = await transcribeClip(videoId, from, to);
       }
       clips[i] = ownCues(cues, i, duration);
-      await saveClips();
+      assertSaved(await saveClips());
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
@@ -94,6 +102,8 @@ async function transcribe(supabase: SupabaseClient, videoId: string) {
     for (let b = 0; b < missing.length; b += GLOSS_BATCH) {
       const batch = missing.slice(b, b + GLOSS_BATCH);
       const meanings = await glossSentences(batch.map((i) => sentences[i].text));
+      // Touches updated_at so a long gloss phase is not mistaken for a stopped job.
+      assertSaved(await supabase.from("user_videos").update({ clips_done: clips.length }).eq("id", videoId).select("id"));
       batch.forEach((i, k) => {
         if (coverageGaps(sentences[i].text, meanings[k]).length < coverageGaps(sentences[i].text, sentences[i].meanings).length) {
           sentences[i].meanings = meanings[k];

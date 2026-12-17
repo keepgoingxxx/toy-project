@@ -76,7 +76,7 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
     if (!checked) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat || e.isComposing || e.keyCode === 229) return;
-      if (e.target instanceof Element && e.target.closest("input, textarea")) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, a")) return;
       // Also stops a focused button (e.g. 다시 듣기 just clicked) from acting on the same Enter.
       e.preventDefault();
       onNext();

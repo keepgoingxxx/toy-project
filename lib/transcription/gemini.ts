@@ -97,11 +97,9 @@ export async function transcribeClip(videoId: string, from: number, to: number):
     ],
     generationConfig: { temperature: 0 },
   });
-  try {
-    return parseSrt(text.replace(/^```\w*\n?|```\s*$/g, ""));
-  } catch {
-    return [];
-  }
+  // A malformed answer throws rather than passing for a silent minute; the job
+  // fails and a retry asks for this clip again.
+  return parseSrt(text.replace(/^```\w*\n?|```\s*$/g, ""));
 }
 
 const GLOSS_SCHEMA = {
