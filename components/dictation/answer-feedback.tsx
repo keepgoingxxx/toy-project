@@ -8,9 +8,14 @@ import type { Grade } from "@/lib/practice/grading";
 import { meaningAt, type PracticeSentence, selectionFor, sentenceWords, wordParts } from "@/lib/practice/material";
 import { cn } from "@/lib/utils";
 
+import { SaveWordButton } from "./save-word-button";
+
 export type Outcome = { kind: "graded"; grade: Grade } | { kind: "revealed" };
 
 type Props = {
+  videoId: string;
+  /** Position of the sentence in the video, for the word list. */
+  index: number;
   sentence: PracticeSentence;
   outcome: Outcome;
   hintUsed: boolean;
@@ -18,7 +23,7 @@ type Props = {
   onSelect: (index: number | null) => void;
 };
 
-function AnswerWords({ sentence, missed, selected, onSelect }: Omit<Props, "outcome" | "hintUsed"> & { missed: number[] }) {
+function AnswerWords({ sentence, missed, selected, onSelect }: Pick<Props, "sentence" | "selected" | "onSelect"> & { missed: number[] }) {
   const chosen = new Set(selected === null ? [] : selectionFor(sentence.meanings, selected));
   return (
     <p lang="en" className="text-base leading-[1.7]">
@@ -48,7 +53,7 @@ function AnswerWords({ sentence, missed, selected, onSelect }: Omit<Props, "outc
   );
 }
 
-export function AnswerFeedback({ sentence, outcome, hintUsed, selected, onSelect }: Props) {
+export function AnswerFeedback({ videoId, index, sentence, outcome, hintUsed, selected, onSelect }: Props) {
   const meaning = selected === null ? null : meaningAt(sentence.text, sentence.meanings, selected);
   const right = outcome.kind === "graded" && outcome.grade.correct;
 
@@ -108,6 +113,17 @@ export function AnswerFeedback({ sentence, outcome, hintUsed, selected, onSelect
         <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-t pt-2.5 text-[15px]">
           <b className="font-semibold">{meaning.label}</b>
           <span>{meaning.meaning}</span>
+          <SaveWordButton
+            className="ml-auto self-center"
+            entry={{
+              word: meaning.label,
+              meaning: meaning.meaning,
+              video_id: videoId,
+              sentence_index: index,
+              sentence_text: sentence.text,
+              sentence_ko: sentence.ko,
+            }}
+          />
         </p>
       ) : (
         <p className="border-t pt-2.5 text-[13px] text-muted-foreground">단어를 누르면 이 문장에서의 뜻을 볼 수 있어요</p>
