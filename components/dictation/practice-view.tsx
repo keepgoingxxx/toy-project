@@ -17,6 +17,7 @@ import { saveAccountResult } from "@/lib/practice/account-results";
 import type { PendingClip } from "@/lib/practice/catalog";
 import { saveResult, type SentenceCount } from "@/lib/practice/progress";
 import { formatDuration, type PracticeVideo } from "@/lib/practice/videos";
+import { ignoreShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
 import { AnswerFeedback, type Outcome } from "./answer-feedback";
@@ -78,21 +79,17 @@ function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) 
     if (input.trim()) finish({ kind: "graded", grade: grade(sentence.text, input) });
   };
 
-  // Once checked, Enter moves on like the "다음 문장" button. The listener starts
-  // after the Enter that confirmed, so that same press does not skip ahead.
-  const checked = outcome !== null;
+  // After the check, Enter moves on. The Enter that confirmed was already handled (defaultPrevented), so it cannot skip ahead.
   useEffect(() => {
-    if (!checked) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat || e.isComposing || e.keyCode === 229) return;
-      if (e.target instanceof Element && e.target.closest("input, textarea, a")) return;
-      // Also stops a focused button (e.g. 다시 듣기 just clicked) from acting on the same Enter.
-      e.preventDefault();
+    if (!outcome) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.shiftKey || ignoreShortcut(e)) return;
+      e.preventDefault(); // a focused word or button would otherwise also be clicked
       onNext();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [checked, onNext]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [outcome, onNext]);
 
   return (
     <>
@@ -193,6 +190,8 @@ function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) 
 
       {outcome && (
         <AnswerFeedback
+          videoId={video.id}
+          index={index}
           sentence={sentence}
           outcome={outcome}
           hintUsed={hintUsed}
@@ -203,7 +202,7 @@ function SentenceStep({ video, count, index, last, onDone, onNext }: StepProps) 
 
       <BottomBar>
         {outcome ? (
-          <Button size="lg" className="flex-1" onClick={onNext}>
+          <Button size="lg" className="flex-1" onClick={onNext} aria-keyshortcuts="Enter">
             {last ? "결과 보기" : "다음 문장"}
           </Button>
         ) : (

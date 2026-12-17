@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { ApiKeyForm } from "@/components/api-key-form";
 import { ProfileForm } from "@/components/profile-form";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,11 +22,12 @@ export default async function SettingsPage() {
     .single();
 
   return (
-    <main className="flex flex-1 items-center justify-center px-6 py-24">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24">
       <ProfileForm
         email={profile?.email ?? ""}
         displayName={profile?.display_name ?? ""}
       />
+      <ApiKeyForm />
     </main>
   );
 }
