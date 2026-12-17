@@ -69,6 +69,22 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
     if (input.trim()) finish({ kind: "graded", grade: grade(sentence.text, input) });
   };
 
+  // Once checked, Enter moves on like the "다음 문장" button. The listener starts
+  // after the Enter that confirmed, so that same press does not skip ahead.
+  const checked = outcome !== null;
+  useEffect(() => {
+    if (!checked) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat || e.isComposing || e.keyCode === 229) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea")) return;
+      // Also stops a focused button (e.g. 다시 듣기 just clicked) from acting on the same Enter.
+      e.preventDefault();
+      onNext();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [checked, onNext]);
+
   return (
     <>
       {!outcome && (
