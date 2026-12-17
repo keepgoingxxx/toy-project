@@ -43,14 +43,14 @@ export function TranscriptionView({ video, signedIn }: { video: VideoSummary; si
       </div>
 
       {noSpeech || failed ? (
-        <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" role="alert">
+        <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8" role="alert">
           <span className="text-[15px] font-semibold">문장을 준비하지 못했어요</span>
           <span className="text-[13px] text-muted-foreground">
             {noSpeech ? "영어로 말하는 부분을 찾지 못했어요." : FAILURE[pending?.failure ?? "error"]}
           </span>
         </div>
       ) : (
-        <div className="flex flex-col gap-1 rounded-3xl bg-muted p-4" aria-live="polite">
+        <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8" aria-live="polite">
           <span className="text-[15px] font-semibold">첫 문장을 준비하고 있어요</span>
           <span className="text-[13px] text-muted-foreground">
             {signedIn || pending?.status === "making"

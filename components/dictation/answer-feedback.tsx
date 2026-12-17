@@ -58,7 +58,7 @@ export function AnswerFeedback({ videoId, index, sentence, outcome, hintUsed, se
   const right = outcome.kind === "graded" && outcome.grade.correct;
 
   return (
-    <div role="status" className="flex flex-col gap-2.5 rounded-3xl bg-muted p-4">
+    <div role="status" className="flex flex-col gap-2.5 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8">
       <div className="flex items-center gap-2 text-base font-semibold">
         {outcome.kind === "revealed" ? (
           <>

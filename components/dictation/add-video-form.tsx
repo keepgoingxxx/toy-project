@@ -73,7 +73,7 @@ export function AddVideoForm({ signedIn }: { signedIn: boolean }) {
 
   if (!signedIn) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-3xl bg-muted p-4">
+      <div className="flex items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8">
         <p className="text-[13px] text-muted-foreground">로그인하면 보고 싶은 영상을 추가할 수 있어요</p>
         <Link href="/auth/login?next=/" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0")}>
           로그인

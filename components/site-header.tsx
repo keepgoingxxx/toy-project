@@ -11,13 +11,13 @@ export async function SiteHeader() {
   const isSignedIn = Boolean(data?.claims);
 
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2 font-heading font-semibold tracking-tight">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-heading font-semibold tracking-tight whitespace-nowrap">
           <EarMascot className="size-7" />
           아직은 내 귀로
         </Link>
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-0.5 text-sm sm:gap-2">
           <Link
             href="/missed"
             className={buttonVariants({ variant: "ghost", size: "sm" })}
