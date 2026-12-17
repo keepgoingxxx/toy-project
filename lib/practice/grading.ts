@@ -94,3 +94,14 @@ export function hintFor(answer: string): string {
     )
     .join(" ");
 }
+
+/** Keeps what the user got right from the start and adds the answer's next word. */
+export function nextWordInput(answer: string, input: string): string {
+  const words = splitWords(answer);
+  const A = words.flatMap((w, i) => tokens(w).map((t) => ({ t, i })));
+  const U = splitWords(input).flatMap(tokens);
+  let m = 0;
+  while (m < A.length && m < U.length && A[m].t === U[m]) m++;
+  if (m === A.length) return input;
+  return `${words.slice(0, A[m].i + 1).join(" ")} `;
+}

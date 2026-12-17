@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon, EyeIcon, LightbulbIcon, RotateCcwIcon, Volume2Icon, XIcon } from "lucide-react";
+import { CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
-import { grade, hintFor } from "@/lib/practice/grading";
+import { grade, hintFor, nextWordInput } from "@/lib/practice/grading";
 import type { PracticeSentence } from "@/lib/practice/material";
 import { saveResult } from "@/lib/practice/progress";
 import type { PracticeVideo } from "@/lib/practice/videos";
@@ -40,7 +40,11 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
   const last = index === video.sentences.length - 1;
   const [input, setInput] = useState("");
-  const [hintUsed, setHintUsed] = useState(false);
+  const [letterHint, setLetterHint] = useState(false);
+  const [wordHelp, setWordHelp] = useState(false);
+  const [koShown, setKoShown] = useState(false);
+  // Any help counts as a hint in the result.
+  const hintUsed = letterHint || wordHelp || koShown;
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -64,7 +68,13 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
     <>
       {!outcome && (
         <div className="flex flex-col gap-2">
-          {hintUsed && (
+          {koShown && (
+            <p className="flex items-baseline gap-2.5 rounded-2xl bg-muted px-3.5 py-2.5">
+              <span className="shrink-0 text-xs text-muted-foreground">해석</span>
+              <span className="text-[15px] leading-relaxed">{sentence.ko}</span>
+            </p>
+          )}
+          {letterHint && (
             <p className="flex items-baseline gap-2.5 rounded-2xl bg-muted px-3.5 py-2.5">
               <span className="shrink-0 text-xs text-muted-foreground">힌트</span>
               <span lang="en" className="font-mono text-[15px] leading-relaxed font-medium tracking-[.08em] [overflow-wrap:anywhere] [word-spacing:.15em]">
@@ -94,17 +104,41 @@ function SentenceStep({ video, index, onDone, onNext }: StepProps) {
             enterKeyHint="done"
             className="min-h-[92px] rounded-2xl px-3.5 text-base md:text-base"
           />
-          <div className="-mr-2 flex justify-end gap-0.5">
+          <div className="-mr-2 flex flex-wrap justify-end gap-0.5">
             <Button
               variant="ghost"
               size="sm"
               className="text-muted-foreground"
-              disabled={hintUsed}
+              disabled={letterHint}
               onPointerDown={keepKeyboard}
-              onClick={() => setHintUsed(true)}
+              onClick={() => setLetterHint(true)}
             >
               <LightbulbIcon data-icon="inline-start" />
               힌트
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              disabled={koShown}
+              onPointerDown={keepKeyboard}
+              onClick={() => setKoShown(true)}
+            >
+              <LanguagesIcon data-icon="inline-start" />
+              한글 해석
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onPointerDown={keepKeyboard}
+              onClick={() => {
+                setWordHelp(true);
+                setInput((current) => nextWordInput(sentence.text, current));
+              }}
+            >
+              <SkipForwardIcon data-icon="inline-start" />
+              다음 단어
             </Button>
             <Button
               variant="ghost"
