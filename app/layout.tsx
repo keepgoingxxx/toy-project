@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
+import { themeInit } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // Pretendard (SIL OFL 1.1) covers Korean and Latin in one variable font.
@@ -31,9 +32,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="ko"
+      suppressHydrationWarning
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", pretendard.variable)}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className="flex min-h-full flex-col bg-[radial-gradient(70rem_28rem_at_50%_-8rem,color-mix(in_oklab,var(--primary)_10%,transparent),transparent)] bg-no-repeat">
         <SiteHeader />
         {children}

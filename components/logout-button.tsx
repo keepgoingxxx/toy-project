@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,8 @@ export function LogoutButton() {
 
   return (
     <Button variant="outline" size="sm" onClick={logout}>
-      Sign out
+      <LogOutIcon aria-hidden className="size-4 sm:hidden" />
+      <span className="max-sm:sr-only">Sign out</span>
     </Button>
   );
 }
