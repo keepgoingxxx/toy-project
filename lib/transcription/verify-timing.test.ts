@@ -139,3 +139,19 @@ test("11·12번의 연속 이동은 같은 짧은 구간으로 검증하고 이�
   mock({timings}, {timings:[timing(10,52,54.2),timing(11,54,56)]});
   expect(await run(rows)).toEqual(rows);
 });
+
+test("신규 구간은 단어별 시각으로 양 끝을 맞춰 한 번에 저장할 수 있다",async()=>{
+  const edges=[21.1,21.4,21.5,21.7,21.8,22,22.1,23.1];
+  const fetch=mock({timings:[{...timing(0,21,23),wordEdges:edges}]});
+  expect(await run([draft[0]])).toEqual([{...draft[0],start:21.1,end:23.1,wordEdges:edges}]);
+  expect(fetch).toHaveBeenCalledOnce();
+  const body=JSON.parse(String(fetch.mock.calls[0][1].body));
+  expect(body.generationConfig.responseSchema.properties.timings.items.required).toContain("wordEdges");
+});
+
+test("누락·겹침·역전·범위 이탈 단어 시각은 재확인 실패 시 원문을 유지한다", async()=>{
+  for(const wordEdges of [[],[21,23],[21,21.5,21.3,21.6,22,22.3,22.4,23],[21,21.5,21.7,21.6,22,22.3,22.4,23],[21,21.5,21.6,21.8,22,22.3,22.4,24]]){
+    mock({timings:[{...timing(0,21.1,23.1),wordEdges}]},new Error("timeout"));
+    expect(await run([draft[0]])).toEqual([draft[0]]);
+  }
+});

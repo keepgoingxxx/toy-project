@@ -1,4 +1,5 @@
 import type { PracticeSentence } from "@/lib/practice/material";
+import { alignedEdges } from "./word-alignment";
 import { clipRange, clipSentences, EDGE_SLACK_SEC } from "./clips";
 import { reviewAudio, transcribeClip } from "./gemini";
 
@@ -38,7 +39,9 @@ function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range, co
     if (!t || !pending.delete(t.id)) return null;
     const id: number = t.id;
     const row = rows[id];
-    const timing = span(t, range);
+    const edges = alignedEdges(row.text, t.wordEdges, t.start, t.end);
+    const timing = edges ? span({ start: edges[0], end: edges.at(-1) }, range)
+      : t.wordEdges === undefined ? span(t, range) : null;
     if (t.matched !== true || !timing || oddRate({ ...row, ...timing }) ||
         distance(row, timing) > 3) {
       uncertain.add(id);
@@ -51,7 +54,8 @@ function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range, co
       uncertain.add(id);
       continue;
     }
-    next[id] = { ...row, ...timing };
+    next[id] = { ...row, ...timing, ...(edges ? { wordEdges: edges } : {}) };
+    if (!edges) delete next[id].wordEdges;
   }
   for (let i = 1; i < next.length; i++) {
     if (next[i - 1].end <= next[i].start) continue;

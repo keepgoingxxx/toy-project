@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
+import { SyncReport } from "./sync-report";
 import { audioMatch } from "@/lib/practice/audio-match";
 import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
@@ -569,6 +570,12 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
           <Button type="button" variant="ghost" size="sm" disabled={!trim.start && !trim.end}
             onClick={() => adjust(zeroTrim)}>이 문장 보정 초기화</Button>
         </details>
+      )}
+
+      {current && index !== null && (
+        <SyncReport key={JSON.stringify([user,trimKey,current.text])} video={video} index={index}
+          sync={sync} trim={trim} signedIn={user !== "guest"} apply={adjust}
+          listen={(value) => play(index,sync,value)} />
       )}
 
       {waiting && growth ? (
