@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
+import { audioMatch } from "@/lib/practice/audio-match";
 import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveAccountResult } from "@/lib/practice/account-results";
@@ -340,6 +341,8 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
     setPreview(null);
     if (index !== null) play(index, tenths / 10);
   };
+  const suggestion = index !== null ? audioMatch(video, index) : null;
+  const suggested = suggestion && index !== null ? segment(video, index, sync, suggestion) : null;
   const bounds = current && index !== null ? segment(video, index, sync, trim) : null;
 
   const adjust = (value: Trim) => {
@@ -529,10 +532,24 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
       {current && (
         <details className="-mt-2 text-sm">
           <summary className="cursor-pointer text-muted-foreground">
-            이 문장만 미세 조정{trim.start || trim.end ? " · 보정 중" : ""}
+            이 문장만 미세 조정{trim.start || trim.end ? " · 보정 중" : suggestion ? " · 음성 비교 가능" : ""}
           </summary>
           <p className="my-2 text-xs text-muted-foreground">위 싱크는 영상 전체에, 아래 보정은 이 문장에만 적용돼요. 둘 다 이 기기에 저장돼요.</p>
           {bounds && <p className="mb-2 text-xs tabular-nums">재생 구간 {bounds.start.toFixed(2)}초 ~ {bounds.end.toFixed(2)}초</p>}
+          {suggestion && suggested && index !== null && (
+            <div className="mb-2 grid gap-2 rounded-xl bg-muted p-3">
+              <p className="text-xs tabular-nums">
+                TED 음성 기준 후보 {suggested.start.toFixed(2)}초 ~ {suggested.end.toFixed(2)}초
+                · 유튜브와 편집이 다를 수 있어요. 들어 보고 선택하세요.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => play(index, sync, zeroTrim)}>원래 구간 듣기</Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => play(index, sync, suggestion)}>후보 듣기</Button>
+                <Button type="button" size="sm" disabled={trim.start === suggestion.start && trim.end === suggestion.end}
+                  onClick={() => adjust(suggestion)}>이 문장에 적용</Button>
+              </div>
+            </div>
+          )}
           {(["start", "end"] as const).map((edge) => {
             const label = edge === "start" ? "시작" : "끝";
             return (

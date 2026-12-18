@@ -190,3 +190,18 @@ test("영상 전체 보정은 같은 사용자만 복원하고 초기화하면 �
   fireEvent.click(reset());
   expect(localStorage.getItem(key)).toBeNull();
 });
+
+test("음성 비교는 저장하지 않고 적용을 선택한 문장만 보정한다", () => {
+  history.replaceState(null, "", "/?s=2");
+  try {
+    render(<PracticeView video={VIDEOS[1]} />);
+    const click = (name:string) => fireEvent.click(screen.getByRole("button",{name}));
+    click("후보 듣기");
+    click("원래 구간 듣기");
+    expect(localStorage.length).toBe(0);
+    click("이 문장에 적용");
+    expect(screen.getByText(/보정 중/)).toBeInTheDocument();
+    click("이 문장 보정 초기화");
+    expect(screen.queryByText(/보정 중/)).toBeNull();
+  } finally { history.replaceState(null, "", "/"); }
+});
