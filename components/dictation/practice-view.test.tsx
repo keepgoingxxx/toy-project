@@ -1,14 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { saveAccountResult } from "@/lib/practice/account-results";
-import { readProgress } from "@/lib/practice/progress";
+import { readProgress, saveResult } from "@/lib/practice/progress";
+import { segment, zeroTrim } from "@/lib/practice/segment";
 import { VIDEOS } from "@/lib/practice/videos";
 
 import { PracticeView } from "./practice-view";
 
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => router,
   useSearchParams: () => new URLSearchParams(location.search),
 }));
 vi.mock("@/lib/practice/account-results", () => ({ saveAccountResult: vi.fn().mockResolvedValue("guest") }));
@@ -17,7 +20,13 @@ const video = VIDEOS[0];
 const first = video.sentences[0];
 const n = video.sentences.length;
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  router.push.mockClear();
+});
+afterEach(() => {
+  delete window.YT;
+});
 
 const input = () => screen.getByRole("textbox", { name: "들은 문장" });
 const confirmButton = () => screen.getByRole("button", { name: "확인" });
@@ -204,4 +213,274 @@ test("음성 비교는 저장하지 않고 적용을 선택한 문장만 보정�
     click("이 문장 보정 초기화");
     expect(screen.queryByText(/보정 중/)).toBeNull();
   } finally { history.replaceState(null, "", "/"); }
+});
+
+type PlayerOptions = ConstructorParameters<NonNullable<Window["YT"]>["Player"]>[1];
+
+/** Renders with a fake YouTube player that is ready, so segment playback reaches it. */
+async function renderWithPlayer(ui: ReactElement) {
+  const yt = { seekTo: vi.fn(), setPlaybackRate: vi.fn(), playVideo: vi.fn(), pauseVideo: vi.fn() };
+  let events: PlayerOptions["events"] | undefined;
+  window.YT = {
+    Player: class {
+      constructor(_: HTMLElement, options: PlayerOptions) { events = options.events; }
+      playVideo = yt.playVideo;
+      pauseVideo = yt.pauseVideo;
+      seekTo = yt.seekTo;
+      setPlaybackRate = yt.setPlaybackRate;
+      getCurrentTime = () => 0;
+      getDuration = () => video.durationSec;
+      getPlayerState = () => 2;
+      destroy = vi.fn();
+    },
+  };
+  const view = render(ui);
+  await act(async () => {});
+  act(() => events!.onReady());
+  return { ...yt, view, events: () => events! };
+}
+
+const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const counter = () => screen.getByText(/^\d+ \/ \d+$|번째$/);
+
+test("새 문장에 들어가면 그 구간을 한 번 자동 재생하고, 다시 듣기는 제한 없이 다시 재생하며 재생 중에는 듣는 중으로 바뀐다", async () => {
+  const yt = await renderWithPlayer(<PracticeView video={video} />);
+  const { start } = segment(video, 0, 0, zeroTrim);
+  expect(yt.seekTo).toHaveBeenCalledOnce();
+  expect(yt.seekTo).toHaveBeenLastCalledWith(start, true);
+
+  for (let i = 0; i < 4; i++) click("다시 듣기");
+  expect(yt.seekTo).toHaveBeenCalledTimes(5);
+  expect(yt.seekTo).toHaveBeenLastCalledWith(start, true);
+
+  act(() => yt.events().onStateChange?.({ data: 1 }));
+  expect(screen.getByRole("button", { name: "듣는 중" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "다시 듣기" })).not.toBeInTheDocument();
+
+  // Checking stops the segment; the check itself does not replay.
+  click("정답 보기");
+  expect(screen.getByRole("button", { name: "다시 듣기" })).toBeEnabled();
+  expect(yt.seekTo).toHaveBeenCalledTimes(5);
+
+  click("다음 문장");
+  expect(yt.seekTo).toHaveBeenCalledTimes(6);
+  expect(yt.seekTo).toHaveBeenLastCalledWith(segment(video, 1, 0, zeroTrim).start, true);
+});
+
+test("느리게를 켜면 이후 재생이 느린 속도로 나오고, 켜진 상태가 표시되며 다음 문장에서도 유지된다", async () => {
+  const yt = await renderWithPlayer(<PracticeView video={video} />);
+  expect(yt.setPlaybackRate).toHaveBeenLastCalledWith(1);
+  const slow = () => screen.getByRole("button", { name: "느리게" });
+  expect(slow()).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: "보통" })).toHaveAttribute("aria-pressed", "true");
+
+  fireEvent.click(slow());
+  expect(slow()).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "보통" })).toHaveAttribute("aria-pressed", "false");
+  click("다시 듣기");
+  expect(yt.setPlaybackRate).toHaveBeenLastCalledWith(0.75);
+
+  click("정답 보기");
+  click("다음 문장");
+  expect(screen.getByText("2 / " + n)).toBeInTheDocument();
+  expect(slow()).toHaveAttribute("aria-pressed", "true");
+  expect(yt.setPlaybackRate).toHaveBeenLastCalledWith(0.75);
+});
+
+test("힌트는 입력창 위에 단어마다 첫 글자와 글자 수를 보여 주고, 문장마다 한 번만 누를 수 있다", () => {
+  render(<PracticeView video={video} />);
+  expect(screen.getByText("글자 수")).toBeInTheDocument();
+  click("힌트");
+  const hint = screen.getByText("A f__ y____ a__, I g__ o__ o_ t____ s___ e_____.");
+  expect(hint.compareDocumentPosition(input()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText("글자 수")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "힌트" })).toBeDisabled();
+
+  click("정답 보기");
+  click("다음 문장");
+  expect(screen.getByRole("button", { name: "힌트" })).toBeEnabled();
+});
+
+test("힌트는 하이픈으로 이은 말의 부분마다 첫 글자를 보여 주고 숫자, 문장 부호, 아포스트로피는 그대로 둔다", () => {
+  const hintAt = (i: number) => {
+    history.replaceState(null, "", `/?s=${i}`);
+    const view = render(<PracticeView video={video} />);
+    click("힌트");
+    const text = screen.getByText((_, el) => el?.tagName === "SPAN" && el.previousElementSibling?.textContent === "힌트").textContent;
+    view.unmount();
+    return text;
+  };
+  try {
+    const hyphen = video.sentences.findIndex((s) => s.text.startsWith(`"The business is on`));
+    const number = video.sentences.findIndex((s) => s.text.includes("10%"));
+    expect(hintAt(hyphen)).toBe(`"T__ b_______ i_ o_, I'_ t__-" b___-b_-b_-b_-b_, I s___, "D___, y__ h___ t_ u__ t__ c___!`);
+    expect(hintAt(number)).toBe(`Y__ w___ e___ 10% o_ a__ g___ y__ d__________."`);
+  } finally { history.replaceState(null, "", "/"); }
+});
+
+test("틀리면 아쉬워요와 함께 내 답(틀린 단어에 취소선)과 정답(놓친 단어 강조)을 보여 준다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.change(input(), { target: { value: "A few years ago, I got one of these spam emails." } });
+  click("확인");
+  expect(screen.getByText("아쉬워요")).toBeInTheDocument();
+  expect(screen.getByText("내 답")).toBeInTheDocument();
+  expect(screen.getByText("정답")).toBeInTheDocument();
+  expect(screen.getByText("these").tagName).toBe("S");
+  expect(screen.getByRole("button", { name: "those" })).toHaveClass("missed-word");
+  expect(readProgress(video.id, n).results[0]).toMatchObject({ correct: false, revealed: false });
+});
+
+test("아무 단어도 맞지 않아도 같은 형식으로 내 답과 정답을 보여 준다", () => {
+  render(<PracticeView video={video} />);
+  fireEvent.change(input(), { target: { value: "zzz qqq" } });
+  click("확인");
+  expect(screen.getByText("아쉬워요")).toBeInTheDocument();
+  expect(screen.getByText("내 답")).toBeInTheDocument();
+  expect(screen.getByText("정답")).toBeInTheDocument();
+  expect(screen.getByText("zzz").tagName).toBe("S");
+});
+
+test("마지막 문장에서는 확인 뒤 다음 문장 대신 결과 보기가 나오고 결과 화면으로 간다", () => {
+  history.replaceState(null, "", `/?s=${n - 1}`);
+  try {
+    render(<PracticeView video={video} />);
+    expect(screen.getByText(`${n} / ${n}`)).toBeInTheDocument();
+    click("정답 보기");
+    expect(screen.queryByRole("button", { name: "다음 문장" })).not.toBeInTheDocument();
+    click("결과 보기");
+    expect(router.push).toHaveBeenCalledWith(`/videos/${video.id}/result`);
+  } finally { history.replaceState(null, "", "/"); }
+});
+
+test("브라우저가 자동 재생을 막으면 직접 재생 안내가 나오고, 플레이어를 눌러 재생하면 사라진다", async () => {
+  const yt = await renderWithPlayer(<PracticeView video={video} />);
+  const notice = "영상을 한 번 직접 눌러 재생해 주세요";
+  expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  act(() => yt.events().onAutoplayBlocked?.());
+  expect(screen.getByText(notice)).toBeVisible();
+  act(() => yt.events().onStateChange?.({ data: 1 }));
+  expect(screen.queryByText(notice)).not.toBeInTheDocument();
+});
+
+test("AI 영상이 끝까지 만들어지기 전에는 n번째와 시각 기준 진행을, 끝난 뒤에는 n / N과 문장 수 기준 진행을 보여 준다", () => {
+  const growing = { complete: false, madeUntilSec: 60, pending: null, signedIn: true };
+  const view = render(<PracticeView video={{ ...video, sentences: video.sentences.slice(0, 5) }} growth={growing} />);
+  const bar = () => screen.getByRole("progressbar", { name: "연습 진행" });
+  expect(counter()).toHaveTextContent("1번째");
+  expect(Number(bar().getAttribute("aria-valuenow"))).toBeCloseTo((first.start / video.durationSec) * 100);
+  click("정답 보기");
+  click("다음 문장");
+  expect(counter()).toHaveTextContent("2번째");
+  expect(Number(bar().getAttribute("aria-valuenow"))).toBeCloseTo((video.sentences[1].start / video.durationSec) * 100);
+  view.unmount();
+
+  render(<PracticeView video={video} growth={{ ...growing, complete: true, madeUntilSec: video.durationSec }} />);
+  expect(counter()).toHaveTextContent(`2 / ${n}`);
+  expect(Number(bar().getAttribute("aria-valuenow"))).toBeCloseTo((1 / n) * 100);
+});
+
+/** Practices the only made sentence of a growing AI video and moves on to the one not made yet. */
+function reachUnmade(growth: { complete: boolean; madeUntilSec: number; pending: { idx: number; status: "none" | "making" | "failed"; failure: "quota" | "error" | null } | null; signedIn: boolean }) {
+  const view = render(<PracticeView video={{ ...video, sentences: [first] }} growth={growth} />);
+  click("정답 보기");
+  click("다음 문장");
+  return view;
+}
+
+test("다음 문장이 아직 없으면 입력 대신 준비 중 안내가 보이고, 나오면 그 문장을 자동 재생하며 이어서 연습한다", async () => {
+  const growth = { complete: false, madeUntilSec: 20, pending: null, signedIn: true };
+  const yt = await renderWithPlayer(<PracticeView video={{ ...video, sentences: [first] }} growth={growth} />);
+  click("정답 보기");
+  click("다음 문장");
+  expect(screen.getByText("다음 문장을 준비하고 있어요")).toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "로그인" })).not.toBeInTheDocument();
+  const calls = yt.seekTo.mock.calls.length;
+
+  yt.view.rerender(<PracticeView video={{ ...video, sentences: video.sentences.slice(0, 2) }} growth={{ ...growth, madeUntilSec: 40 }} />);
+  expect(input()).toHaveValue("");
+  expect(yt.seekTo).toHaveBeenCalledTimes(calls + 1);
+  expect(readProgress(video.id, null).results[0]).toMatchObject({ revealed: true });
+});
+
+test("로그인하지 않은 사용자가 만들지 않은 부분에 닿으면 로그인 안내와 로그인 버튼이 보인다", () => {
+  reachUnmade({ complete: false, madeUntilSec: 20, pending: { idx: 1, status: "none", failure: null }, signedIn: false });
+  expect(screen.getByText("로그인하면 다음 문장을 이어서 준비할 수 있어요.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute(
+    "href",
+    `/auth/login?next=${encodeURIComponent(`/videos/${video.id}/practice`)}`,
+  );
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+});
+
+test("다음 구간이 실패하면 이유와 함께 로그인한 사용자에게만 다시 시도가 보이고, 진행은 남는다", () => {
+  const failed = (failure: "quota" | "error", signedIn: boolean) =>
+    reachUnmade({ complete: false, madeUntilSec: 20, pending: { idx: 1, status: "failed", failure }, signedIn });
+
+  let view = failed("quota", true);
+  expect(screen.getByRole("alert")).toHaveTextContent("다음 문장을 준비하지 못했어요");
+  expect(screen.getByText("오늘 AI 사용량을 다 썼어요. 내일 다시 시도해 주세요.")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
+  expect(readProgress(video.id, null)).toMatchObject({ pos: 1, results: [{ revealed: true }] });
+  view.unmount();
+  localStorage.clear();
+
+  view = failed("error", true);
+  expect(screen.getByText("잠시 뒤 다시 시도해 주세요.")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "다시 시도" })).toBeInTheDocument();
+  view.unmount();
+  localStorage.clear();
+
+  failed("error", false);
+  expect(screen.getByRole("alert")).toHaveTextContent("다음 문장을 준비하지 못했어요");
+  expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "로그인" })).toBeInTheDocument();
+});
+
+test("이어서 하기는 저장된 다음 문장부터 시작하고, 확인하지 않고 나간 문장은 입력 없이 그 문장부터 다시 시작한다", () => {
+  saveResult(video.id, n, 0, { correct: true, missed: [], hint: false, revealed: false }, first.end);
+  saveResult(video.id, n, 1, { correct: false, missed: [], hint: false, revealed: true }, video.sentences[1].end);
+  const view = render(<PracticeView video={video} />);
+  expect(counter()).toHaveTextContent(`3 / ${n}`);
+  fireEvent.change(input(), { target: { value: "half typed" } });
+  view.unmount();
+
+  render(<PracticeView video={video} />);
+  expect(counter()).toHaveTextContent(`3 / ${n}`);
+  expect(input()).toHaveValue("");
+});
+
+test("단축키: X·V·B는 속도, R은 다시 듣기, Ctrl/Alt+N·P는 문장 이동이며 입력 중 일반 키는 무시하고 Alt 조합만 받는다", async () => {
+  const yt = await renderWithPlayer(<PracticeView video={video} />);
+  const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
+
+  fireEvent.keyDown(window, { key: "x", code: "KeyX" });
+  expect(pressed("느리게")).toBe("true");
+  fireEvent.keyDown(window, { key: "b", code: "KeyB" });
+  expect(pressed("빠르게")).toBe("true");
+
+  // Plain keys type into the answer box and do not change anything.
+  expect(fireEvent.keyDown(input(), { key: "v", code: "KeyV" })).toBe(true);
+  expect(pressed("빠르게")).toBe("true");
+  fireEvent.keyDown(input(), { key: "v", code: "KeyV", altKey: true });
+  expect(pressed("보통")).toBe("true");
+
+  const plays = yt.seekTo.mock.calls.length;
+  fireEvent.keyDown(window, { key: "r", code: "KeyR" });
+  expect(yt.seekTo).toHaveBeenCalledTimes(plays + 1);
+  fireEvent.keyDown(input(), { key: "r", code: "KeyR" });
+  expect(yt.seekTo).toHaveBeenCalledTimes(plays + 1);
+  fireEvent.keyDown(input(), { key: "r", code: "KeyR", altKey: true });
+  expect(yt.seekTo).toHaveBeenCalledTimes(plays + 2);
+  // A Korean IME composition is not a shortcut.
+  fireEvent.keyDown(window, { key: "x", code: "KeyX", isComposing: true });
+  expect(pressed("보통")).toBe("true");
+
+  fireEvent.keyDown(window, { key: "n", code: "KeyN", ctrlKey: true });
+  expect(counter()).toHaveTextContent(`2 / ${n}`);
+  fireEvent.keyDown(input(), { key: "p", code: "KeyP", altKey: true });
+  expect(counter()).toHaveTextContent(`1 / ${n}`);
+  fireEvent.keyDown(window, { key: "p", code: "KeyP", ctrlKey: true });
+  expect(counter()).toHaveTextContent(`1 / ${n}`);
 });
