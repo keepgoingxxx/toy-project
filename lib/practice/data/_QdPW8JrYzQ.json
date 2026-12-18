@@ -2,8 +2,8 @@
  "sentences": [
   {
    "text": "A few years ago, I got one of those spam emails.",
-   "start": 13.2,
-   "end": 16.84,
+   "start": 12.809,
+   "end": 17.444,
    "meanings": {
     "g": [
      null,
@@ -32,8 +32,8 @@
   },
   {
    "text": "And it managed to get through my spam filter.",
-   "start": 17.2,
-   "end": 19.382,
+   "start": 17.468,
+   "end": 19.572,
    "meanings": {
     "g": [
      "그리고",
@@ -60,8 +60,8 @@
   },
   {
    "text": "I'm not quite sure how, but it's turned up in my inbox, and it was from a guy called Solomon Odonkoh.",
-   "start": 19.382,
-   "end": 25,
+   "start": 19.596,
+   "end": 24.325,
    "meanings": {
     "g": [
      "나는 ~이다",
@@ -101,8 +101,8 @@
   },
   {
    "text": "I know.",
-   "start": 25.84,
-   "end": 27.24,
+   "start": 26.159,
+   "end": 27.31,
    "meanings": {
     "g": [
      "나는",
@@ -114,8 +114,8 @@
   },
   {
    "text": "It went like this.",
-   "start": 28.4,
-   "end": 29.403,
+   "start": 28.588,
+   "end": 29.748,
    "meanings": {
     "g": [
      "그것은",
@@ -137,8 +137,8 @@
   },
   {
    "text": "It said, \"Hello, James Veitch.",
-   "start": 29.403,
-   "end": 31.04,
+   "start": 29.772,
+   "end": 31.39,
    "meanings": {
     "g": [
      "그것은",
@@ -153,8 +153,8 @@
   },
   {
    "text": "I have an interesting business proposal I want to share with you, Solomon.\"",
-   "start": 31.24,
-   "end": 35.52,
+   "start": 31.414,
+   "end": 34.953,
    "meanings": {
     "g": [
      "나는",
@@ -177,8 +177,8 @@
   },
   {
    "text": "Now, my hand was kind of hovering on the delete button, right?",
-   "start": 36,
-   "end": 39.225,
+   "start": 36.246,
+   "end": 39.159,
    "meanings": {
     "g": [
      "자",
@@ -234,8 +234,8 @@
   },
   {
    "text": "or I could do what I think we've all always wanted to do.\"",
-   "start": 42.4,
-   "end": 47.76,
+   "start": 42.442,
+   "end": 46.607,
    "meanings": {
     "g": [
      "또는",
@@ -258,8 +258,8 @@
   },
   {
    "text": "And I said, \"Solomon, your email intrigues me.\"",
-   "start": 50.12,
-   "end": 54.04,
+   "start": 50.541,
+   "end": 52.75,
    "meanings": {
     "g": [
      "그리고",
@@ -277,8 +277,8 @@
   },
   {
    "text": "And the game was afoot.",
-   "start": 60.7,
-   "end": 63.6,
+   "start": 60.5,
+   "end": 62.92,
    "meanings": {
     "g": [
      "그리고",
@@ -293,8 +293,8 @@
   },
   {
    "text": "He said, \"Dear James Veitch, we shall be shipping gold to you.",
-   "start": 64.8,
-   "end": 69,
+   "start": 65.214,
+   "end": 68.175,
    "meanings": {
     "g": [
      "그 (대명사)",
@@ -316,8 +316,8 @@
   },
   {
    "text": "You will earn 10% of any gold you distributes.\"",
-   "start": 69.8,
-   "end": 72.7,
+   "start": 70.302,
+   "end": 73.199,
    "meanings": {
     "g": [
      "당신은",
@@ -336,8 +336,8 @@
   },
   {
    "text": "So I knew I was dealing with a professional.",
-   "start": 74.8,
-   "end": 78.5,
+   "start": 75.307,
+   "end": 77.358,
    "meanings": {
     "g": [
      "그래서",
@@ -356,8 +356,8 @@
   },
   {
    "text": "I said, \"How much is it worth?\"",
-   "start": 81.8,
-   "end": 83.8,
+   "start": 82.408,
+   "end": 83.892,
    "meanings": {
     "g": [
      "나는",
@@ -374,8 +374,8 @@
   },
   {
    "text": "He said, \"We will start with a smaller quantity.\"",
-   "start": 84.8,
-   "end": 87.474,
+   "start": 85.058,
+   "end": 87.558,
    "meanings": {
     "g": [
      "그는",
@@ -394,8 +394,8 @@
   },
   {
    "text": "I was like, \"Aw.\"",
-   "start": 87.474,
-   "end": 88.437,
+   "start": 87.582,
+   "end": 88.734,
    "meanings": {
     "g": [
      "나는",
@@ -409,8 +409,8 @@
   },
   {
    "text": "And then he said, \"of 25 kilograms.\"",
-   "start": 88.437,
-   "end": 92.4,
+   "start": 88.758,
+   "end": 91.552,
    "meanings": {
     "g": [
      "그리고",
@@ -427,8 +427,8 @@
   },
   {
    "text": "\"The worth should be about 2.5 million.\"",
-   "start": 94.8,
-   "end": 98.2,
+   "start": 94.969,
+   "end": 97.433,
    "meanings": {
     "g": [
      "그 (관사)",
@@ -445,8 +445,8 @@
   },
   {
    "text": "I said, \"Solomon, if we're going to do it, let's go big.",
-   "start": 99.3,
-   "end": 102.5,
+   "start": 99.536,
+   "end": 102.211,
    "meanings": {
     "g": [
      "나는",
@@ -468,8 +468,8 @@
   },
   {
    "text": "I can handle it.",
-   "start": 110.1,
-   "end": 111.7,
+   "start": 110.286,
+   "end": 111.774,
    "meanings": {
     "g": [
      "나는",
@@ -483,8 +483,8 @@
   },
   {
    "text": "How much gold do you have?\"",
-   "start": 113,
-   "end": 115.2,
+   "start": 111.774,
+   "end": 114.191,
    "meanings": {
     "g": [
      "얼마나",
@@ -500,8 +500,8 @@
   },
   {
    "text": "He said, \"It's not a matter of how much gold I have, what matters is your capability of handling.",
-   "start": 117.2,
-   "end": 122.8,
+   "start": 117.761,
+   "end": 122.436,
    "meanings": {
     "g": [
      "그는",
@@ -530,8 +530,8 @@
   },
   {
    "text": "We can start with 50 kilograms as trial shipment.\"",
-   "start": 122.8,
-   "end": 125.48,
+   "start": 122.46,
+   "end": 124.683,
    "meanings": {
     "g": [
      "우리는",
@@ -558,8 +558,8 @@
   },
   {
    "text": "I said, \"50 kilograms?",
-   "start": 125.48,
-   "end": 127.04,
+   "start": 124.707,
+   "end": 126.578,
    "meanings": {
     "g": [
      "나는",
@@ -573,8 +573,8 @@
   },
   {
    "text": "There's no point doing this at all unless you're shipping at least a metric ton.\"",
-   "start": 127.04,
-   "end": 131.54,
+   "start": 126.602,
+   "end": 130.499,
    "meanings": {
     "g": [
      "~가 있다",
@@ -642,8 +642,8 @@
   },
   {
    "text": "I said, \"I'm a hedge fund executive bank manager.",
-   "start": 140.08,
-   "end": 143.12,
+   "start": 140.283,
+   "end": 142.625,
    "meanings": {
     "g": [
      "나는",
@@ -662,8 +662,8 @@
   },
   {
    "text": "This isn't the first time I've shipped bullion, my friend.",
-   "start": 147.24,
-   "end": 151.829,
+   "start": 147.243,
+   "end": 149.953,
    "meanings": {
     "g": [
      "이것은",
@@ -683,8 +683,8 @@
   },
   {
    "text": "No, no, no.\"",
-   "start": 151.829,
-   "end": 152.84,
+   "start": 149.993,
+   "end": 151.638,
    "meanings": {
     "g": [
      "아니요",
@@ -697,8 +697,8 @@
   },
   {
    "text": "Then I started to panic.",
-   "start": 153.18,
-   "end": 154.425,
+   "start": 152.989,
+   "end": 154.14,
    "meanings": {
     "g": [
      "그때",
@@ -713,8 +713,8 @@
   },
   {
    "text": "I was like, \"Uh look, where are you based?",
-   "start": 154.425,
-   "end": 156.36,
+   "start": 154.164,
+   "end": 155.792,
    "meanings": {
     "g": [
      null,
@@ -742,8 +742,8 @@
   },
   {
    "text": "I don't know about you, but I think, if we're going via the postal service, it ought to be signed for.",
-   "start": 156.36,
-   "end": 161.2,
+   "start": 155.816,
+   "end": 160.722,
    "meanings": {
     "g": [
      "나는",
@@ -809,8 +809,8 @@
   },
   {
    "text": "He said, \"It will not be easy to convince my company to do larger quantity shipment.\"",
-   "start": 163.44,
-   "end": 167.02,
+   "start": 162.666,
+   "end": 166.837,
    "meanings": {
     "g": [
      "그는",
@@ -881,8 +881,8 @@
   },
   {
    "text": "I'm putting together a visual for you to take into the board meeting.",
-   "start": 169.36,
-   "end": 173.253,
+   "start": 169.413,
+   "end": 172.859,
    "meanings": {
     "g": [
      "나는 ~이다",
@@ -913,8 +913,8 @@
   },
   {
    "text": "Hold tight.\"",
-   "start": 173.253,
-   "end": 173.92,
+   "start": 172.883,
+   "end": 174.063,
    "meanings": {
     "g": [
      null,
@@ -934,8 +934,8 @@
   },
   {
    "text": "This is what I sent Solomon.",
-   "start": 181,
-   "end": 182.3,
+   "start": 181.009,
+   "end": 182.356,
    "meanings": {
     "g": [
      "이것은 (대명사)",
@@ -951,8 +951,8 @@
   },
   {
    "text": "I don't know if we have any statisticians in in the house, but there's definitely something going on.",
-   "start": 191.88,
-   "end": 198.52,
+   "start": 191.829,
+   "end": 196.917,
    "meanings": {
     "g": [
      "나는 (주어)",
@@ -988,8 +988,8 @@
   },
   {
    "text": "I said, \"Solomon, attached to this email you'll find a helpful chart.",
-   "start": 199.4,
-   "end": 202.88,
+   "start": 199.17,
+   "end": 202.45,
    "meanings": {
     "g": [
      "나는 (주어)",
@@ -1021,8 +1021,8 @@
   },
   {
    "text": "I've had one of my assistants run the numbers.",
-   "start": 203.56,
-   "end": 206.6,
+   "start": 203.281,
+   "end": 205.574,
    "meanings": {
     "g": [
      "나는 ~했다",
@@ -1050,8 +1050,8 @@
   },
   {
    "text": "We need to be shipping as much gold as possible.\"",
-   "start": 207.24,
-   "end": 209.2,
+   "start": 207.408,
+   "end": 209.789,
    "meanings": {
     "g": [
      "우리는 (주어)",
@@ -1086,8 +1086,8 @@
   },
   {
    "text": "There's always a moment where they try to tug at your heartstrings, and this was it for Solomon.",
-   "start": 210.08,
-   "end": 213.12,
+   "start": 210.254,
+   "end": 214.671,
    "meanings": {
     "g": [
      "거기에 ~가 있다",
@@ -1125,8 +1125,8 @@
   },
   {
    "text": "He said, \"I will be so much happy if the deal goes well, because I'm going to get a very good commission as well.\"",
-   "start": 213.12,
-   "end": 218.6,
+   "start": 214.695,
+   "end": 220.021,
    "meanings": {
     "g": [
      "그는 (주어)",
@@ -1177,8 +1177,8 @@
   },
   {
    "text": "And I said, \"That's amazing.",
-   "start": 218.6,
-   "end": 219.94,
+   "start": 220.045,
+   "end": 221.312,
    "meanings": {
     "g": [
      "그리고",
@@ -1193,8 +1193,8 @@
   },
   {
    "text": "What are you going to spend your cut on?\"",
-   "start": 219.94,
-   "end": 221.88,
+   "start": 221.312,
+   "end": 223.339,
    "meanings": {
     "g": [
      "무엇을 (의문대명사)",
@@ -1223,8 +1223,8 @@
   },
   {
    "text": "And he said, \"On real estate, what about you?\"",
-   "start": 222.76,
-   "end": 225.4,
+   "start": 223.363,
+   "end": 225.513,
    "meanings": {
     "g": [
      "그리고 (접속사)",
@@ -1251,8 +1251,8 @@
   },
   {
    "text": "I thought about it for a long time, and I said, \"One word: hummus.\"",
-   "start": 226.28,
-   "end": 235,
+   "start": 226.133,
+   "end": 234.783,
    "meanings": {
     "g": [
      "나는 (대명사)",
@@ -1293,8 +1293,8 @@
   },
   {
    "text": "It's going places.",
-   "start": 240,
-   "end": 241.8,
+   "start": 240.261,
+   "end": 241.411,
    "meanings": {
     "g": [
      null,
@@ -1316,8 +1316,8 @@
   },
   {
    "text": "I was in Sainsbury's the other day, and there were like 30 different varieties.",
-   "start": 242.7,
-   "end": 246.4,
+   "start": 243.395,
+   "end": 247.118,
    "meanings": {
     "g": [
      "나는 (대명사)",
@@ -1350,8 +1350,8 @@
   },
   {
    "text": "Also, you can cut up carrots, and you can dip them.",
-   "start": 246.6,
-   "end": 250.2,
+   "start": 247.142,
+   "end": 250.039,
    "meanings": {
     "g": [
      "게다가 (부사)",
@@ -1380,8 +1380,8 @@
   },
   {
    "text": "Have you ever done that, Solomon?",
-   "start": 250.3,
-   "end": 252.6,
+   "start": 250.063,
+   "end": 251.919,
    "meanings": {
     "g": [
      null,
@@ -1407,8 +1407,8 @@
   },
   {
    "text": "He said, \"I have to go to bed now.",
-   "start": 254.2,
-   "end": 256.5,
+   "start": 254.458,
+   "end": 255.99,
    "meanings": {
     "g": [
      "그는 (대명사)",
@@ -1438,8 +1438,8 @@
   },
   {
    "text": "Till morrow.",
-   "start": 262,
-   "end": 263.5,
+   "start": 261.8,
+   "end": 263.177,
    "meanings": {
     "g": [
      null,
@@ -1459,8 +1459,8 @@
   },
   {
    "text": "Have sweet dream.\"",
-   "start": 264.2,
-   "end": 265.357,
+   "start": 264.407,
+   "end": 265.559,
    "meanings": {
     "g": [
      null,
@@ -1482,8 +1482,8 @@
   },
   {
    "text": "I didn't know what to say!",
-   "start": 265.357,
-   "end": 267,
+   "start": 265.583,
+   "end": 266.971,
    "meanings": {
     "g": [
      "나는 (대명사)",
@@ -1507,8 +1507,8 @@
   },
   {
    "text": "I said, \"Bonsoir, my golden nugget, bonsoir.\"",
-   "start": 267.3,
-   "end": 271.5,
+   "start": 267.643,
+   "end": 270.53,
    "meanings": {
     "g": [
      "나는 (대명사)",
@@ -1525,8 +1525,8 @@
   },
   {
    "text": "Guys, you have to understand, this had been going for like weeks,",
-   "start": 273,
-   "end": 275.7,
+   "start": 273.323,
+   "end": 276.475,
    "meanings": {
     "g": [
      "여러분 (호칭)",
@@ -1565,8 +1565,8 @@
   },
   {
    "text": "albeit hitherto the greatest weeks of my life, but I had to knock it on the head.",
-   "start": 275.7,
-   "end": 280.2,
+   "start": 276.499,
+   "end": 280.301,
    "meanings": {
     "g": [
      "비록 ~이지만",
@@ -1604,8 +1604,8 @@
   },
   {
    "text": "It was getting a bit out of hand.",
-   "start": 280.2,
-   "end": 282,
+   "start": 280.325,
+   "end": 281.905,
    "meanings": {
     "g": [
      "그것은",
@@ -1632,7 +1632,7 @@
   },
   {
    "text": "Friends were saying to me, \"James, do you want to come out for a drink?\"",
-   "start": 282,
+   "start": 281.929,
    "end": 284.5,
    "meanings": {
     "g": [
@@ -1694,8 +1694,8 @@
   },
   {
    "text": "So I figured I had to knock it on the head, I had to take it to a ridiculous conclusion.",
-   "start": 287.7,
-   "end": 289.5,
+   "start": 287.945,
+   "end": 292.069,
    "meanings": {
     "g": [
      "그래서 (부사)",
@@ -1750,8 +1750,8 @@
   },
   {
    "text": "So I thought, I concocted a plan.",
-   "start": 289.5,
-   "end": 291.5,
+   "start": 292.093,
+   "end": 293.245,
    "meanings": {
     "g": [
      "그래서",
@@ -1768,8 +1768,8 @@
   },
   {
    "text": "I said, \"Look, Solomon.\"",
-   "start": 291.5,
-   "end": 293,
+   "start": 293.269,
+   "end": 294.192,
    "meanings": {
     "g": [
      "나는",
@@ -1783,8 +1783,8 @@
   },
   {
    "text": "\"Solomon, I'm concerned about security.",
-   "start": 293.4,
-   "end": 295.7,
+   "start": 294.192,
+   "end": 295.621,
    "meanings": {
     "g": [
      "솔로몬 (사람 이름)",
@@ -1799,8 +1799,8 @@
   },
   {
    "text": "When we email each other, we need to use a code.\"",
-   "start": 295.7,
-   "end": 299.8,
+   "start": 295.645,
+   "end": 298.027,
    "meanings": {
     "g": [
      "~할 때",
@@ -1829,8 +1829,8 @@
   },
   {
    "text": "And he agreed.",
-   "start": 300.56,
-   "end": 302.4,
+   "start": 300.582,
+   "end": 301.733,
    "meanings": {
     "g": [
      "그리고",
@@ -1876,8 +1876,8 @@
   },
   {
    "text": "We need to use in all further correspondence: Lawyer: Gummy Bear, Bank:",
-   "start": 306.42,
-   "end": 314.424,
+   "start": 306.082,
+   "end": 314.184,
    "meanings": {
     "g": [
      "우리는",
@@ -1899,8 +1899,8 @@
   },
   {
    "text": "Cream Egg, Legal: Fizzy Cola Bottle, Claim: Peanut M&Ms, Documents: Jelly Beans, Western Union:\"",
-   "start": 314.424,
-   "end": 320.08,
+   "start": 314.184,
+   "end": 320.38,
    "meanings": {
     "g": [
      "크림 (이름의 일부)",
@@ -1940,8 +1940,8 @@
   },
   {
    "text": "I knew these are all words they use, right?",
-   "start": 324.7,
-   "end": 327.1,
+   "start": 324.602,
+   "end": 326.653,
    "meanings": {
     "g": [
      "나는",
@@ -1960,8 +1960,8 @@
   },
   {
    "text": "I said, \"Please call me 'KitKat' in all further correspondence.\"",
-   "start": 327.24,
-   "end": 331.34,
+   "start": 326.962,
+   "end": 330.637,
    "meanings": {
     "g": [
      "나는",
@@ -1981,8 +1981,8 @@
   },
   {
    "text": "I didn't hear back, I thought, I've gone too far.",
-   "start": 335.74,
-   "end": 337.64,
+   "start": 336.002,
+   "end": 338.43,
    "meanings": {
     "g": [
      "나는",
@@ -2011,7 +2011,7 @@
   },
   {
    "text": "I've gone too far.",
-   "start": 338.42,
+   "start": 338.454,
    "end": 339.107,
    "meanings": {
     "g": [
@@ -2057,8 +2057,8 @@
   },
   {
    "text": "I said, \"Look, Solomon, is the deal still on?",
-   "start": 340.733,
-   "end": 343.98,
+   "start": 340.82,
+   "end": 343.105,
    "meanings": {
     "g": [
      "나는",
@@ -2086,8 +2086,8 @@
   },
   {
    "text": "KitKat.\"",
-   "start": 344.52,
-   "end": 346.02,
+   "start": 344.311,
+   "end": 345.462,
    "meanings": {
     "g": [
      "킷캣 (사람 이름)"
@@ -2098,8 +2098,8 @@
   },
   {
    "text": "Because you have to be consistent.",
-   "start": 346.92,
-   "end": 349.3,
+   "start": 346.756,
+   "end": 348.628,
    "meanings": {
     "g": [
      "왜냐하면",
@@ -2146,8 +2146,8 @@
   },
   {
    "text": "\"The business is on, I'm try-\" blah-ba-ba-ba-ba, I said, \"Dude, you have to use the code!",
-   "start": 353.217,
-   "end": 358.6,
+   "start": 353.515,
+   "end": 358.28,
    "meanings": {
     "g": [
      "그 (관사)",
@@ -2181,8 +2181,8 @@
   },
   {
    "text": "What followed is the greatest email I've ever received.",
-   "start": 361,
-   "end": 364.4,
+   "start": 361.478,
+   "end": 364.066,
    "meanings": {
     "g": [
      "것",
@@ -2201,8 +2201,8 @@
   },
   {
    "text": "I'm not joking, this is what turned up in my inbox.",
-   "start": 367.52,
-   "end": 370.24,
+   "start": 367.675,
+   "end": 370.221,
    "meanings": {
     "g": [
      "나는 ~가 아니다",
@@ -2231,8 +2231,8 @@
   },
   {
    "text": "This was a good day.",
-   "start": 370.88,
-   "end": 372.12,
+   "start": 370.939,
+   "end": 372.089,
    "meanings": {
     "g": [
      "이것은",
@@ -2247,8 +2247,8 @@
   },
   {
    "text": "\"The business is on.",
-   "start": 373.24,
-   "end": 374.92,
+   "start": 373.224,
+   "end": 374.375,
    "meanings": {
     "g": [
      "그 (관사)",
@@ -2293,8 +2293,8 @@
   },
   {
    "text": "so he can submit all the needed Fizzy Cola Bottle Jelly Beans to the Creme Egg for the Peanut M&Ms process to start.",
-   "start": 383.24,
-   "end": 392.04,
+   "start": 383.485,
+   "end": 392.094,
    "meanings": {
     "g": [
      "그래서",
@@ -2327,8 +2327,8 @@
   },
   {
    "text": "Send 1,500 pounds via a Giant Gummy Lizard.\"",
-   "start": 393.12,
-   "end": 402.4,
+   "start": 393.94,
+   "end": 398.482,
    "meanings": {
     "g": [
      "보내다",
@@ -2346,8 +2346,8 @@
   },
   {
    "text": "And that was so much fun, right?",
-   "start": 408.96,
-   "end": 411.96,
+   "start": 409.392,
+   "end": 411.797,
    "meanings": {
     "g": [
      "그리고",
@@ -2364,8 +2364,8 @@
   },
   {
    "text": "That it got me thinking, like,",
-   "start": 412.28,
-   "end": 415.007,
+   "start": 411.821,
+   "end": 413.434,
    "meanings": {
     "g": [
      "그것이",
@@ -2381,8 +2381,8 @@
   },
   {
    "text": "what would happen if I just spent as much time as I could replying to as many scam emails as I could?",
-   "start": 415.007,
-   "end": 419.88,
+   "start": 413.434,
+   "end": 418.224,
    "meanings": {
     "g": [
      "무엇이",
@@ -2438,8 +2438,8 @@
   },
   {
    "text": "And that's what I've been doing for three years on your behalf.",
-   "start": 420.1,
-   "end": 427.32,
+   "start": 420.145,
+   "end": 426.55,
    "meanings": {
     "g": [
      "그리고",
@@ -2637,7 +2637,7 @@
   {
    "text": "And I think any time they're spending with me is time they're not spending scamming vulnerable adults out of their savings, right?",
    "start": 447.554,
-   "end": 453.66,
+   "end": 453.88,
    "meanings": {
     "g": [
      "그리고",
@@ -2680,7 +2680,7 @@
   {
    "text": "And if you're going to do this, and I highly recommend you do, get yourself a pseudonymous email address.",
    "start": 453.88,
-   "end": 459.46,
+   "end": 459.182,
    "meanings": {
     "g": [
      "그리고",
@@ -2719,8 +2719,8 @@
   },
   {
    "text": "Don't use your own email address because that's exactly what I was doing at the start, and it was a nightmare.",
-   "start": 459.46,
-   "end": 463.48,
+   "start": 459.206,
+   "end": 463.688,
    "meanings": {
     "g": [
      "~하지 마라",
@@ -2807,7 +2807,7 @@
   {
    "text": "Only one of which was a legitimate response to a medical question I'd ha-- But I tell you what though, guys.",
    "start": 467.76,
-   "end": 474.74,
+   "end": 474.999,
    "meanings": {
     "g": [
      "오직",
@@ -2848,8 +2848,8 @@
   },
   {
    "text": "I'll tell you what.",
-   "start": 475.2,
-   "end": 476.38,
+   "start": 475.023,
+   "end": 475.894,
    "meanings": {
     "g": [
      null,
@@ -2873,8 +2873,8 @@
   },
   {
    "text": "Any day is a good day.",
-   "start": 476.38,
-   "end": 478.04,
+   "start": 475.894,
+   "end": 476.959,
    "meanings": {
     "g": [
      "어떤",
@@ -2890,8 +2890,8 @@
   },
   {
    "text": "Any day is a good day if you receive an email that begins like \"I am Winnie Mandela,",
-   "start": 478.26,
-   "end": 486.44,
+   "start": 476.959,
+   "end": 486.189,
    "meanings": {
     "g": [
      "어떤",
@@ -2919,8 +2919,8 @@
   },
   {
    "text": "the second wife of Nelson Mandela, the former South African president.\"",
-   "start": 487.04,
-   "end": 490.24,
+   "start": 487.094,
+   "end": 490.388,
    "meanings": {
     "g": [
      "그 (정관사)",
@@ -2941,8 +2941,8 @@
   },
   {
    "text": "I was like, \"Oh, that Winnie Mandela.\"",
-   "start": 490.24,
-   "end": 493.24,
+   "start": 490.412,
+   "end": 492.315,
    "meanings": {
     "g": [
      "나는",
@@ -2967,8 +2967,8 @@
   },
   {
    "text": "I know so many.",
-   "start": 493.24,
-   "end": 495,
+   "start": 493.444,
+   "end": 494.594,
    "meanings": {
     "g": [
      "나는",
@@ -2982,8 +2982,8 @@
   },
   {
    "text": "\"I need to transfer 45 million dollars out of the country because of my husband Nelson's health condition.\"",
-   "start": 495.44,
-   "end": 502.12,
+   "start": 495.546,
+   "end": 501.396,
    "meanings": {
     "g": [
      "나는",
@@ -3026,8 +3026,8 @@
   },
   {
    "text": "Let that sink in.",
-   "start": 502.12,
-   "end": 503.8,
+   "start": 501.42,
+   "end": 502.579,
    "meanings": {
     "g": [
      null,
@@ -3051,8 +3051,8 @@
   },
   {
    "text": "She sent me this, which is hysterical.",
-   "start": 504.28,
-   "end": 507.88,
+   "start": 503.864,
+   "end": 506.504,
    "meanings": {
     "g": [
      "그녀는",
@@ -3069,8 +3069,8 @@
   },
   {
    "text": "And this.",
-   "start": 509.24,
-   "end": 510.68,
+   "start": 509.499,
+   "end": 510.658,
    "meanings": {
     "g": [
      "그리고",
@@ -3082,8 +3082,8 @@
   },
   {
    "text": "And this looks fairly legitimate.",
-   "start": 510.84,
-   "end": 512.84,
+   "start": 510.682,
+   "end": 512.258,
    "meanings": {
     "g": [
      "그리고",
@@ -3098,8 +3098,8 @@
   },
   {
    "text": "This is a letter of authorization, but to be honest, if there's nothing written on it, it's just a shape.",
-   "start": 512.84,
-   "end": 518.2,
+   "start": 512.258,
+   "end": 517.294,
    "meanings": {
     "g": [
      "이것은",
@@ -3138,8 +3138,8 @@
   },
   {
    "text": "I say, \"Winnie, I'm really sorry to hear of this.",
-   "start": 519.4,
-   "end": 521.48,
+   "start": 519.651,
+   "end": 521.993,
    "meanings": {
     "g": [
      "나 (대명사)",
@@ -3167,8 +3167,8 @@
   },
   {
    "text": "Given that Nelson died three months ago, I'd describe his health condition as...\"",
-   "start": 521.48,
-   "end": 526.24,
+   "start": 522.017,
+   "end": 525.859,
    "meanings": {
     "g": [
      "~를 고려하면",
@@ -3191,8 +3191,8 @@
   },
   {
    "text": "That's the worst health condition you can have, not being alive.",
-   "start": 529.52,
-   "end": 533.92,
+   "start": 529.482,
+   "end": 533.001,
    "meanings": {
     "g": [
      "그것은 ~이다",
@@ -3213,8 +3213,8 @@
   },
   {
    "text": "She said, \"Kindly comply with my banker's instructions.",
-   "start": 535.44,
-   "end": 538.04,
+   "start": 535.373,
+   "end": 538.144,
    "meanings": {
     "g": [
      "그녀는",
@@ -3240,8 +3240,8 @@
   },
   {
    "text": "One love.\"",
-   "start": 538.04,
-   "end": 540,
+   "start": 538.168,
+   "end": 539.326,
    "meanings": {
     "g": [
      "하나의",
@@ -3253,8 +3253,8 @@
   },
   {
    "text": "I said, \"Of course.",
-   "start": 542.08,
-   "end": 544.049,
+   "start": 542.325,
+   "end": 543.262,
    "meanings": {
     "g": [
      "나는",
@@ -3276,8 +3276,8 @@
   },
   {
    "text": "No woman, no cry.\"",
-   "start": 544.049,
-   "end": 545.92,
+   "start": 543.262,
+   "end": 544.143,
    "meanings": {
     "g": [
      "아니다",
@@ -3324,8 +3324,8 @@
   },
   {
    "text": "I said, \"No problemo.",
-   "start": 559.96,
-   "end": 561.8,
+   "start": 560.01,
+   "end": 561.979,
    "meanings": {
     "g": [
      "나는",
@@ -3339,8 +3339,8 @@
   },
   {
    "text": "I shot the sheriff.\"",
-   "start": 564.32,
-   "end": 566.08,
+   "start": 564.422,
+   "end": 565.693,
    "meanings": {
     "g": [
      "나는",
@@ -3354,8 +3354,8 @@
   },
   {
    "text": "Thank you.",
-   "start": 572.8,
-   "end": 574.36,
+   "start": 572.766,
+   "end": 573.918,
    "meanings": {
     "g": [
      "감사합니다",

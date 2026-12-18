@@ -6,6 +6,7 @@ import { STALL_MS } from "@/lib/transcription/timing";
 import { clipEndSec, joinClips } from "@/lib/transcription/clips";
 
 import type { PracticeSentence } from "./material";
+import { reviewedTiming } from "./reviewed-timing";
 import { findVideo, practiceIndex, VIDEOS } from "./videos";
 
 export type ClipFailure = "quota" | "error";
@@ -165,7 +166,7 @@ export async function getVideo(id: string): Promise<{ video: VideoSummary; sente
   if (!data) return null;
   const row = data as VideoRow;
   const part = readyPart(row);
-  const sentences = joinClips(part.ready.map((c) => c.sentences ?? []));
+  const sentences = reviewedTiming(id, joinClips(part.ready.map((c) => c.sentences ?? [])));
   return { video: summary(row, sentences.length, part), sentences };
 }
 
@@ -187,7 +188,7 @@ export async function reviewVideos(rows: { video_id: string }[]) {
       continue;
     }
     for (const row of (data ?? []) as VideoRow[]) {
-      const sentences = joinClips(readyPart(row).ready.map((c) => c.sentences ?? []));
+      const sentences = reviewedTiming(row.id, joinClips(readyPart(row).ready.map((c) => c.sentences ?? [])));
       videos.set(row.id, { title: row.title, sentences });
     }
   }
