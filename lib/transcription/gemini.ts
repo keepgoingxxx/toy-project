@@ -50,13 +50,15 @@ const usable = () => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Calls generateContent, falling back to the next model when one's daily quota is gone. */
-async function generate(body: unknown, deadline: number, optional = false): Promise<string> {
+export type Usage = { calls: number; tokens: number; reported: number };
+async function generate(body: unknown, deadline: number, optional = false, usage?: Usage): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   for (const model of usable()) {
     for (let attempt = 1; ; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining <= 0) throw new Error("자막 생성 제한 시간 초과");
+      if (usage) usage.calls++;
       const res = await fetch(`${API}/models/${model}:generateContent`, {
         method: "POST",
         signal: AbortSignal.timeout(remaining),
@@ -66,6 +68,10 @@ async function generate(body: unknown, deadline: number, optional = false): Prom
       const text = await res.text();
       if (res.ok) {
         const data = JSON.parse(text);
+        if (usage && Number.isSafeInteger(data.usageMetadata?.totalTokenCount)) {
+          usage.tokens += data.usageMetadata.totalTokenCount;
+          usage.reported++;
+        }
         return data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
       }
       if (res.status === 429 && /PerDay/i.test(text)) {
@@ -168,7 +174,7 @@ const reviewSchema = {
 };
 
 export async function reviewAudio(
-  videoId: string, range: Window, lines: { id: number; text: string }[], deadline: number,
+  videoId: string, range: Window, lines: { id: number; text: string }[], deadline: number, usage?: Usage,
 ): Promise<unknown> {
   // 1차 시각을 보여주지 않고 같은 발화를 독립적으로 다시 찾는다.
   const text = `Listen only to the English speech between ${range.from} and ${range.to} seconds.
@@ -182,7 +188,7 @@ Lines: ${JSON.stringify(lines)}`;
   return JSON.parse(await generate({
     contents: [{ parts: [videoPart(videoId, range), { text }] }],
     generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: reviewSchema },
-  }, deadline, true));
+  }, deadline, true, usage));
 }
 
 /** Sentences, word meanings, and translations for one clip of a public YouTube video, in one request. */
@@ -191,6 +197,7 @@ export async function transcribeClip(
   range: { from: number; to: number; at: number; until: number },
   deadline = Date.now() + JOB_BUDGET_MS,
   optional = false,
+  usage?: Usage,
 ): Promise<ClipAnswer> {
   const text = await generate({
     contents: [
@@ -202,7 +209,7 @@ export async function transcribeClip(
       },
     ],
     generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: SCHEMA },
-  }, deadline, optional);
+  }, deadline, optional, usage);
   // A malformed or cut-off answer throws, so the clip fails and can be made again.
   const answer = JSON.parse(text) as ClipAnswer;
   if (!Array.isArray(answer.sentences)) throw new Error("Gemini answer has no sentences list");

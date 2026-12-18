@@ -43,7 +43,7 @@ export function TranscriptionView({ video, signedIn }: { video: VideoSummary; si
         <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-xs ring-1 ring-foreground/8" role="alert">
           <span className="text-[15px] font-semibold">문장을 준비하지 못했어요</span>
           <span className="text-[13px] text-muted-foreground">
-            {noSpeech ? "영어로 말하는 부분을 찾지 못했어요." : FAILURE[pending?.failure ?? "error"]}
+            {noSpeech ? "영어로 말하는 부분을 찾지 못했어요." : clip.blocked ? "이 계정은 영상 분석이 중지돼 있어요." : FAILURE[pending?.failure ?? "error"]}
           </span>
         </div>
       ) : (
@@ -69,7 +69,7 @@ export function TranscriptionView({ video, signedIn }: { video: VideoSummary; si
             로그인
           </Link>
         )}
-        {failed && signedIn && !needsLogin && (
+        {failed && signedIn && !needsLogin && !clip.blocked && (
           <Button
             size="lg"
             className="flex-1"

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { timingAdmin } from "@/lib/practice/timing-overrides";
 import { EarMascot } from "@/components/brand/ear-mascot";
 import { AddVideoForm } from "@/components/dictation/add-video-form";
 import { PageColumn } from "@/components/dictation/page-shell";
@@ -24,6 +26,9 @@ export default async function Home() {
       <h1 className="-mb-1 px-1 font-heading text-base font-semibold">오늘 들을 영상</h1>
       <AddVideoForm videos={videos} signedIn={Boolean(data?.claims)} />
       <VideoList videos={videos} />
+      {data?.claims && await timingAdmin() && (
+        <Link href="/admin" className="self-end text-sm underline">관리자 페이지</Link>
+      )}
     </PageColumn>
   );
 }

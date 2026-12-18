@@ -17,6 +17,7 @@ const MESSAGES: Record<AddVideoError, string> = {
   invalid: "유튜브 영상 주소를 확인해 주세요",
   too_long: "10분 이하 영상만 추가할 수 있어요",
   unplayable: "이 영상은 앱에서 재생할 수 없어요",
+  blocked: "이 계정은 영상 분석이 중지돼 있어요.",
   login: "로그인이 끝났어요. 다시 로그인해 주세요",
 };
 

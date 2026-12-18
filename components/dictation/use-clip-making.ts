@@ -16,7 +16,7 @@ export const FAILURE: Record<ClipFailure, string> = {
   error: "잠시 뒤 다시 시도해 주세요.",
 };
 
-type RequestState = { key: string; status: "sending" | "login" | "error" | "sent" };
+type RequestState = { key: string; status: "sending" | "blocked" | "login" | "error" | "sent" };
 
 export function useClipMaking(videoId: string, pending: PendingClip | null, signedIn: boolean, wanted: boolean) {
   const router = useRouter();
@@ -65,7 +65,7 @@ export function useClipMaking(videoId: string, pending: PendingClip | null, sign
 
   const making = wanted && pending?.status === "making";
   useEffect(() => {
-    if (!making || idx === undefined || status === "error" || status === "sending" || status === "login") return;
+    if (!making || idx === undefined || status === "error" || status === "sending" || status === "blocked" || status === "login") return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
     let failures = 0;
@@ -103,5 +103,5 @@ export function useClipMaking(videoId: string, pending: PendingClip | null, sign
     };
   }, [making, idx, videoId, router, key, status]);
 
-  return { retry, retrying: status === "sending", login: status === "login", failed: status === "error" };
+  return { retry, retrying: status === "sending", login: status === "login", blocked: status === "blocked", failed: status === "error" || status === "blocked" };
 }

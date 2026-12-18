@@ -10,7 +10,7 @@ import { JOB_BUDGET_MS } from "@/lib/transcription/timing";
 import { makeClips } from "@/lib/transcription/run";
 import { parseVideoId } from "@/lib/transcription/youtube-id";
 
-export type AddVideoError = "invalid" | "too_long" | "unplayable" | "login";
+export type AddVideoError = "invalid" | "too_long" | "unplayable" | "login" | "blocked";
 
 /** Clips made right after a video is added, so practice can start after the first. */
 const FIRST_CLIPS = 2;
@@ -25,6 +25,12 @@ async function oEmbed(id: string): Promise<{ title: string; channel: string } | 
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+async function analysisBlocked(client: Supabase, uid: string) {
+  const { data, error } = await client.from("analysis_blocks").select("user_id").eq("user_id", uid).maybeSingle();
+  if (error) throw new Error("분석 권한을 확인하지 못했습니다.");
+  return Boolean(data);
+}
 
 /** A fresh access token, so a clip job can keep writing after this request ends. */
 async function freshToken(supabase: Supabase) {
@@ -64,7 +70,8 @@ export async function addVideo(input: string, durationSec: number): Promise<{ er
   if (existing) redirect(`/videos/${id}`);
 
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return { error: "login" };
+  if (!auth?.claims?.sub) return { error: "login" };
+  if (await analysisBlocked(supabase, auth.claims.sub)) return { error: "blocked" };
   if (!(durationSec > 0)) return { error: "unplayable" };
   if (durationSec > MAX_DURATION_SEC) return { error: "too_long" };
 
@@ -102,10 +109,11 @@ export async function addVideo(input: string, durationSec: number): Promise<{ er
  * Starts making one clip: the next one ahead of where someone is practicing,
  * or a failed or stalled one again. Does nothing if someone is already making it.
  */
-export async function requestClip(videoId: string, idx: number): Promise<{ error?: "login" }> {
+export async function requestClip(videoId: string, idx: number): Promise<{ error?: "login" | "blocked" }> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return { error: "login" };
+  if (!auth?.claims?.sub) return { error: "login" };
+  if (await analysisBlocked(supabase, auth.claims.sub)) return { error: "blocked" };
   const token = await freshToken(supabase);
   if (!token) return { error: "login" };
   await startClips(supabase, token, videoId, [idx]);

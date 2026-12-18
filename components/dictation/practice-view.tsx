@@ -529,7 +529,7 @@ function NextClipStatus({ videoId, growth, clip }: { videoId: string; growth: Gr
           {needsLogin
             ? "로그인하면 다음 문장을 이어서 준비할 수 있어요."
             : failed
-              ? FAILURE[pending?.failure ?? "error"]
+              ? clip.blocked ? "이 계정은 영상 분석이 중지돼 있어요." : FAILURE[pending?.failure ?? "error"]
               : `영상 ${formatDuration(growth.madeUntilSec)}까지 연습했어요. 이어지는 문장이 곧 준비돼요.`}
         </span>
       </div>
@@ -541,7 +541,7 @@ function NextClipStatus({ videoId, growth, clip }: { videoId: string; growth: Gr
           >
             로그인
           </Link>
-        ) : failed ? (
+        ) : failed && !clip.blocked ? (
           <Button
             size="lg"
             className="flex-1"
