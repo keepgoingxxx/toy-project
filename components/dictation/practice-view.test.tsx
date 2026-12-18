@@ -24,6 +24,7 @@ const confirmButton = () => screen.getByRole("button", { name: "확인" });
 
 test("입력이 비어 있거나 공백뿐이면 확인을 누를 수 없다", () => {
   render(<PracticeView video={video} />);
+  expect(input()).not.toHaveFocus();
   expect(confirmButton()).toBeDisabled();
   fireEvent.change(input(), { target: { value: "   " } });
   expect(confirmButton()).toBeDisabled();
@@ -51,6 +52,12 @@ test("확인 뒤 Enter를 누르면 다음 문장으로 넘어가고, 확인한 
   fireEvent.keyDown(window, { key: "Enter" });
   expect(screen.queryByText("정답이에요")).not.toBeInTheDocument();
   expect(input()).toHaveValue("");
+  expect(input()).toHaveFocus();
+  fireEvent.change(document.activeElement!, { target: { value: "next answer" } });
+  fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+  expect(screen.getByText("아쉬워요")).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(input()).toHaveFocus();
 });
 
 test("맞으면 정답 문장을 보여 주고, 힌트를 썼다면 힌트 사용 배지를 붙이며, 결과와 다음 위치를 저장한다", () => {
@@ -152,6 +159,7 @@ test("오답 복습에서는 선택한 문장만 이동하며 일반 진도는 �
     fireEvent.click(confirmButton());
     fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
     expect(screen.getByText("오답 2 / 2")).toBeInTheDocument();
+    expect(input()).toHaveFocus();
     fireEvent.change(input(), { target: { value: video.sentences[2].text } });
     fireEvent.click(confirmButton());
     expect(screen.getByText("정답이에요")).toBeInTheDocument();

@@ -3,7 +3,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type PointerEvent, type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -68,11 +68,12 @@ type StepProps = {
   onSaveFailed: (index: number) => void;
   review: boolean;
   onDone: (correct: boolean, saved: Promise<void>) => void;
+  focusNextRef: RefObject<number | null>;
   onNext: () => void;
 };
 
 /** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
-function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone, onNext }: StepProps) {
+function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone, focusNextRef, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
   const [input, setInput] = useState("");
   const [letterHint, setLetterHint] = useState(false);
@@ -113,6 +114,12 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
       viewport.removeEventListener("resize", adjust);
     };
   }, [outcome]);
+
+  // 다음 자막이 늦게 준비돼도 해당 문장의 입력창이 생겼을 때 한 번만 이동한다.
+  useEffect(() => {
+    if (focusNextRef.current === index) inputRef.current?.focus();
+    focusNextRef.current = null;
+  }, [focusNextRef, index]);
 
   const finish = (next: Outcome) => {
     if (outcome) return; // one check per sentence
@@ -286,6 +293,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
   const total = growth && !growth.complete ? Infinity : n;
   const progress = useProgress(video.id, count);
   const [index, setIndex] = useState<number | null>(null);
+  const focusNextRef = useRef<number | null>(null);
   const reviewing = review.length > 0;
   const position = reviewing ? review.indexOf(index ?? review[0]) : (index ?? 0);
   const previous = reviewing ? review[position - 1] : position - 1;
@@ -362,8 +370,10 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
 
   const next = () => {
     if (index === null) return;
-    if (following < total) setIndex(following);
-    else {
+    if (following < total) {
+      focusNextRef.current = following;
+      setIndex(following);
+    } else {
       player.current?.stop();
       if (reviewing) void Promise.all(saves.current).then(() => router.push(resultPath));
       else router.push(resultPath);
@@ -595,6 +605,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
               recordStudy(user, 0, correct);
               if (reviewing) saves.current.push(saved);
             }}
+            focusNextRef={focusNextRef}
             onNext={next}
           />
         )
