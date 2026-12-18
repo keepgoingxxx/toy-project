@@ -177,3 +177,16 @@ test("키보드가 뷰포트를 줄이면 입력창을 올리고 포커스 해�
     expect(field.closest("main")!.style.paddingBottom).toBe("");
   } finally { vi.unstubAllGlobals(); }
 });
+
+test("영상 전체 보정은 같은 사용자만 복원하고 초기화하면 제거한다", () => {
+  const key = "dictation-sync:me:" + video.id;
+  localStorage.setItem(key, JSON.stringify({start:4,end:4}));
+  const view = render(<PracticeView video={video} user="me" />);
+  const reset = () => screen.getByRole("button", {name:"싱크 되돌리기"});
+  expect(reset()).toHaveTextContent("+0.4초");
+  view.rerender(<PracticeView video={video} user="other" />);
+  expect(reset()).toBeDisabled();
+  view.rerender(<PracticeView video={video} user="me" />);
+  fireEvent.click(reset());
+  expect(localStorage.getItem(key)).toBeNull();
+});

@@ -22,12 +22,17 @@ function oddRate(line: Line) {
   return rate < 0.65 || rate > 6;
 }
 
+const distance = (a: Span, b: Span) => Math.max(Math.abs(a.start - b.start), Math.abs(a.end - b.end));
+const LARGE_CHANGE = 0.75;
+const AGREEMENT = 0.25;
+
 // 시각만 교체한다. 일부 문장이 거부되면 원래 시각으로 돌아간 이웃과 다시 비교한다.
-function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range) {
+function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range, confirm?: Map<number, Span>) {
   if (!reply || typeof reply !== "object" || !("timings" in reply) ||
       !Array.isArray(reply.timings) || reply.timings.length !== ids.length) return null;
   const next = rows.slice();
   const uncertain = new Set<number>();
+  const changes = new Map<number, Span>();
   const pending = new Set(ids);
   for (const t of reply.timings) {
     if (!t || !pending.delete(t.id)) return null;
@@ -35,7 +40,14 @@ function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range) {
     const row = rows[id];
     const timing = span(t, range);
     if (t.matched !== true || !timing || oddRate({ ...row, ...timing }) ||
-        Math.max(Math.abs(row.start - timing.start), Math.abs(row.end - timing.end)) > 3) {
+        distance(row, timing) > 3) {
+      uncertain.add(id);
+      continue;
+    }
+    // 큰 이동은 원본을 유지한 채, 좁은 구간을 다시 듣고 양쪽 경계가 일치할 때만 반영한다.
+    const candidate = confirm?.get(id);
+    if (candidate ? distance(candidate, timing) > AGREEMENT : distance(row, timing) >= LARGE_CHANGE) {
+      changes.set(id, timing);
       uncertain.add(id);
       continue;
     }
@@ -51,7 +63,7 @@ function reconcile(rows: Line[], ids: number[], reply: unknown, range: Range) {
     i = Math.max(0, i - 2);
   }
   const missing = "missing" in reply && Array.isArray(reply.missing) ? reply.missing[0] : null;
-  return { next, uncertain, missing };
+  return { next, uncertain, missing, changes };
 }
 
 function focus(range: Range, start: number, end: number) {
@@ -84,9 +96,9 @@ export async function verifyTiming(videoId: string, idx: number, duration: numbe
   if (!draft.length || deadline - Date.now() < 4000 || process.env.GEMINI_TIMING_REVIEW === "off") return draft;
   const range = clipRange(idx, duration);
   const budget = Math.min(deadline, Date.now() + (idx === 0 ? 12000 : 25000));
-  const check = async (rows: Line[], ids: number[], window: Range) => {
+  const check = async (rows: Line[], ids: number[], window: Range, confirm?: Map<number, Span>) => {
     const lines = ids.map((id) => ({ id, text: rows[id].text }));
-    return reconcile(rows, ids, await reviewAudio(videoId, window, lines, budget), window);
+    return reconcile(rows, ids, await reviewAudio(videoId, window, lines, budget), window, confirm);
   };
   let best = draft;
   try {
@@ -94,6 +106,25 @@ export async function verifyTiming(videoId: string, idx: number, duration: numbe
     if (!reviewed) return draft;
     best = reviewed.next;
     if (budget - Date.now() < 4000) return best;
+    if (reviewed.changes.size) {
+      // 한 번의 추가 요청으로 인접한 문장들을 함께 검증한다. 원본과 후보 시각을 모두 포함한다.
+      const ids: number[] = [];
+      let from = Infinity, to = -Infinity;
+      const first = Math.min(...reviewed.changes.keys());
+      for (let i = first; i < draft.length; i++) {
+        const candidate = reviewed.changes.get(i);
+        if (!candidate) break;
+        const start = Math.min(from, draft[i].start, candidate.start);
+        const end = Math.max(to, draft[i].end, candidate.end);
+        const window = focus(range, start, end);
+        if (window.to - window.from > 25) break;
+        ids.push(i);
+        from = start;
+        to = end;
+      }
+      if (!ids.length) return best;
+      return (await check(best, ids, focus(range, from, to), reviewed.changes))?.next ?? best;
+    }
     const filled = await fillGap(videoId, idx, duration, best, range, reviewed.missing, budget);
     if (filled) return filled;
     // 추가 요청은 한 번만 허용한다. 겹침, 비정상 발화 속도, 미확인 순으로 처리한다.

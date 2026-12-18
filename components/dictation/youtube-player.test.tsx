@@ -114,3 +114,21 @@ test("설정 횟수만큼 재생하고 중단하면 남은 반복도 취소한�
   vi.advanceTimersByTime(5000);
   expect(player.pauseVideo).toHaveBeenCalledTimes(2);
 });
+
+test("앞으로 건너뛸 때 지연된 이전 시각과 정지 이벤트가 종료 감시를 해제하지 않는다", async () => {
+  vi.useFakeTimers();
+  let now = 3;
+  const player = mockPlayer(() => now);
+  const ref = createRef<PlayerHandle>();
+  render(<YouTubePlayer videoId="video" ref={ref} />);
+  await act(async () => {});
+  player.events().onReady();
+  ref.current!.playSegment(12,14,1);
+  vi.advanceTimersByTime(150);
+  player.events().onStateChange?.({data:2});
+  now = 12.1;
+  vi.advanceTimersByTime(60);
+  now = 14;
+  vi.advanceTimersByTime(60);
+  expect(player.pauseVideo).toHaveBeenCalledOnce();
+});

@@ -84,7 +84,8 @@ test("시간 부족·무음·기능 비활성화 시 검증 호출 없음", asyn
 test("기존 TED 영상의 첫 세 문장에 공개 자막 시각을 모의 응답으로 넣어 복원한다", async () => {
   const reference = VIDEOS[1].sentences.slice(0,3);
   const old = [[12,14],[14,16],[16,20]].map(([start,end], i) => ({ ...reference[i],start,end }));
-  mock({ timings: reference.map((r,i) => timing(i,r.start,r.end)) });
+  const answer = { timings: reference.map((r,i) => timing(i,r.start,r.end)) };
+  mock(answer, answer);
   expect(await verifyTiming(VIDEOS[1].id,0,599,old,Date.now()+30000)).toEqual(reference);
 });
 
@@ -113,4 +114,28 @@ test("새 구간은 검증이 끝난 후 한 번만 저장하며 2차 호출 실
   } finally {
     vi.doUnmock("@supabase/supabase-js");
   }
+});
+
+test("큰 이동은 양쪽 경계를 다시 확인하고 검증 실패 시 원래 구간을 유지한다", async () => {
+  const first = { timings: [timing(0,22,24), timing(1,28.1,30)] };
+  for (const second of [new Error("timeout"), { timings: [timing(0,22,24.5)] }, { timings: [timing(0,21.6,24)] }]) {
+    const fetch = mock(first, second);
+    expect(await run()).toEqual([draft[0], { ...draft[1], start:28.1 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  }
+  mock(first, { timings: [timing(0,22.1,24.2)] });
+  expect((await run())[0]).toEqual({ ...draft[0], start:22.1, end:24.2 });
+});
+
+test("11·12번의 연속 이동은 같은 짧은 구간으로 검증하고 이웃과 겹치면 되돌린다", async () => {
+  const rows = Array.from({length:12}, (_,i) => line(21 + i*3, 23 + i*3));
+  const timings = rows.map((r,i) => timing(i, r.start, r.end));
+  timings[10] = timing(10,52,54);
+  timings[11] = timing(11,55,57);
+  const fetch = mock({timings}, {timings:timings.slice(10)});
+  const result = await run(rows);
+  expect(result.slice(10).map(r=>r.start)).toEqual([52,55]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  mock({timings}, {timings:[timing(10,52,54.2),timing(11,54,56)]});
+  expect(await run(rows)).toEqual(rows);
 });

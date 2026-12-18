@@ -111,7 +111,7 @@ export function YouTubePlayer({
   const playerRef = useRef<YTPlayer | null>(null);
   const segmentEnd = useRef<number | null>(null);
   // seekTo 직후에는 이전 재생 시각과 PAUSED 이벤트가 잠시 남을 수 있다.
-  const seek = useRef<{ until: number; backward: boolean } | null>(null);
+  const seek = useRef<{ until: number; start: number; backward: boolean } | null>(null);
   const loop = useRef({ start: 0, remaining: 0 });
   const pending = useRef<[number, number, number, number] | null>(null);
   // A segment whose playback the browser blocked; a tap on the player plays it.
@@ -138,7 +138,7 @@ export function YouTubePlayer({
     const player = playerRef.current;
     if (!player || segmentEnd.current === null || loop.current.remaining <= 0) return false;
     loop.current.remaining--;
-    seek.current = { backward: true, until: performance.now() + 1200 };
+    seek.current = { start: loop.current.start, backward: true, until: performance.now() + 1200 };
     player.seekTo(loop.current.start, true);
     player.playVideo();
     return true;
@@ -157,7 +157,9 @@ export function YouTubePlayer({
       }
       const time = player.getCurrentTime();
       if (seek.current) {
-        if (seek.current.backward && time >= segmentEnd.current && performance.now() < seek.current.until) return;
+        // 이동 직후 이전 위치와 일시정지 이벤트가 순서 없이 도착할 수 있다.
+        if ((time < seek.current.start - 0.05 || (seek.current.backward && time >= segmentEnd.current)) &&
+            performance.now() < seek.current.until) return;
         seek.current = null;
       }
       if (time >= segmentEnd.current) {
@@ -175,7 +177,7 @@ export function YouTubePlayer({
       return;
     }
     stopWatching();
-    seek.current = { backward: player.getCurrentTime() >= end, until: performance.now() + 1200 };
+    seek.current = { start, backward: player.getCurrentTime() >= end, until: performance.now() + 1200 };
     loop.current = { start, remaining: repeats - 1 };
     segmentEnd.current = end;
     blockedEnd.current = null;

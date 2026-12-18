@@ -29,3 +29,31 @@ test("손상되거나 허용 범위를 벗어난 보정값은 무시한다", () 
   expect(parseTrim("{")).toEqual(zeroTrim);
   expect(parseTrim('{"start":21,"end":0}')).toEqual(zeroTrim);
 });
+
+test("기존 자막의 작은 겹침은 같은 경계에서 나누고 원본과 짧은 발화는 유지한다", () => {
+  const video = VIDEOS[1];
+  const pair = (start: number, end: number) => ({ ...video, sentences: [
+    { ...video.sentences[0], start: 1, end: 3.2 }, { ...video.sentences[1], start, end },
+  ] });
+  const v = pair(3, 5);
+  expect(segment(v,0,0,zeroTrim).end).toBeCloseTo(3.1);
+  expect(segment(v,1,0,zeroTrim).start).toBeCloseTo(3.1);
+  expect(v.sentences[1].start).toBe(3);
+  expect(segment(pair(3,3.3),1,0,zeroTrim).start).toBe(3);
+  expect(segment(pair(2,5),1,0,zeroTrim).start).toBe(2);
+});
+
+test("영상 끝에서 전체 싱크 이동이 문장별로 보정한 발화 길이를 잘라내지 않는다", () => {
+  const base = VIDEOS[1];
+  const video = { ...base, durationSec:5, sentences:[
+    { ...base.sentences[0], start:0.3, end:1.3 },
+    { ...base.sentences[1], start:3.7, end:4.7 },
+  ] };
+  for (const [i,shift] of [[0,-2],[1,2]]) {
+    const trim = { start:-1, end:1 };
+    const original = segment(video,i,0,trim);
+    const moved = segment(video,i,shift,trim);
+    expect(moved.end - moved.start).toBeCloseTo(original.end - original.start);
+    expect(i === 0 ? moved.start : moved.end).toBeCloseTo(i === 0 ? 0 : 5);
+  }
+});

@@ -291,7 +291,10 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
   const saves = useRef<Promise<void>[]>([]);
   const [rate, setRate] = useState<number>(1);
   // Moves every segment earlier (-) or later (+) when the captions run off the audio.
-  const [sync, setSync] = useState(0);
+  const syncKey = `dictation-sync:${user}:${video.id}`;
+  const saved = parseTrim(useSyncExternalStore(subscribeTrim, () => readTrim(syncKey), () => null));
+  const [preview, setPreview] = useState<number | null>(null);
+  const sync = preview ?? saved.start / 10;
   const [playing, setPlaying] = useState(false);
   const [failedSave, setFailedSave] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -331,6 +334,14 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
     player.current?.playSegment(start, end, rate, repeatCount());
   };
 
+  const commitSync = (value: number) => {
+    const tenths = Math.round(value * 10);
+    saveTrim(syncKey, { start: tenths, end: tenths });
+    setPreview(null);
+    if (index !== null) play(index, tenths / 10);
+  };
+  const bounds = current && index !== null ? segment(video, index, sync, trim) : null;
+
   const adjust = (value: Trim) => {
     if (index === null || !current) return;
     saveTrim(trimKey, value);
@@ -339,7 +350,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
 
   // A new sentence plays its segment by itself, including one that arrives while waiting.
   useEffect(() => {
-    if (index === null || waiting) return;
+    if (index === null || waiting) { player.current?.stop(); return; }
     play(index);
     // Only a sentence change replays; changing speed or sync applies to the next play.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -498,15 +509,15 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
           max={SYNC_RANGE}
           step={0.1}
           value={sync}
-          onValueChange={(v) => setSync(Math.round((v as number) * 10) / 10)}
-          onValueCommitted={(v) => index !== null && play(index, Math.round((v as number) * 10) / 10)}
+          onValueChange={(v) => setPreview(Math.round((v as number) * 10) / 10)}
+          onValueCommitted={(v) => commitSync(v as number)}
           onPointerDown={keepKeyboard}
           className="flex-1"
         />
         <button
           type="button"
           onPointerDown={keepKeyboard}
-          onClick={() => { setSync(0); if (index !== null) play(index, 0); }}
+          onClick={() => commitSync(0)}
           disabled={sync === 0}
           aria-label="싱크 되돌리기"
           className="min-w-14 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums disabled:cursor-default"
@@ -520,7 +531,8 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
           <summary className="cursor-pointer text-muted-foreground">
             이 문장만 미세 조정{trim.start || trim.end ? " · 보정 중" : ""}
           </summary>
-          <p className="my-2 text-xs text-muted-foreground">위 싱크는 전체에 적용돼요. 아래는 이 문장만 0.1초씩 조절하고 이 기기에 저장해요.</p>
+          <p className="my-2 text-xs text-muted-foreground">위 싱크는 영상 전체에, 아래 보정은 이 문장에만 적용돼요. 둘 다 이 기기에 저장돼요.</p>
+          {bounds && <p className="mb-2 text-xs tabular-nums">재생 구간 {bounds.start.toFixed(2)}초 ~ {bounds.end.toFixed(2)}초</p>}
           {(["start", "end"] as const).map((edge) => {
             const label = edge === "start" ? "시작" : "끝";
             return (
