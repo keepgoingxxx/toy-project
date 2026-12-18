@@ -42,8 +42,8 @@ export function repeatCount() {
 export function RepeatControl() {
   const saved = useStored(repeatKey);
   return <label className="flex items-center gap-1 text-xs text-muted-foreground">
-    문장 반복
-    <select className="rounded-lg border bg-background p-2 text-foreground" value={saved || "1"}
+    <span><span className="max-sm:sr-only">문장 </span>반복</span>
+    <select className="rounded-lg border bg-background p-2 text-foreground max-sm:h-10" value={saved || "1"}
       onChange={e => write(repeatKey, e.target.value)} aria-label="문장 반복 횟수">
       {[1,2,3,5].map(n => <option key={n} value={n}>{n}회</option>)}
     </select>

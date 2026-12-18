@@ -181,7 +181,7 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
           )}
           <DictationInput inputRef={inputRef} answer={sentence.text} value={input}
             onChange={setInput} onConfirm={confirm} blockTypos={blockTypos} onToggle={onToggle} />
-          <div className="-mr-2 flex flex-wrap justify-end gap-0.5">
+          <div className="grid grid-cols-2 gap-1 max-sm:[&_button]:h-10 sm:-mr-2 sm:flex sm:flex-wrap sm:justify-end">
             <Button
               variant="ghost"
               size="sm"
@@ -438,7 +438,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
       <YouTubePlayer
         ref={player}
         videoId={video.id}
-        className="sticky top-0 z-20 [main:has(textarea:focus)_&]:relative"
+        className="practice-player sticky top-0 z-20 [main:has(textarea:focus)_&]:relative"
         onSegmentPlayingChange={setPlaying}
         onBlocked={() => setBlocked(true)}
         onPlay={() => setBlocked(false)}
@@ -465,11 +465,12 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* 모바일 브라우저의 동영상 도구가 표시되는 오른쪽 아래를 비워 둔다. */}
+      <div className="flex flex-wrap items-center gap-2 max-sm:pt-1">
         <Button
           variant="outline"
           className={cn(
-            "min-w-28",
+            "min-w-28 max-sm:h-10 max-sm:min-w-0 max-sm:px-2 max-sm:[&_kbd]:hidden",
             playing && "border-primary/35 text-correct [&_svg]:animate-pulse",
           )}
           disabled={!current}
@@ -481,7 +482,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
           {playing ? "듣는 중" : "다시 듣기"}
           <Key>R</Key>
         </Button>
-        <div role="group" aria-label="재생 속도" className="flex gap-1">
+        <div role="group" aria-label="재생 속도" className="flex gap-1 max-sm:order-last max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-2 max-sm:[&_kbd]:hidden">
           {SPEEDS.map((sp) => (
             <Toggle
               key={sp.rate}
@@ -490,7 +491,7 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
               onPressedChange={() => setRate(sp.rate)}
               title={`${sp.label} ${sp.key} (입력 중에는 Alt+${sp.key})`}
               onPointerDown={keepKeyboard}
-              className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12"
+              className="aria-pressed:border-primary/45 aria-pressed:bg-primary/12 max-sm:h-10 max-sm:px-1"
             >
               {sp.label}
               <Key>{sp.key}</Key>

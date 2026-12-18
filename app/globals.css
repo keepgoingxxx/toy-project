@@ -142,3 +142,8 @@
   background: color-mix(in oklab, var(--primary) 16%, transparent);
   box-shadow: inset 0 -2px 0 var(--primary);
 }
+
+/* 연습 화면에서는 상단 메뉴와 영상이 같은 위치에 고정되지 않도록 한다. */
+body:has(main .practice-player) > header {
+  position: relative;
+}
