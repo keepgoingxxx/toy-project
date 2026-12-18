@@ -133,28 +133,49 @@ export function lengthMask(answer: string): string {
   return maskWords(answer).join(" ").replace(/[A-Za-z0-9]/g, "*");
 }
 
-type MaskRun = { text: string; state: "correct" | "wrong" | "pending" };
+type InputRun = { text: string; state: "correct" | "wrong" | "neutral" };
 
-/** 글자 위치만 비교하고 연속된 같은 색은 묶는다. 채점이나 학습 기록에는 관여하지 않는다. */
-export function liveMask(answer: string, input: string): MaskRun[] {
-  const typed = input.toLowerCase().split(/[\s-]+/).map(w => w.replace(/[^a-z0-9]/g, "")).filter(Boolean);
-  if (!typed.length) return [{ text: lengthMask(answer), state: "pending" }];
-  const runs: MaskRun[] = [];
+// 정답을 화면에 복사하지 않고, 입력한 원문 그대로 같은 색끼리 묶는다.
+export function liveInput(answer: string, input: string): InputRun[] {
+  const expected = answer.toLowerCase().split(/[\s-]+/).map(w => w.replace(/[^a-z0-9]/g, "")).filter(Boolean);
+  const runs: InputRun[] = [];
   let word = 0, letter = 0;
-  for (const c of maskWords(answer).join(" ").toLowerCase()) {
-    let state: MaskRun["state"] = "pending";
-    let text = c;
-    if (c === " " || c === "-") {
-      word++;
-      letter = 0;
-    } else if (c !== "'") {
-      text = "*";
-      const actual = typed[word]?.[letter++];
-      if (actual !== undefined) state = actual === c ? "correct" : "wrong";
+  for (const c of input) {
+    let state: InputRun["state"] = "neutral";
+    if (/^[a-z0-9]$/i.test(c)) {
+      state = expected[word]?.[letter] === c.toLowerCase() ? "correct" : "wrong";
+      letter++;
+    } else if (/[\s-]/.test(c)) {
+      if (letter) {
+        if (letter < expected[word]?.length) state = "wrong";
+        word++;
+        letter = 0;
+      }
+    } else if (/\p{L}|\p{N}/u.test(c)) {
+      state = "wrong";
     }
-    const previous = runs.at(-1);
-    if (previous?.state === state) previous.text += text;
-    else runs.push({ text, state });
+    const last = runs.at(-1);
+    if (last?.state === state) last.text += c;
+    else runs.push({ text: c, state });
   }
   return runs;
+}
+
+// 삭제는 항상 허용한다. 붙여넣기와 중간 수정은 새로 삽입한 부분만 검사한다.
+export function acceptedEdit(answer: string, previous: string, next: string, caret: number) {
+  const suffix = next.slice(caret);
+  const oldEnd = previous.endsWith(suffix) ? previous.length - suffix.length : previous.length;
+  let start = 0;
+  while (start < caret && start < oldEnd && previous[start] === next[start]) start++;
+  if (start === caret) return { value: next, caret };
+  let offset = 0;
+  for (const run of liveInput(answer, next.slice(0, caret))) {
+    if (run.state === "wrong" && offset + run.text.length > start) {
+      const stop = Math.max(start, offset);
+      if (stop === start) return { value: previous, caret: start };
+      return { value: next.slice(0, stop) + suffix, caret: stop };
+    }
+    offset += run.text.length;
+  }
+  return { value: next, caret };
 }

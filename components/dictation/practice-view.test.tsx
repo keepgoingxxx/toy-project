@@ -493,21 +493,50 @@ test("단축키: X·V·B는 속도, R은 다시 듣기, Ctrl/Alt+N·P는 문장 
   expect(counter()).toHaveTextContent(`1 / ${n}`);
 });
 
-test("입력과 수정·삭제에 따라 별의 색만 바뀌고 정답은 노출하지 않는다", () => {
+test("별은 그대로 두고 입력한 실제 글자에 색을 표시하며 스크롤을 맞춘다", () => {
   render(<PracticeView video={VIDEOS[1]} />);
   const mask = screen.getByLabelText("단어 3개");
-  const type = (value: string) => fireEvent.change(input(), { target: { value } });
-  type("tha");
+  const field = input();
+  fireEvent.change(field, {target:{value:"tha"}});
   expect(mask.textContent).toBe("*** ***** *****");
-  expect(mask.children[0]).toHaveClass("text-green-700", "dark:text-green-400");
-  expect(mask.children[0].textContent).toBe("**");
-  expect(mask.children[1]).toHaveClass("text-red-700", "dark:text-red-400");
-  expect(mask.children[1].textContent).toBe("*");
-  type("the");
-  expect(mask.children[0].textContent).toBe("***");
-  expect(mask.querySelector(".text-red-700")).toBeNull();
-  type("");
-  expect(mask.querySelector(".text-green-700")).toBeNull();
-  expect(mask.textContent).toBe("*** ***** *****");
-  expect(readProgress(VIDEOS[1].id, VIDEOS[1].sentences.length).pos).toBe(0);
+  expect(mask.children).toHaveLength(0);
+  const mirror = field.nextElementSibling!;
+  expect(mirror).toHaveAttribute("aria-hidden","true");
+  expect(mirror.textContent).toBe("tha");
+  expect(mirror.children[0]).toHaveClass("text-green-700","dark:text-green-400");
+  expect(mirror.children[0].textContent).toBe("th");
+  expect(mirror.children[1]).toHaveClass("text-red-700","dark:text-red-400");
+  expect(mirror.children[1].textContent).toBe("a");
+  fireEvent.change(field,{target:{value:"The\nhuman"}});
+  expect(mirror.textContent).toBe("The\nhuman");
+  expect(mirror.querySelector(".text-red-700")).toBeNull();
+  fireEvent.scroll(field,{target:{scrollTop:35}});
+  expect(mirror.scrollTop).toBe(35);
+  fireEvent.change(field,{target:{value:""}});
+  expect(field.nextElementSibling).toBeNull();
+});
+
+test("오타 차단 설정이 유지되고 잘못된 키 뒤에도 연속으로 입력한다", () => {
+  const view = render(<PracticeView video={VIDEOS[1]} />);
+  const toggle = () => screen.getByRole("checkbox",{name:"오타 입력 막기"});
+  expect(toggle()).not.toBeChecked();
+  fireEvent.click(toggle());
+  expect(input()).toHaveFocus();
+  fireEvent.change(input(),{target:{value:"th"}});
+  fireEvent.change(input(),{target:{value:"tha"}});
+  expect(input()).toHaveValue("th");
+  expect(screen.getByText("틀린 글자는 입력되지 않아요.")).toBeInTheDocument();
+  fireEvent.change(input(),{target:{value:"the"}});
+  expect(input()).toHaveValue("the");
+  view.unmount();
+  render(<PracticeView video={VIDEOS[1]} />);
+  expect(toggle()).toBeChecked();
+  fireEvent.compositionStart(input());
+  fireEvent.change(input(),{target:{value:"한"}});
+  expect(input()).toHaveValue("한");
+  fireEvent.compositionEnd(input());
+  expect(input()).toHaveValue("");
+  fireEvent.click(toggle());
+  fireEvent.change(input(),{target:{value:"tha"}});
+  expect(input()).toHaveValue("tha");
 });

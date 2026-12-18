@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { grade, hintFor, lengthMask, liveMask, nextWordInput } from "./grading";
+import { grade, hintFor, lengthMask, liveInput, acceptedEdit, nextWordInput } from "./grading";
 
 describe("grade", () => {
   test.each([
@@ -102,14 +102,24 @@ test("숫자 일부만 맞아도 원래 단어 위치에 오답을 표시한다"
   expect(grade("21", "twenty").missed).toEqual([0]);
 });
 
-test("실시간 별표는 대소문자와 문장 부호를 무시하고 단어별로 비교한다", () => {
-  expect(liveMask("The human voice.", "tha")).toEqual([
-    {text:"**",state:"correct"}, {text:"*",state:"wrong"}, {text:" ***** *****",state:"pending"},
+test("입력한 문자만 색상별로 나누고 단어 경계와 원문을 유지한다", () => {
+  expect(liveInput("The human voice.", "tha")).toEqual([
+    { text:"th", state:"correct" }, { text:"a", state:"wrong" },
   ]);
-  expect(liveMask("The human voice.", "TH   human, V").map(run=>run.text)).toEqual(["**","* ","*****"," ","*","****"]);
-  for (const input of ["I'M a two-minute guy.", "im a two minute guy"]) {
-    const runs = liveMask("I'm a two-minute guy.", input);
-    expect(runs.map(r=>r.text).join("")).toBe("*'* * ***-****** ***");
-    expect(runs.filter(r=>r.state !== "correct").some(r=>r.text.includes("*"))).toBe(false);
+  for (const typed of ["I'M a two-minute guy.", "im  a\ntwo minute guy"]) {
+    const runs = liveInput("I'm a two-minute guy.",typed);
+    expect(runs.map(r=>r.text).join("")).toBe(typed);
+    expect(runs.some(r=>r.state==="wrong")).toBe(false);
   }
+  expect(liveInput("The human", "thex human").filter(r=>r.state==="wrong")).toEqual([{text:"x",state:"wrong"}]);
+});
+
+test("오타 차단은 삭제·중간 수정·선택 교체와 붙여넣기를 처리한다", () => {
+  const answer = "The human voice.";
+  expect(acceptedEdit(answer, "th", "tha", 3).value).toBe("th");
+  expect(acceptedEdit(answer, "th", "th ", 3).value).toBe("th");
+  expect(acceptedEdit(answer, "", "The huxan", 9).value).toBe("The hu");
+  expect(acceptedEdit(answer, "the human", "th human", 2).value).toBe("th human");
+  expect(acceptedEdit(answer, "th human", "the human", 3).value).toBe("the human");
+  expect(acceptedEdit(answer, "the human", "tha human", 3)).toEqual({value:"the human",caret:2});
 });

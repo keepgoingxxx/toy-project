@@ -9,11 +9,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
-import { Textarea } from "@/components/ui/textarea";
+import { DictationInput } from "./dictation-input";
 import { Toggle } from "@/components/ui/toggle";
 import { SyncReport } from "./sync-report";
 import { audioMatch } from "@/lib/practice/audio-match";
-import { grade, hintFor, liveMask, nextWordInput } from "@/lib/practice/grading";
+import { grade, hintFor, lengthMask, nextWordInput } from "@/lib/practice/grading";
 import { type PracticeSentence, sentenceWords } from "@/lib/practice/material";
 import { saveAccountResult } from "@/lib/practice/account-results";
 import type { PendingClip } from "@/lib/practice/catalog";
@@ -68,12 +68,14 @@ type StepProps = {
   onSaveFailed: (index: number) => void;
   review: boolean;
   onDone: (correct: boolean, saved: Promise<void>) => void;
+  blockTypos: boolean;
+  onToggle: (enabled: boolean) => void;
   focusNextRef: RefObject<number | null>;
   onNext: () => void;
 };
 
 /** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
-function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone, focusNextRef, onNext }: StepProps) {
+function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone, blockTypos, onToggle, focusNextRef, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
   const [input, setInput] = useState("");
   const [letterHint, setLetterHint] = useState(false);
@@ -165,12 +167,7 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
             <p className="flex items-baseline gap-2.5 px-3.5">
               <span className="shrink-0 text-xs text-muted-foreground">글자 수</span>
               <span lang="en" aria-label={`단어 ${sentenceWords(sentence.text).length}개`} className="font-mono text-[15px] leading-relaxed tracking-[.08em] text-muted-foreground [overflow-wrap:anywhere] [word-spacing:.15em]">
-                {liveMask(sentence.text, input).map(({ text, state }, i) => (
-                  <span key={i} className={cn(
-                    state === "correct" && "font-semibold text-green-700 dark:text-green-400",
-                    state === "wrong" && "font-semibold text-red-700 underline decoration-dotted underline-offset-2 dark:text-red-400",
-                  )}>{text}</span>
-                ))}
+                {lengthMask(sentence.text)}
               </span>
             </p>
           )}
@@ -182,28 +179,8 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
               </span>
             </p>
           )}
-          <Textarea
-            ref={inputRef}
-            lang="en"
-            rows={2}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter confirms; Enter that commits a Korean IME composition does not.
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
-                e.preventDefault();
-                confirm();
-              }
-            }}
-            placeholder="들은 문장을 그대로 입력하세요"
-            aria-label="들은 문장"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            enterKeyHint="done"
-            className="min-h-[92px] rounded-2xl px-3.5 text-base md:text-base"
-          />
+          <DictationInput inputRef={inputRef} answer={sentence.text} value={input}
+            onChange={setInput} onConfirm={confirm} blockTypos={blockTypos} onToggle={onToggle} />
           <div className="-mr-2 flex flex-wrap justify-end gap-0.5">
             <Button
               variant="ghost"
@@ -298,6 +275,10 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
   const total = growth && !growth.complete ? Infinity : n;
   const progress = useProgress(video.id, count);
   const [index, setIndex] = useState<number | null>(null);
+  const [blockTypos, setBlockTypos] = useState(() => {
+    try { return localStorage.getItem("dictation:block-typos") === "1"; }
+    catch { return false; }
+  });
   const focusNextRef = useRef<number | null>(null);
   const reviewing = review.length > 0;
   const position = reviewing ? review.indexOf(index ?? review[0]) : (index ?? 0);
@@ -609,6 +590,12 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
               player.current?.stop();
               recordStudy(user, 0, correct);
               if (reviewing) saves.current.push(saved);
+            }}
+            blockTypos={blockTypos}
+            onToggle={(enabled) => {
+              setBlockTypos(enabled);
+              try { localStorage.setItem("dictation:block-typos", enabled ? "1" : "0"); }
+              catch { /* 저장이 차단된 환경에서는 이번 연습에만 적용한다. */ }
             }}
             focusNextRef={focusNextRef}
             onNext={next}
