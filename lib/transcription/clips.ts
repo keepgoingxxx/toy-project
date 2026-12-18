@@ -77,19 +77,26 @@ const round = (t: number) => Math.round(t * 1000) / 1000;
  */
 export function clipSentences(answer: ClipAnswer, index: number, durationSec: number): PracticeSentence[] {
   const { at, until, from, to } = clipRange(index, durationSec);
-  const raw = answer.sentences ?? [];
-  // Some answers come back relative to the clip; shift them onto the video timeline.
-  const relative = from > 0 && raw.length > 0 && raw.every((s) => s.end <= to - from + 1) && raw[0].start < from - LEAD_SEC;
-  const end = Math.min(durationSec, MAX_DURATION_SEC);
+  const raw = (answer.sentences ?? []).filter((s) =>
+    Number.isFinite(s.start) && Number.isFinite(s.end) && s.end > s.start,
+  );
+  // 한 문장의 잘못된 종료 시각 때문에 구간 전체를 버리지 않는다.
+  // 두 기준이 모두 가능하면 요청한 영상 기준을 우선한다.
+  const fits = (offset: number) => raw.filter((s) =>
+    s.start + offset >= at - EDGE_SLACK_SEC && s.start + offset < until + EDGE_SLACK_SEC &&
+    s.end + offset <= to + 1,
+  ).length;
+  const relative = from > 0 && raw.some((s) => s.start < from - LEAD_SEC) && fits(from) > fits(0);
   return raw
     .map((s) => (relative ? { ...s, start: s.start + from, end: s.end + from } : s))
-    .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end))
-    .filter((s) => round(s.start) < end && s.end > 0)
+    .filter((s) => s.end <= to + 1)
+    .filter((s) => round(s.start) < to && s.end > 0)
     .filter((s) => s.start >= at - EDGE_SLACK_SEC && s.start < until + EDGE_SLACK_SEC)
     .sort((a, b) => a.start - b.start)
     .map(toSentence)
     .filter((s): s is PracticeSentence => s !== null)
-    .map((s) => ({ ...s, start: round(Math.max(0, s.start)), end: round(Math.min(Math.max(s.end, s.start + 0.5), end)) }));
+    .map((s) => ({ ...s, start: round(Math.max(0, s.start)), end: round(Math.min(s.end, to)) }))
+    .filter((s) => s.start < s.end);
 }
 
 const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9' ]/g, "").split(" ").filter(Boolean).join(" ");

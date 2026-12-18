@@ -120,3 +120,22 @@ describe("joinClips", () => {
 test("영상 종료 시점부터 시작하는 잘못된 문장을 버린다", () => {
   expect(clipSentences(answer([{ start: 20, end: 21, words: w("Late") }]), 0, 20)).toEqual([]);
 });
+
+test("잘못된 시각 하나가 다른 문장의 상대 시각 변환을 막지 않는다", () => {
+  const rows = clipSentences(answer([
+    { start: 6, end: 8, words: w("first") },
+    { start: 14, end: 16, words: w("second") },
+    { start: 30, end: 999, words: w("bad") },
+  ]), 3, 589);
+  expect(rows.slice(0, 2)).toMatchObject([{ start: 141, end: 143 }, { start: 149, end: 151 }]);
+  expect(rows.every((row) => row.end <= 210)).toBe(true);
+});
+
+test("짧은 발화를 다음 문장까지 늘리지 않고 반올림 후 길이가 없는 구간은 제외한다", () => {
+  const rows = clipSentences(answer([
+    { start: 5, end: 5.2, words: w("Yes.") },
+    { start: 5.2, end: 6, words: w("Go.") },
+    { start: 8, end: 8.0001, words: w("noise") },
+  ]), 0, 60);
+  expect(rows).toMatchObject([{ start: 5, end: 5.2 }, { start: 5.2, end: 6 }]);
+});

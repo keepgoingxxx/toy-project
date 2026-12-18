@@ -3,7 +3,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, EyeIcon, LanguagesIcon, LightbulbIcon, RotateCcwIcon, SkipForwardIcon, Volume2Icon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { saveAccountResult } from "@/lib/practice/account-results";
 import type { PendingClip } from "@/lib/practice/catalog";
 import { saveResult, type SentenceCount } from "@/lib/practice/progress";
 import type { PracticeVideo } from "@/lib/practice/videos";
+import { parseTrim, readTrim, saveTrim, segment, subscribeTrim, type Trim, zeroTrim } from "@/lib/practice/segment";
 import { formatDuration } from "@/lib/practice/format-duration";
 import { ignoreShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
@@ -273,11 +274,20 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
   const clip = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
 
-  const play = (i: number, shift = sync) => {
+  const trimKey = `dictation-trim:${video.id}:${index}:${current?.start}:${current?.end}`;
+  const trim = parseTrim(useSyncExternalStore(subscribeTrim, () => readTrim(trimKey), () => null));
+
+  const play = (i: number, shift = sync, correction = trim) => {
     const s = video.sentences[i];
     if (!s) return;
-    const start = Math.max(0, s.start + shift);
-    player.current?.playSegment(start, start + (s.end - s.start), rate);
+    const { start, end } = segment(video, i, shift, correction);
+    player.current?.playSegment(start, end, rate);
+  };
+
+  const adjust = (value: Trim) => {
+    if (index === null || !current) return;
+    saveTrim(trimKey, value);
+    play(index, sync, value);
   };
 
   // A new sentence plays its segment once by itself, including one that arrives while waiting.
@@ -447,7 +457,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
         <button
           type="button"
           onPointerDown={keepKeyboard}
-          onClick={() => setSync(0)}
+          onClick={() => { setSync(0); if (index !== null) play(index, 0); }}
           disabled={sync === 0}
           aria-label="싱크 되돌리기"
           className="min-w-14 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums disabled:cursor-default"
@@ -456,7 +466,32 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
           {sync.toFixed(1)}초
         </button>
       </div>
-      <p className="-mt-2 text-xs text-muted-foreground">문장 앞이 잘리면 왼쪽, 끝이 잘리거나 앞 문장이 섞이면 오른쪽으로 옮기세요.</p>
+      {current && (
+        <details className="-mt-2 text-sm">
+          <summary className="cursor-pointer text-muted-foreground">
+            이 문장만 미세 조정{trim.start || trim.end ? " · 보정 중" : ""}
+          </summary>
+          <p className="my-2 text-xs text-muted-foreground">위 싱크는 전체에 적용돼요. 아래는 이 문장만 0.1초씩 조절하고 이 기기에 저장해요.</p>
+          {(["start", "end"] as const).map((edge) => {
+            const label = edge === "start" ? "시작" : "끝";
+            return (
+              <div key={edge} className="flex items-center gap-2 py-1">
+                <span className="flex-1 tabular-nums">{label} {trim[edge] > 0 ? "+" : ""}{(trim[edge] / 10).toFixed(1)}초</span>
+                {[-1, 1].map((step) => (
+                  <Button key={step} type="button" variant="outline" size="sm" onPointerDown={keepKeyboard}
+                    disabled={Math.abs(trim[edge] + step) > 20}
+                    aria-label={label + (step < 0 ? " 0.1초 앞당기기" : " 0.1초 늦추기")}
+                    onClick={() => adjust({ ...trim, [edge]: trim[edge] + step })}>
+                    {step < 0 ? "앞당기기" : "늦추기"}
+                  </Button>
+                ))}
+              </div>
+            );
+          })}
+          <Button type="button" variant="ghost" size="sm" disabled={!trim.start && !trim.end}
+            onClick={() => adjust(zeroTrim)}>이 문장 보정 초기화</Button>
+        </details>
+      )}
 
       {waiting && growth ? (
         <NextClipStatus videoId={video.id} growth={growth} clip={clip} />

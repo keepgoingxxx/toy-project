@@ -127,7 +127,7 @@ This clip covers ${from} to ${to} seconds of the video. Transcribe verbatim, in 
 
 Return every sentence that STARTS between ${at} and ${until} seconds of the video, in order. If such a sentence runs past ${until}, finish it. Skip sentences that start before ${at} or after ${until}.
 For each sentence:
-- start, end: seconds from the start of the full video (not the clip) when the sentence is spoken.
+- start, end: seconds from the start of the full video (not the clip) at the first audible phoneme and the end of the last spoken word. Use fractional seconds to the nearest 0.1 s, not whole seconds or mm:ss. Check each boundary against the audio independently. Exclude pauses and neighboring speech. Keep start < end and end <= ${to}.
 - words: the sentence word by word as spoken, each item exactly one word with its punctuation attached (e.g. "doesn't", "Hello,"). Write contractions as spoken. Do not paraphrase, summarize, or fix grammar. No sound descriptions such as [Music] or (Laughter), no speaker labels. Keep a sentence under 25 words; split a longer one where it naturally pauses.
   m: the short Korean meaning that word has in THIS sentence (a few Korean words). For function words say their role briefly, e.g. "그 (관사)". For names give the reading and what it is, e.g. "솔로몬 (사람 이름)". Leave m empty for words covered by a phrase.
 - phrases: idioms and multi-word expressions whose meaning is not the sum of their words (phrasal verbs like "put off", fixed phrases like "a lot of", "kind of"), as the 0-based positions of their words in "words" (they may be separated, like "put ... off") and one short Korean meaning for the whole expression.

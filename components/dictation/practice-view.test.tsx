@@ -125,3 +125,20 @@ test("다음 문장으로 넘어가도 이전 문장의 계정 저장 실패를 
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
   expect(input()).toBeEnabled();
 });
+
+test("문장별 보정은 다음 문장에 섞이지 않고 다시 방문할 때 복원된다", () => {
+  const view = render(<PracticeView video={video} />);
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  click("시작 0.1초 앞당기기");
+  click("끝 0.1초 늦추기");
+  expect(screen.getByText("시작 -0.1초")).toBeInTheDocument();
+  expect(screen.getByText("끝 +0.1초")).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "n", code: "KeyN", altKey: true });
+  expect(screen.getByText("시작 0.0초")).toBeInTheDocument();
+  expect(screen.getByText("끝 0.0초")).toBeInTheDocument();
+  view.unmount();
+  render(<PracticeView video={video} />);
+  expect(screen.getByText("끝 +0.1초")).toBeInTheDocument();
+  click("이 문장 보정 초기화");
+  expect(screen.getByText("시작 0.0초")).toBeInTheDocument();
+});
