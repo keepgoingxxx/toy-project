@@ -78,8 +78,8 @@ export function loadApi(): Promise<YTNamespace> {
 }
 
 export type PlayerHandle = {
-  /** Plays [start, end) once at the given speed, then pauses. */
-  playSegment(start: number, end: number, rate: number): void;
+  /** Plays [start, end) at the given speed, then pauses. */
+  playSegment(start: number, end: number, rate: number, repeats?: number): void;
   stop(): void;
 };
 
@@ -112,7 +112,8 @@ export function YouTubePlayer({
   const segmentEnd = useRef<number | null>(null);
   // seekTo 직후에는 이전 재생 시각과 PAUSED 이벤트가 잠시 남을 수 있다.
   const seek = useRef<{ until: number; backward: boolean } | null>(null);
-  const pending = useRef<[number, number, number] | null>(null);
+  const loop = useRef({ start: 0, remaining: 0 });
+  const pending = useRef<[number, number, number, number] | null>(null);
   // A segment whose playback the browser blocked; a tap on the player plays it.
   const blockedEnd = useRef<number | null>(null);
   const callbacks = useRef({ onReady, onSegmentPlayingChange, onBlocked, onPlay, onUnavailable });
@@ -133,6 +134,16 @@ export function YouTubePlayer({
     callbacks.current.onSegmentPlayingChange?.(false);
   }, [stopWatching]);
 
+  const replay = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || segmentEnd.current === null || loop.current.remaining <= 0) return false;
+    loop.current.remaining--;
+    seek.current = { backward: true, until: performance.now() + 1200 };
+    player.seekTo(loop.current.start, true);
+    player.playVideo();
+    return true;
+  }, []);
+
   const watchSegment = useCallback(() => {
     watcher.current ??= setInterval(() => {
       const player = playerRef.current;
@@ -150,20 +161,22 @@ export function YouTubePlayer({
         seek.current = null;
       }
       if (time >= segmentEnd.current) {
+        if (replay()) return;
         player.pauseVideo();
         endSegment();
       }
     }, 30);
-  }, [endSegment]);
+  }, [endSegment, replay]);
 
-  const playSegment = useCallback((start: number, end: number, rate: number) => {
+  const playSegment = useCallback((start: number, end: number, rate: number, repeats = 1) => {
     const player = playerRef.current;
     if (!player) {
-      pending.current = [start, end, rate];
+      pending.current = [start, end, rate, repeats];
       return;
     }
     stopWatching();
     seek.current = { backward: player.getCurrentTime() >= end, until: performance.now() + 1200 };
+    loop.current = { start, remaining: repeats - 1 };
     segmentEnd.current = end;
     blockedEnd.current = null;
     player.setPlaybackRate(rate);
@@ -218,6 +231,7 @@ export function YouTubePlayer({
               callbacks.current.onPlay?.();
             } else if (data === ENDED || data === PAUSED) {
               if (seek.current && performance.now() < seek.current.until) return;
+              if (data === ENDED && replay()) return;
               // Paused from the player's own controls, or the video ran out.
               endSegment();
             }
@@ -250,7 +264,7 @@ export function YouTubePlayer({
       playerRef.current = null;
       el.remove();
     };
-  }, [videoId, stopWatching, endSegment, watchSegment, playSegment]);
+  }, [videoId, stopWatching, endSegment, watchSegment, playSegment, replay]);
 
   return (
     <div

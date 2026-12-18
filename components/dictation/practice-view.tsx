@@ -26,6 +26,7 @@ import { AnswerFeedback, type Outcome } from "./answer-feedback";
 import { BottomBar, PageColumn } from "./page-shell";
 import { FAILURE, useClipMaking } from "./use-clip-making";
 import { useProgress } from "./use-progress";
+import { recordStudy, RepeatControl, repeatCount, useStudyTime } from "./study";
 import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
 
 // Playback speeds offered next to "다시 듣기"; key is the shortcut.
@@ -63,12 +64,13 @@ type StepProps = {
   index: number;
   last: boolean;
   onSaveFailed: (index: number) => void;
-  onDone: () => void;
+  review: boolean;
+  onDone: (correct: boolean, saved: Promise<void>) => void;
   onNext: () => void;
 };
 
 /** One sentence: input, hint, grading, and feedback. Remounted for every sentence. */
-function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext }: StepProps) {
+function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone, onNext }: StepProps) {
   const sentence: PracticeSentence = video.sentences[index];
   const [input, setInput] = useState("");
   const [letterHint, setLetterHint] = useState(false);
@@ -80,6 +82,36 @@ function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext 
   const [selected, setSelected] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    const input = inputRef.current;
+    const viewport = window.visualViewport;
+    if (!input || !viewport || outcome) return;
+    const main = input.closest("main");
+    function align() {
+      if (!input || !viewport || document.activeElement !== input) return;
+      const rect = input.getBoundingClientRect();
+      const top = viewport.offsetTop + 12;
+      const bottom = Math.max(top + rect.height, viewport.offsetTop + viewport.height - 84);
+      const delta = rect.top < top ? rect.top - top : Math.max(0, rect.bottom - bottom);
+      if (delta) window.scrollBy(0, delta);
+    }
+    function adjust() {
+      if (!input || !viewport || document.activeElement !== input) return;
+      if (main) main.style.paddingBottom = Math.max(0, window.innerHeight - viewport.height) + "px";
+      align();
+    }
+    function reset() { main?.style.removeProperty("padding-bottom"); }
+    input.addEventListener("focus", adjust);
+    input.addEventListener("blur", reset);
+    viewport.addEventListener("resize", adjust);
+    return () => {
+      reset();
+      input.removeEventListener("focus", adjust);
+      input.removeEventListener("blur", reset);
+      viewport.removeEventListener("resize", adjust);
+    };
+  }, [outcome]);
+
   const finish = (next: Outcome) => {
     if (outcome) return; // one check per sentence
     setOutcome(next);
@@ -87,12 +119,12 @@ function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext 
       next.kind === "graded"
         ? { correct: next.grade.correct, missed: next.grade.missed, hint: hintUsed, revealed: false }
         : { correct: false, missed: [], hint: hintUsed, revealed: true };
-    saveResult(video.id, count, index, result, sentence.end);
-    void saveAccountResult(video.id, index, sentence.text, result).then((status) => {
+    if (!review) saveResult(video.id, count, index, result, sentence.end);
+    const saved = saveAccountResult(video.id, index, sentence.text, result).then((status) => {
       if (status === "failed") onSaveFailed(index);
     });
     inputRef.current?.blur();
-    onDone();
+    onDone(result.correct, saved);
   };
   const confirm = () => {
     if (input.trim()) finish({ kind: "graded", grade: grade(sentence.text, input) });
@@ -222,7 +254,7 @@ function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext 
       <BottomBar>
         {outcome ? (
           <Button size="lg" className="flex-1" onClick={onNext} aria-keyshortcuts="Enter">
-            {last ? "결과 보기" : "다음 문장"}
+            {last ? review ? "복습 마치기" : "결과 보기" : "다음 문장"}
           </Button>
         ) : (
           <Button size="lg" className="flex-1" disabled={!input.trim()} onClick={confirm}>
@@ -234,7 +266,16 @@ function SentenceStep({ video, count, index, last, onSaveFailed, onDone, onNext 
   );
 }
 
-export function PracticeView({ video, growth }: { video: PracticeVideo; growth?: Growth }) {
+type PracticeProps = { video: PracticeVideo; growth?: Growth; user?: string };
+
+export function PracticeView(props: PracticeProps) {
+  const query = useSearchParams();
+  const review = [...new Set((query.get("review") ?? "").split(",").slice(0, 50)
+    .filter(value => /^\d+$/.test(value)).map(Number).filter(i => i < props.video.sentences.length))];
+  return <PracticeSession key={props.video.id + ":" + review.join(",")} {...props} review={review} />;
+}
+
+function PracticeSession({ video, growth, user = "guest", review }: PracticeProps & { review: number[] }) {
   const router = useRouter();
   const n = video.sentences.length;
   // AI-made videos keep their progress as sentences are added (see SentenceCount),
@@ -243,6 +284,11 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const total = growth && !growth.complete ? Infinity : n;
   const progress = useProgress(video.id, count);
   const [index, setIndex] = useState<number | null>(null);
+  const reviewing = review.length > 0;
+  const position = reviewing ? review.indexOf(index ?? review[0]) : (index ?? 0);
+  const previous = reviewing ? review[position - 1] : position - 1;
+  const following = reviewing ? review[position + 1] : position + 1;
+  const saves = useRef<Promise<void>[]>([]);
   const [rate, setRate] = useState<number>(1);
   // Moves every segment earlier (-) or later (+) when the captions run off the audio.
   const [sync, setSync] = useState(0);
@@ -250,11 +296,11 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const [failedSave, setFailedSave] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const player = useRef<PlayerHandle>(null);
-  const resultPath = `/videos/${video.id}/result`;
+  const resultPath = reviewing ? "/missed" : `/videos/${video.id}/result`;
 
   // `?s=<index>` (from the missed-sentence page) opens that sentence directly.
   const startParam = useSearchParams().get("s");
-  const start = startParam !== null && /^\d+$/.test(startParam) && Number(startParam) < n ? Number(startParam) : null;
+  const start = reviewing ? review[0] : startParam !== null && /^\d+$/.test(startParam) && Number(startParam) < n ? Number(startParam) : null;
 
   // Start from the saved next sentence once this device's progress is read.
   // Past the made sentences of a growing video, it waits there for the next clip.
@@ -271,8 +317,9 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   }, [waiting, total, n, router, resultPath]);
   const current = index === null ? undefined : video.sentences[index];
   const madeUntil = growth?.madeUntilSec ?? video.durationSec;
+  useStudyTime(user, !!current);
   const nearEnd = waiting || (current !== undefined && madeUntil - current.start <= PREFETCH_SEC);
-  const clip = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, Boolean(growth) && nearEnd);
+  const clip = useClipMaking(video.id, growth?.pending ?? null, growth?.signedIn ?? false, !reviewing && Boolean(growth) && nearEnd);
 
   const trimKey = `dictation-trim:${video.id}:${index}:${current?.start}:${current?.end}`;
   const trim = parseTrim(useSyncExternalStore(subscribeTrim, () => readTrim(trimKey), () => null));
@@ -281,7 +328,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
     const s = video.sentences[i];
     if (!s) return;
     const { start, end } = segment(video, i, shift, correction);
-    player.current?.playSegment(start, end, rate);
+    player.current?.playSegment(start, end, rate, repeatCount());
   };
 
   const adjust = (value: Trim) => {
@@ -290,7 +337,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
     play(index, sync, value);
   };
 
-  // A new sentence plays its segment once by itself, including one that arrives while waiting.
+  // A new sentence plays its segment by itself, including one that arrives while waiting.
   useEffect(() => {
     if (index === null || waiting) return;
     play(index);
@@ -300,10 +347,11 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
 
   const next = () => {
     if (index === null) return;
-    if (index < total - 1) setIndex(index + 1);
+    if (following < total) setIndex(following);
     else {
       player.current?.stop();
-      router.push(resultPath);
+      if (reviewing) void Promise.all(saves.current).then(() => router.push(resultPath));
+      else router.push(resultPath);
     }
   };
 
@@ -311,16 +359,16 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   // Chrome keeps Ctrl+N for a new window, so Alt+N/Alt+P work everywhere as well.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.isComposing || index === null) return;
+      if (e.isComposing || index === null || e.target instanceof HTMLSelectElement) return;
       const typing = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
       const ctrl = e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
       const alt = e.altKey && !e.ctrlKey && !e.metaKey;
       const plain = !typing && !e.ctrlKey && !e.altKey && !e.metaKey;
       let handled = true;
       if ((ctrl || alt) && e.code === "KeyN") {
-        if (index < n - 1) setIndex(index + 1);
+        if (following < n) setIndex(following);
       } else if ((ctrl || alt) && e.code === "KeyP") {
-        if (index > 0) setIndex(index - 1);
+        if (position > 0) setIndex(previous);
       } else if ((plain || alt) && e.code === "KeyR") play(index);
       else if (plain || alt) {
         const speed = SPEEDS.find((sp) => sp.code === e.code);
@@ -336,13 +384,13 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
   const shown = index ?? 0;
   const pos = progress?.pos ?? 0;
   const timed = total === Infinity;
-  const done = timed ? (current?.start ?? madeUntil) / video.durationSec : pos / n;
+  const done = reviewing ? (position + 1) / review.length : timed ? (current?.start ?? madeUntil) / video.durationSec : pos / n;
 
   return (
     <PageColumn>
       <div className="-ml-2 flex items-center gap-2.5">
         <Link
-          href={`/videos/${video.id}`}
+          href={reviewing ? "/missed" : `/videos/${video.id}`}
           aria-label="연습 나가기"
           className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
@@ -355,21 +403,21 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             size="icon-sm"
             aria-label="이전 문장으로"
             title="이전 문장 (Ctrl+P · Alt+P)"
-            disabled={index === null || index === 0}
-            onClick={() => index !== null && setIndex(index - 1)}
+            disabled={index === null || position === 0}
+            onClick={() => index !== null && setIndex(previous)}
           >
             <ChevronLeftIcon />
           </Button>
           <span className="min-w-14 text-center text-[13px] text-muted-foreground tabular-nums">
-            {timed ? `${shown + 1}번째` : `${shown + 1} / ${n}`}
+            {reviewing ? `오답 ${position + 1} / ${review.length}` : timed ? `${shown + 1}번째` : `${shown + 1} / ${n}`}
           </span>
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label="다음 문장으로"
             title="다음 문장 (Ctrl+N · Alt+N)"
-            disabled={index === null || index >= Math.min(n, total) - 1}
-            onClick={() => index !== null && setIndex(index + 1)}
+            disabled={index === null || !(following < n)}
+            onClick={() => index !== null && setIndex(following)}
           >
             <ChevronRightIcon />
           </Button>
@@ -379,7 +427,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
       <YouTubePlayer
         ref={player}
         videoId={video.id}
-        className="sticky top-0 z-20"
+        className="sticky top-0 z-20 [main:has(textarea:focus)_&]:relative"
         onSegmentPlayingChange={setPlaying}
         onBlocked={() => setBlocked(true)}
         onPlay={() => setBlocked(false)}
@@ -406,7 +454,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
         </Alert>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
           className={cn(
@@ -438,6 +486,7 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             </Toggle>
           ))}
         </div>
+        <RepeatControl />
       </div>
 
       <div className="flex items-center gap-3">
@@ -502,9 +551,14 @@ export function PracticeView({ video, growth }: { video: PracticeVideo; growth?:
             video={video}
             count={count}
             index={index}
-            last={index === total - 1}
+            review={reviewing}
+            last={!(following < total)}
             onSaveFailed={setFailedSave}
-            onDone={() => player.current?.stop()}
+            onDone={(correct, saved) => {
+              player.current?.stop();
+              recordStudy(user, 0, correct);
+              if (reviewing) saves.current.push(saved);
+            }}
             onNext={next}
           />
         )

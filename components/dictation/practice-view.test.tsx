@@ -9,7 +9,7 @@ import { PracticeView } from "./practice-view";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(location.search),
 }));
 vi.mock("@/lib/practice/account-results", () => ({ saveAccountResult: vi.fn().mockResolvedValue("guest") }));
 
@@ -141,4 +141,39 @@ test("문장별 보정은 다음 문장에 섞이지 않고 다시 방문할 때
   expect(screen.getByText("끝 +0.1초")).toBeInTheDocument();
   click("이 문장 보정 초기화");
   expect(screen.getByText("시작 0.0초")).toBeInTheDocument();
+});
+
+test("오답 복습에서는 선택한 문장만 이동하며 일반 진도는 유지한다", () => {
+  history.replaceState(null, "", "/?review=0,2,2,9999");
+  try {
+    render(<PracticeView video={video} />);
+    expect(screen.getByText("오답 1 / 2")).toBeInTheDocument();
+    fireEvent.change(input(), { target: { value: first.text } });
+    fireEvent.click(confirmButton());
+    fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
+    expect(screen.getByText("오답 2 / 2")).toBeInTheDocument();
+    fireEvent.change(input(), { target: { value: video.sentences[2].text } });
+    fireEvent.click(confirmButton());
+    expect(screen.getByText("정답이에요")).toBeInTheDocument();
+    expect(screen.getByText("복습 마치기")).toBeInTheDocument();
+    expect(readProgress(video.id, n).pos).toBe(0);
+  } finally { history.replaceState(null, "", "/"); }
+});
+
+test("키보드가 뷰포트를 줄이면 입력창을 올리고 포커스 해제 시 여백을 없앤다", () => {
+  const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
+  const scroll = vi.fn();
+  vi.stubGlobal("visualViewport", viewport);
+  vi.stubGlobal("scrollBy", scroll);
+  try {
+    render(<PracticeView video={video} />);
+    const field = input();
+    vi.spyOn(field, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 440, 320, 92));
+    field.focus();
+    viewport.height = 400;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(scroll).toHaveBeenCalledWith(0, 216);
+    field.blur();
+    expect(field.closest("main")!.style.paddingBottom).toBe("");
+  } finally { vi.unstubAllGlobals(); }
 });

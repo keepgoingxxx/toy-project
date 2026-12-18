@@ -18,6 +18,7 @@ export default async function PracticePage({ params }: PageProps<"/videos/[id]/p
   return (
     <Suspense>
       <PracticeView
+        user={data?.claims?.sub}
         video={{ id, title, channel, durationSec, sentences }}
         growth={
           video.aiMade

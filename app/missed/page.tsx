@@ -100,12 +100,19 @@ export default async function MissedSentencesPage({ searchParams }: PageProps<"/
         videoIds.map((videoId) => {
           const list = groups.get(videoId)!;
           const video = matches.get(list[0]);
+          const indices = list.map(row => matches.get(row)?.at).filter(at => at != null);
           return (
             <section key={videoId} className="flex flex-col gap-1">
               <h2 className="flex items-baseline justify-between gap-2 text-[15px] font-semibold">
                 <span>{video?.title ?? videoId}</span>
                 <span className="shrink-0 text-[13px] font-normal text-muted-foreground tabular-nums">{(count ?? 0) > rows.length && "이 페이지에서 "}{list.length}문장</span>
               </h2>
+              {indices.length > 0 && (
+                <Link prefetch={false} className={buttonVariants({ size: "sm" })}
+                  href={`/videos/${videoId}/practice?review=${indices.join(",")}`}>
+                  오답 집중 복습 · {indices.length}문장
+                </Link>
+              )}
               <ul className="flex flex-col">
                 {list.map((row) => {
                   const match = matches.get(row);

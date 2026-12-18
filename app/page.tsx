@@ -1,3 +1,4 @@
+import { StudyStats } from "@/components/dictation/study";
 import { EarMascot } from "@/components/brand/ear-mascot";
 import { AddVideoForm } from "@/components/dictation/add-video-form";
 import { PageColumn } from "@/components/dictation/page-shell";
@@ -21,6 +22,7 @@ export default async function Home() {
           좋아하는 영상으로 영어 귀를 열어 보세요.
         </p>
       </section>
+      <StudyStats user={data?.claims?.sub ?? "guest"} />
       <h1 className="-mb-1 px-1 font-heading text-base font-semibold">오늘 들을 영상</h1>
       <AddVideoForm videos={videos} signedIn={Boolean(data?.claims)} />
       <VideoList videos={videos} />

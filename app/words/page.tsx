@@ -1,3 +1,4 @@
+import { WordReview } from "@/components/dictation/study";
 import { BookmarkIcon, LogInIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -76,6 +77,7 @@ export default async function WordListPage({ searchParams }: PageProps<"/words">
         <p className="text-[13px] text-muted-foreground">연습하며 추가한 단어예요. 최근에 추가한 단어가 위에 있어요.</p>
       </div>
 
+      {!error && rows.length > 0 && <WordReview key={page} rows={rows} user={userId} />}
       {error ? (
         <Notice icon={<RotateCcwIcon />} title="단어장을 불러오지 못했어요" description="잠시 뒤 다시 열어 주세요." />
       ) : rows.length === 0 ? (

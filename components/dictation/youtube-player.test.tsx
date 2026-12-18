@@ -91,3 +91,26 @@ test("이전 문장으로 이동할 때 기존 시각과 늦은 일시정지 이
   vi.advanceTimersByTime(40);
   expect(player.pauseVideo).toHaveBeenCalledOnce();
 });
+
+test("설정 횟수만큼 재생하고 중단하면 남은 반복도 취소한다", async () => {
+  vi.useFakeTimers();
+  let now = 0;
+  const player = mockPlayer(() => now);
+  const ref = createRef<PlayerHandle>();
+  render(<YouTubePlayer videoId="video" ref={ref} />);
+  await act(async () => {});
+  ref.current!.playSegment(1, 4, 1, 2);
+  player.events().onReady();
+  now = 4;
+  vi.advanceTimersByTime(100);
+  expect(player.pauseVideo).not.toHaveBeenCalled();
+  now = 1;
+  vi.advanceTimersByTime(100);
+  now = 4;
+  vi.advanceTimersByTime(100);
+  expect(player.pauseVideo).toHaveBeenCalledOnce();
+  ref.current!.playSegment(1, 4, 1, 5);
+  ref.current!.stop();
+  vi.advanceTimersByTime(5000);
+  expect(player.pauseVideo).toHaveBeenCalledTimes(2);
+});
