@@ -1,0 +1,116 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { verifyTiming } from "./verify-timing";
+import { VIDEOS } from "@/lib/practice/videos";
+
+const line = (start: number, end: number, text = "This is a test.") => ({
+  start, end, text, ko: "테스트", meanings: { g: [], ph: [] },
+});
+const timing = (id: number, start: number, end: number) => ({ id, start, end, matched: true });
+const draft = [line(21, 23), line(28, 30, "Next sentence.")];
+const run = (rows = draft) => verifyTiming("testvideo01", 1, 120, rows, Date.now() + 90000);
+function mock(...answers: unknown[]) {
+  vi.stubEnv("GEMINI_API_KEY", "mock");
+  vi.stubEnv("GEMINI_MODELS", "mock");
+  const fetch = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(async () => {
+    const value = answers.shift();
+    if (value instanceof Error) throw value;
+    if (value instanceof Response) return value;
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(value) }] } }] });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+test("시각을 노출하지 않고 id로 대응하며 원문과 뜻은 유지한다", async () => {
+  const fetch = mock({ timings: [timing(1, 28.2, 29.8), { ...timing(0, 21.2, 23.5), text: "wrong" }] });
+  const rows = await run();
+  expect(rows).toEqual([{ ...draft[0], start: 21.2, end: 23.5 }, { ...draft[1], start: 28.2, end: 29.8 }]);
+  const parts = JSON.parse(String(fetch.mock.calls[0][1].body)).contents[0].parts;
+  expect(parts[1].text).not.toContain('"start":21');
+  expect(parts[1].text).not.toContain("테스트");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test("재시도 없이 실패한 검증을 건너뛴다", async () => {
+  for (const bad of [new Response("PerMinute", { status: 429 }), new Error("timeout"),
+    { timings: [] }, { timings: [timing(0, 21, 23), timing(0, 28, 30)] }, null]) {
+    const fetch = mock(bad);
+    expect(await run()).toEqual(draft);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});
+
+test("겹친 문장 두 개만 좁은 범위에서 다시 검증한다", async () => {
+  const rows = [line(21, 23), line(22.5, 25), line(40, 42)];
+  const fetch = mock({ timings: rows.map((r,i) => timing(i,r.start,r.end)) },
+    { timings: [timing(0, 21, 22.8), timing(1, 22.9, 25)] });
+  const result = await run(rows);
+  expect(result[0].end).toBe(22.8);
+  expect(result[1].start).toBe(22.9);
+  const parts = JSON.parse(String(fetch.mock.calls[1][1].body)).contents[0].parts;
+  expect(parts[0].videoMetadata).toEqual({ startOffset: "18s", endOffset: "28s" });
+  expect(parts[1].text).not.toContain('"id":2');
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("범위 이탈·역전·급격한 이동·과속을 거르고 부분 재분석 실패 시 정상 보정은 유지한다", async () => {
+  for (const invalid of [timing(0,1,3),timing(0,23,21),timing(0,25,27),timing(0,21,21.3)]) {
+    const fetch = mock({ timings: [invalid,timing(1,28.2,30)] }, new Error("timeout"));
+    expect(await run()).toEqual([draft[0],{ ...draft[1], start: 28.2 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  }
+});
+
+test("빈 구간에서 두 응답이 일치해야 문장을 추가한다", async () => {
+  const review = { timings: [timing(0,21,23),timing(1,28,30)], missing: [{ start:24,end:26,text:"Hello again." }] };
+  for (const text of ["Hello again.", "Something else."]) {
+    mock(review, { sentences: [{ start:24.1,end:26,ko:"다시 안녕",words:[{w:text,m:"인사"}],phrases:[] }] });
+    const rows = await run();
+    if (text === "Hello again.") expect(rows.map(r => r.text)).toEqual([draft[0].text,text,draft[1].text]);
+    else expect(rows).toEqual(draft);
+  }
+});
+
+test("시간 부족·무음·기능 비활성화 시 검증 호출 없음", async () => {
+  const fetch = mock();
+  await verifyTiming("testvideo01",1,120,draft,Date.now()+500);
+  await run([]);
+  vi.stubEnv("GEMINI_TIMING_REVIEW","off");
+  await run();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("기존 TED 영상의 첫 세 문장에 공개 자막 시각을 모의 응답으로 넣어 복원한다", async () => {
+  const reference = VIDEOS[1].sentences.slice(0,3);
+  const old = [[12,14],[14,16],[16,20]].map(([start,end], i) => ({ ...reference[i],start,end }));
+  mock({ timings: reference.map((r,i) => timing(i,r.start,r.end)) });
+  expect(await verifyTiming(VIDEOS[1].id,0,599,old,Date.now()+30000)).toEqual(reference);
+});
+
+test("새 구간은 검증이 끝난 후 한 번만 저장하며 2차 호출 실패도 ready로 처리한다", async () => {
+  const update = vi.fn().mockReturnThis();
+  const table = {
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), update,
+    single: async () => ({ data: { duration_sec: 120 } }),
+    lt: async () => ({ error: null }),
+  };
+  vi.doMock("@supabase/supabase-js", () => ({ createClient: () => ({ from: () => table }) }));
+  try {
+    const { makeClips } = await import("./run");
+    const answer = { sentences: [{ start: 21, end: 22, ko: "안녕", words: [{ w: "Hello", m: "안녕" }], phrases: [] }] };
+    for (const response of [{ timings: [timing(0, 21.2, 22)] }, new Error("timeout")]) {
+      update.mockClear();
+      const fetch = mock(answer, response);
+      await makeClips("mock", "testvideo01", [1], Date.now() + 90000);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(update).toHaveBeenCalledOnce();
+      expect(update.mock.calls[0][0]).toMatchObject({
+        status: "ready", failure: null,
+        sentences: [{ text: "Hello", ko: "안녕", start: response instanceof Error ? 21 : 21.2 }],
+      });
+    }
+  } finally {
+    vi.doUnmock("@supabase/supabase-js");
+  }
+});

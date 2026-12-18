@@ -11,7 +11,7 @@ export const LEAD_SEC = 5;
 /** Seconds heard after the clip, so a sentence that starts inside it can be finished. */
 export const TAIL_SEC = 10;
 /** Timestamps are rough; a sentence this close to an edge may belong to either clip. */
-const EDGE_SLACK_SEC = 2;
+export const EDGE_SLACK_SEC = 2;
 
 /** Where clip `index` starts and ends on the video timeline: 0–20s, then one minute each. */
 export const clipStartSec = (index: number) => (index === 0 ? 0 : FIRST_CLIP_SEC + (index - 1) * CLIP_SEC);

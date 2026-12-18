@@ -6,6 +6,7 @@ import { createClient as createSupabaseClient, type SupabaseClient } from "@supa
 
 import { clipRange, clipSentences } from "./clips";
 import { QuotaExhaustedError, transcribeClip } from "./gemini";
+import { verifyTiming } from "./verify-timing";
 
 /** A client that acts as the user for the length of one job, independent of request cookies. */
 function jobClient(accessToken: string) {
@@ -15,14 +16,16 @@ function jobClient(accessToken: string) {
   });
 }
 
-async function makeClip(supabase: SupabaseClient, videoId: string, idx: number, durationSec: number, deadline: number) {
+async function makeClip(supabase: SupabaseClient, videoId: string, idx: number, durationSec: number, deadline: number, later: number) {
   // An old worker must never overwrite a later claim, even by the same account.
   const finish = (values: Record<string, unknown>) => supabase.from("user_video_clips")
     .update(values).eq("video_id", videoId).eq("idx", idx).eq("status", "making")
     .lt("updated_at", new Date(deadline).toISOString());
   try {
     const answer = await transcribeClip(videoId, clipRange(idx, durationSec), deadline);
-    const sentences = clipSentences(answer, idx, durationSec);
+    const draft = clipSentences(answer, idx, durationSec);
+    // 다음 구간마다 60초, 최종 DB 기록에 5초를 남긴다.
+    const sentences = await verifyTiming(videoId, idx, durationSec, draft, deadline - 5000 - later * 60000);
     const { error } = await finish({ status: "ready", failure: null, sentences });
     if (error) throw error;
   } catch (error) {
@@ -41,5 +44,7 @@ export async function makeClips(accessToken: string, videoId: string, indexes: n
     console.error(`Could not read ${videoId}`, error);
     return;
   }
-  for (const idx of indexes) await makeClip(supabase, videoId, idx, data.duration_sec, deadline);
+  for (const [i, idx] of indexes.entries()) {
+    await makeClip(supabase, videoId, idx, data.duration_sec, deadline, indexes.length - i - 1);
+  }
 }
