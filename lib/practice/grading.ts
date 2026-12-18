@@ -122,10 +122,39 @@ export function nextWordInput(answer: string, input: string): string {
   return `${words.slice(0, A[m].i + 1).join(" ")} `;
 }
 
+function maskWords(answer: string) {
+  return splitWords(answer)
+    .map((word) => word.replace(/[^A-Za-z0-9'-]/g, "").replace(/^[-']+|[-']+$/g, ""))
+    .filter(Boolean);
+}
+
 /** How long each word is, without giving any letter away: `* *** *****`. */
 export function lengthMask(answer: string): string {
-  return splitWords(answer)
-    .map((word) => word.replace(/[^A-Za-z0-9'-]/g, "").replace(/^[-']+|[-']+$/g, "").replace(/[A-Za-z0-9]/g, "*"))
-    .filter(Boolean)
-    .join(" ");
+  return maskWords(answer).join(" ").replace(/[A-Za-z0-9]/g, "*");
+}
+
+type MaskRun = { text: string; state: "correct" | "wrong" | "pending" };
+
+/** 글자 위치만 비교하고 연속된 같은 색은 묶는다. 채점이나 학습 기록에는 관여하지 않는다. */
+export function liveMask(answer: string, input: string): MaskRun[] {
+  const typed = input.toLowerCase().split(/[\s-]+/).map(w => w.replace(/[^a-z0-9]/g, "")).filter(Boolean);
+  if (!typed.length) return [{ text: lengthMask(answer), state: "pending" }];
+  const runs: MaskRun[] = [];
+  let word = 0, letter = 0;
+  for (const c of maskWords(answer).join(" ").toLowerCase()) {
+    let state: MaskRun["state"] = "pending";
+    let text = c;
+    if (c === " " || c === "-") {
+      word++;
+      letter = 0;
+    } else if (c !== "'") {
+      text = "*";
+      const actual = typed[word]?.[letter++];
+      if (actual !== undefined) state = actual === c ? "correct" : "wrong";
+    }
+    const previous = runs.at(-1);
+    if (previous?.state === state) previous.text += text;
+    else runs.push({ text, state });
+  }
+  return runs;
 }

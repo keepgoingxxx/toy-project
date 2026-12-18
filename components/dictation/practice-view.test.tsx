@@ -33,6 +33,7 @@ const confirmButton = () => screen.getByRole("button", { name: "확인" });
 
 test("입력이 비어 있거나 공백뿐이면 확인을 누를 수 없다", () => {
   render(<PracticeView video={video} />);
+  expect(input()).not.toHaveFocus();
   expect(confirmButton()).toBeDisabled();
   fireEvent.change(input(), { target: { value: "   " } });
   expect(confirmButton()).toBeDisabled();
@@ -60,6 +61,12 @@ test("확인 뒤 Enter를 누르면 다음 문장으로 넘어가고, 확인한 
   fireEvent.keyDown(window, { key: "Enter" });
   expect(screen.queryByText("정답이에요")).not.toBeInTheDocument();
   expect(input()).toHaveValue("");
+  expect(input()).toHaveFocus();
+  fireEvent.change(document.activeElement!, { target: { value: "next answer" } });
+  fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+  expect(screen.getByText("아쉬워요")).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(input()).toHaveFocus();
 });
 
 test("맞으면 정답 문장을 보여 주고, 힌트를 썼다면 힌트 사용 배지를 붙이며, 결과와 다음 위치를 저장한다", () => {
@@ -161,6 +168,7 @@ test("오답 복습에서는 선택한 문장만 이동하며 일반 진도는 �
     fireEvent.click(confirmButton());
     fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
     expect(screen.getByText("오답 2 / 2")).toBeInTheDocument();
+    expect(input()).toHaveFocus();
     fireEvent.change(input(), { target: { value: video.sentences[2].text } });
     fireEvent.click(confirmButton());
     expect(screen.getByText("정답이에요")).toBeInTheDocument();
@@ -483,4 +491,23 @@ test("단축키: X·V·B는 속도, R은 다시 듣기, Ctrl/Alt+N·P는 문장 
   expect(counter()).toHaveTextContent(`1 / ${n}`);
   fireEvent.keyDown(window, { key: "p", code: "KeyP", ctrlKey: true });
   expect(counter()).toHaveTextContent(`1 / ${n}`);
+});
+
+test("입력과 수정·삭제에 따라 별의 색만 바뀌고 정답은 노출하지 않는다", () => {
+  render(<PracticeView video={VIDEOS[1]} />);
+  const mask = screen.getByLabelText("단어 3개");
+  const type = (value: string) => fireEvent.change(input(), { target: { value } });
+  type("tha");
+  expect(mask.textContent).toBe("*** ***** *****");
+  expect(mask.children[0]).toHaveClass("text-green-700", "dark:text-green-400");
+  expect(mask.children[0].textContent).toBe("**");
+  expect(mask.children[1]).toHaveClass("text-red-700", "dark:text-red-400");
+  expect(mask.children[1].textContent).toBe("*");
+  type("the");
+  expect(mask.children[0].textContent).toBe("***");
+  expect(mask.querySelector(".text-red-700")).toBeNull();
+  type("");
+  expect(mask.querySelector(".text-green-700")).toBeNull();
+  expect(mask.textContent).toBe("*** ***** *****");
+  expect(readProgress(VIDEOS[1].id, VIDEOS[1].sentences.length).pos).toBe(0);
 });

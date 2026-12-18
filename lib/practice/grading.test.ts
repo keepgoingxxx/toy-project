@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { grade, hintFor, lengthMask, nextWordInput } from "./grading";
+import { grade, hintFor, lengthMask, liveMask, nextWordInput } from "./grading";
 
 describe("grade", () => {
   test.each([
@@ -100,4 +100,16 @@ test("숫자 일부만 맞아도 원래 단어 위치에 오답을 표시한다"
   });
   expect(grade("twenty", "21").wrong).toEqual([0]);
   expect(grade("21", "twenty").missed).toEqual([0]);
+});
+
+test("실시간 별표는 대소문자와 문장 부호를 무시하고 단어별로 비교한다", () => {
+  expect(liveMask("The human voice.", "tha")).toEqual([
+    {text:"**",state:"correct"}, {text:"*",state:"wrong"}, {text:" ***** *****",state:"pending"},
+  ]);
+  expect(liveMask("The human voice.", "TH   human, V").map(run=>run.text)).toEqual(["**","* ","*****"," ","*","****"]);
+  for (const input of ["I'M a two-minute guy.", "im a two minute guy"]) {
+    const runs = liveMask("I'm a two-minute guy.", input);
+    expect(runs.map(r=>r.text).join("")).toBe("*'* * ***-****** ***");
+    expect(runs.filter(r=>r.state !== "correct").some(r=>r.text.includes("*"))).toBe(false);
+  }
 });
