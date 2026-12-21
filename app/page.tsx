@@ -8,7 +8,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
   const supabase = await createClient();
-  const [{ data }, videos] = await Promise.all([supabase.auth.getClaims(), listVideos()]);
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  const signedIn = Boolean(userId && !data?.claims?.is_anonymous);
+  const videos = signedIn ? await listVideos() : [];
   return (
     <PageColumn>
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary/12 via-primary/5 to-transparent p-5 ring-1 ring-primary/15">
@@ -22,10 +25,10 @@ export default async function Home() {
           좋아하는 영상으로 영어 귀를 열어 보세요.
         </p>
       </section>
-      <StudyStats user={data?.claims?.sub ?? "guest"} />
+      <StudyStats user={signedIn && userId ? userId : "guest"} />
       <h1 className="-mb-1 px-1 font-heading text-base font-semibold">오늘 들을 영상</h1>
-      <AddVideoForm videos={videos} signedIn={Boolean(data?.claims)} />
-      <VideoList videos={videos} />
+      <AddVideoForm videos={videos} signedIn={signedIn} />
+      {signedIn && <VideoList videos={videos} />}
     </PageColumn>
   );
 }
