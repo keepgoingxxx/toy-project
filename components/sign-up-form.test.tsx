@@ -60,10 +60,10 @@ test("가입 오류 메시지를 보여 주고 이동하지 않는다", async ()
   expect(screen.getByRole("button", { name: "Sign up" })).toBeEnabled();
 });
 
-test("세션 없이 가입되면(이메일 확인 켜짐) 설정을 끄라고 안내하고 이동하지 않는다", async () => {
+test("세션 없이 가입되면(이메일 확인 켜짐) 이메일 확인과 승인 대기를 안내하고 이동하지 않는다", async () => {
   m.signUp.mockResolvedValue({ data: { session: null }, error: null });
   await signUp();
-  expect(screen.getByText(/Turn off Confirm email/)).toBeInTheDocument();
+  expect(screen.getByText(/관리자 승인을 기다려/)).toBeInTheDocument();
   expect(m.push).not.toHaveBeenCalled();
 });
 

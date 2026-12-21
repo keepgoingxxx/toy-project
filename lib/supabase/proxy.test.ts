@@ -4,12 +4,14 @@ import { beforeEach, expect, test, vi } from "vitest";
 type SetAll = (cookies: { name: string; value: string; options?: Record<string, unknown> }[]) => void;
 
 const state = vi.hoisted(() => ({
+  status: "approved" as string | null,
   claims: null as Record<string, unknown> | null,
   refreshed: [] as { name: string; value: string }[],
 }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: (_url: string, _key: string, options: { cookies: { setAll: SetAll } }) => ({
+    rpc: async () => ({ data: state.status }),
     auth: {
       getClaims: async () => {
         if (state.refreshed.length) options.cookies.setAll(state.refreshed);
@@ -24,6 +26,7 @@ import { updateSession } from "./proxy";
 const request = (path: string) => new NextRequest(new URL(path, "https://app.example.com"));
 
 beforeEach(() => {
+  state.status = "approved";
   state.claims = null;
   state.refreshed = [];
 });
@@ -68,4 +71,16 @@ test("로그인으로 보낼 때도 세션 갱신으로 바뀐 쿠키를 유지�
   const res = await updateSession(request("/settings"));
   expect(res.status).toBe(307);
   expect(res.cookies.get("sb-token")).toMatchObject({ name: "sb-token", value: "" });
+});
+
+test("승인 전과 권한 조회 실패 시 대기 화면으로 이동하며 반복 이동하지 않는다", async () => {
+  state.claims = { sub: "new" };
+  for (const status of ["pending", null]) {
+    state.status = status;
+    for (const path of ["/", "/settings", "/admin/users", "/videos/demo/practice"]) {
+      const res = await updateSession(request(path));
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/auth/pending");
+    }
+    expect((await updateSession(request("/auth/pending"))).status).toBe(200);
+  }
 });

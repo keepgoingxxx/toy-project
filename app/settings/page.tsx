@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ApiKeyForm } from "@/components/api-key-form";
@@ -14,6 +15,7 @@ export default async function SettingsPage() {
     redirect("/auth/login?next=/settings");
   }
 
+  const { data: status } = await supabase.rpc("membership_status");
   // RLS limits this query to the signed-in user's own row.
   const { data: profile } = await supabase
     .from("profiles")
@@ -23,6 +25,11 @@ export default async function SettingsPage() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24">
+      {status === "admin" && (
+        <Link className="rounded-lg bg-primary px-5 py-3 text-primary-foreground" href="/admin/users">
+          회원가입 승인 관리
+        </Link>
+      )}
       <ProfileForm
         email={profile?.email ?? ""}
         displayName={profile?.display_name ?? ""}

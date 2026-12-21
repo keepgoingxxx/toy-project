@@ -50,15 +50,12 @@ export function SignUpForm({ next }: { next?: string }) {
       return;
     }
     if (!data.session) {
-      // Email confirmation is on for this project, which this app does not handle.
-      setError(
-        "Sign-up did not start a session. Turn off Confirm email in the Supabase Auth settings."
-      );
+      setError("이메일을 확인한 후 관리자 승인을 기다려 주세요.");
       setIsLoading(false);
       return;
     }
 
-    // Signed in already, so go where sign-in would go.
+    // Proxy checks approval before rendering the destination.
     router.push(safeNextPath(next, "/"));
     // The shared header is rendered on the server, so refresh it.
     router.refresh();
@@ -72,7 +69,7 @@ export function SignUpForm({ next }: { next?: string }) {
     <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Sign up</CardTitle>
-        <CardDescription>Create a new account.</CardDescription>
+        <CardDescription>가입 신청 후 관리자의 승인을 받아야 학습할 수 있습니다.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSignUp}>

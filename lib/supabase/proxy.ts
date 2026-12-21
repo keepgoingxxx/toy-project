@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PATHS = ["/settings"];
+const PROTECTED_PATHS = ["/settings", "/admin", "/auth/pending"];
 
 function isProtected(pathname: string) {
   return PROTECTED_PATHS.some(
@@ -38,12 +38,20 @@ export async function updateSession(request: NextRequest) {
   // getClaims() can log users out at random, because it refreshes the session.
   const { data } = await supabase.auth.getClaims();
 
-  if (!data?.claims && isProtected(request.nextUrl.pathname)) {
+  const path = request.nextUrl.pathname;
+  const login = !data?.claims && isProtected(path);
+  let blocked = false;
+  if (data?.claims && path !== "/auth/pending" && path !== "/auth/pending/") {
+    const { data: status } = await supabase.rpc("membership_status");
+    blocked = status !== "approved" && status !== "admin";
+  }
+
+  if (login || blocked) {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = login ? "/auth/login" : "/auth/pending";
     url.search = "";
-    url.searchParams.set("next", request.nextUrl.pathname);
-    const redirect = NextResponse.redirect(url);
+    if (login) url.searchParams.set("next", path);
+    const redirect = NextResponse.redirect(url, request.method === "POST" ? 303 : 307);
     // Keep any cookies the refresh just set (for example a cleared session).
     supabaseResponse.cookies
       .getAll()
