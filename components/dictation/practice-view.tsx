@@ -146,7 +146,9 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
     if (!outcome) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.shiftKey || ignoreShortcut(e)) return;
-      e.preventDefault(); // a focused word or button would otherwise also be clicked
+      // 단어 뜻과 저장 등 포커스된 버튼은 브라우저의 기본 Enter 동작을 유지한다.
+      if (e.target instanceof Element && e.target.closest("button, a[href], summary, [role='button']")) return;
+      e.preventDefault();
       onNext();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -355,11 +357,15 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, waiting]);
 
+  const moveAndFocus = (target: number) => {
+    focusNextRef.current = target;
+    setIndex(target);
+  };
+
   const next = () => {
     if (index === null) return;
     if (following < total) {
-      focusNextRef.current = following;
-      setIndex(following);
+      moveAndFocus(following);
     } else {
       player.current?.stop();
       if (reviewing) void Promise.all(saves.current).then(() => router.push(resultPath));
@@ -378,9 +384,9 @@ function PracticeSession({ video, growth, user = "guest", review }: PracticeProp
       const plain = !typing && !e.ctrlKey && !e.altKey && !e.metaKey;
       let handled = true;
       if ((ctrl || alt) && e.code === "KeyN") {
-        if (following < n) setIndex(following);
+        if (following < n) moveAndFocus(following);
       } else if ((ctrl || alt) && e.code === "KeyP") {
-        if (position > 0) setIndex(previous);
+        if (position > 0) moveAndFocus(previous);
       } else if ((plain || alt) && e.code === "KeyR") play(index);
       else if (plain || alt) {
         const speed = SPEEDS.find((sp) => sp.code === e.code);
