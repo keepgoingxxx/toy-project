@@ -38,3 +38,31 @@ test("일부 오답 기록이 손상되어도 결과에서 복습하고 다시 �
   await expect(page.getByRole("textbox", { name: "들은 문장" })).toBeVisible();
   await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
 });
+
+test("정답 단어에 포커스한 상태에서 Enter는 문장을 넘기지 않고 뜻을 열고 닫는다", async ({ page }) => {
+  await page.route("**/iframe_api", (route) => route.abort());
+  await page.goto("/videos/eIho2S0ZahI/practice?s=0");
+  await page.getByRole("button", { name: "정답 보기" }).click();
+  const word = page.getByRole("button", { name: "human", exact: true });
+  await word.press("Enter");
+  await expect(word).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("인간의", { exact: true })).toBeVisible();
+  await word.press("Enter");
+  await expect(word).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "다음 문장", exact: true }).press("Enter");
+  await expect(page.getByText(/^2 \/ \d+$/)).toBeVisible();
+});
+
+test("Alt+N과 Alt+P로 이동하면 새 입력창에 바로 타이핑할 수 있다", async ({ page }) => {
+  await page.route("**/iframe_api", (route) => route.abort());
+  await page.goto("/videos/eIho2S0ZahI/practice?s=0");
+  const input = page.getByRole("textbox", { name: "들은 문장" });
+  await input.focus();
+  for (const [key, counter] of [["Alt+n", /^2 \/ \d+$/], ["Alt+p", /^1 \/ \d+$/]] as const) {
+    await page.keyboard.press(key);
+    await expect(page.getByText(counter)).toBeVisible();
+    await expect(input).toBeFocused();
+    await page.keyboard.type("hello");
+    await expect(input).toHaveValue("hello");
+  }
+});
