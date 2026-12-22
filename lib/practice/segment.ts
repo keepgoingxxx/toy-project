@@ -1,5 +1,3 @@
-import type { PracticeVideo } from "./videos";
-
 export type Trim = { start: number; end: number };
 export const zeroTrim: Trim = { start: 0, end: 0 };
 const fallback = new Map<string, string>();
@@ -54,7 +52,7 @@ function sharedEdge(left?: { start: number; end: number }, right?: { start: numb
 }
 
 // 앞뒤에 빈 시간이 있을 때만 여유를 둔다. 수동 보정은 0.1초 단위다.
-export function segment(video: PracticeVideo, i: number, shift: number, trim: Trim) {
+export function segment(video: { durationSec: number; sentences: { start: number; end: number }[] }, i: number, shift: number, trim: Trim) {
   const { sentences, durationSec } = video;
   const s = sentences[i];
   const before = Math.max(0, s.start - (sentences[i - 1]?.end ?? 0));

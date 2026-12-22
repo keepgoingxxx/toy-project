@@ -2,6 +2,7 @@
 // users added, made clip by clip on the server (stored in Supabase, shared by all).
 
 import { createClient } from "@/lib/supabase/server";
+import { overlay, type Change } from "./sync-plan";
 import { STALL_MS } from "@/lib/transcription/timing";
 import { clipEndSec, joinClips } from "@/lib/transcription/clips";
 
@@ -153,7 +154,7 @@ export async function listVideos(): Promise<VideoSummary[]> {
 }
 
 /** One video's summary and the sentences made so far, in order. */
-export async function getVideo(id: string): Promise<{ video: VideoSummary; sentences: PracticeSentence[] } | null> {
+async function originalVideo(id: string): Promise<{ video: VideoSummary; sentences: PracticeSentence[] } | null> {
   const bundled = findVideo(id);
   if (bundled) return { video: prepared(bundled), sentences: bundled.sentences };
   const supabase = await createClient();
@@ -168,6 +169,26 @@ export async function getVideo(id: string): Promise<{ video: VideoSummary; sente
   const part = readyPart(row);
   const sentences = reviewedTiming(id, joinClips(part.ready.map((c) => c.sentences ?? [])));
   return { video: summary(row, sentences.length, part), sentences };
+}
+
+export async function syncSource(id: string) {
+  const original = await originalVideo(id);
+  if (!original) return null;
+  const db = await createClient();
+  const result = original.video.complete ? await db.rpc("read_video_sync", { p_id: id }) : null;
+  const data = result?.data;
+  const active: Change[] = data?.active ?? [];
+  const sentences = overlay(original.sentences, active, original.video.durationSec);
+  return {
+    ...original, sentences: sentences ?? original.sentences, original: original.sentences,
+    revision: data?.revision ?? 0, undo: Boolean(data?.undo),
+    available: Boolean(result && !result.error), active: sentences ? active : [],
+  };
+}
+
+export async function getVideo(id: string) {
+  const source = await syncSource(id);
+  return source ? { video: source.video, sentences: source.sentences } : null;
 }
 
 /** Resolve only the videos referenced by this user's review rows, once per batch. */
