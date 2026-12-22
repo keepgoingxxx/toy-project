@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 
 export const keyCookie = process.env.NODE_ENV === "production" ? "__Host-gemini" : "gemini";
-export const validKey = (key: string) => /^[A-Za-z0-9_-]{20,256}$/.test(key);
+// Allow dotted Gemini auth keys. Google verifies the actual credential before storage.
+export const validKey = (key: string) => /^[A-Za-z0-9._+~\/-]{20,2048}={0,2}$/.test(key);
 
 // Bind the session cookie to the verified Supabase login, including across account switches.
 type Login = { sub: string; session_id?: unknown };
