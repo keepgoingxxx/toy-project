@@ -1,3 +1,4 @@
+import { personalKey } from "@/lib/transcription/personal-key";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -34,7 +35,7 @@ export default async function SettingsPage() {
         email={profile?.email ?? ""}
         displayName={profile?.display_name ?? ""}
       />
-      <ApiKeyForm />
+      <ApiKeyForm configured={Boolean(await personalKey(data.claims))} />
     </main>
   );
 }
