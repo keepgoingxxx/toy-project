@@ -1,5 +1,4 @@
-// Server-only Gemini client for user-added videos. The browser never calls
-// Gemini and never sees the key. See docs/decisions/caption-source.md.
+import { geminiJob } from "./job-key";
 
 import type { ClipAnswer } from "./clips";
 import { JOB_BUDGET_MS } from "./timing";
@@ -51,14 +50,17 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Calls generateContent, falling back to the next model when one's daily quota is gone. */
 async function generate(body: unknown, deadline: number, optional = false): Promise<string> {
-  const key = process.env.GEMINI_API_KEY;
+  const job = geminiJob.getStore();
+  const key = job?.key ?? process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  for (const model of usable()) {
+  for (const model of job ? models().filter((m) => !job.exhausted.has(m)) : usable()) {
     for (let attempt = 1; ; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining <= 0) throw new Error("자막 생성 제한 시간 초과");
       const res = await fetch(`${API}/models/${model}:generateContent`, {
         method: "POST",
+        redirect: "error",
+        cache: "no-store",
         signal: AbortSignal.timeout(remaining),
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(body),
@@ -69,7 +71,8 @@ async function generate(body: unknown, deadline: number, optional = false): Prom
         return data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
       }
       if (res.status === 429 && /PerDay/i.test(text)) {
-        markExhausted(model);
+        if (job) job.exhausted.add(model);
+        else markExhausted(model);
         break;
       }
       // A retired or unknown model name: try the next one.
@@ -81,7 +84,7 @@ async function generate(body: unknown, deadline: number, optional = false): Prom
         await sleep(delay);
         continue;
       }
-      throw new Error(`Gemini ${res.status}: ${text.slice(0, 300)}`);
+      throw new Error(`Gemini ${res.status}`);
     }
   }
   throw new QuotaExhaustedError();

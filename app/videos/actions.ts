@@ -1,5 +1,8 @@
 "use server";
 
+import { withKey } from "@/lib/transcription/job-key";
+import { personalKey } from "@/lib/transcription/personal-key";
+
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 
@@ -33,7 +36,7 @@ async function freshToken(supabase: Supabase) {
 }
 
 /** Claims the clips nobody is making yet and makes them after the response. */
-async function startClips(supabase: Supabase, token: string, videoId: string, indexes: number[]) {
+async function startClips(supabase: Supabase, token: string, videoId: string, indexes: number[], key?: string) {
   const deadline = Date.now() + JOB_BUDGET_MS;
   const claimed: number[] = [];
   for (const idx of indexes) {
@@ -46,7 +49,7 @@ async function startClips(supabase: Supabase, token: string, videoId: string, in
     }
     if (data) claimed.push(idx);
   }
-  if (claimed.length) after(() => makeClips(token, videoId, claimed, deadline));
+  if (claimed.length) after(() => withKey(key, () => makeClips(token, videoId, claimed, deadline)));
 }
 
 /**
@@ -93,6 +96,7 @@ export async function addVideo(input: string, durationSec: number): Promise<{ er
       token,
       id,
       Array.from({ length: Math.min(FIRST_CLIPS, total) }, (_, i) => i),
+      await personalKey(auth.claims),
     ).catch((err) => console.error("첫 구간 요청 실패", err));
   }
   redirect(`/videos/${id}`);
@@ -108,6 +112,6 @@ export async function requestClip(videoId: string, idx: number): Promise<{ error
   if (!auth?.claims) return { error: "login" };
   const token = await freshToken(supabase);
   if (!token) return { error: "login" };
-  await startClips(supabase, token, videoId, [idx]);
+  await startClips(supabase, token, videoId, [idx], await personalKey(auth.claims));
   return {};
 }

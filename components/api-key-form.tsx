@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { clearKey, saveKey } from "@/app/settings/gemini";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,15 +18,32 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-// Placeholder only: the key is not stored or sent anywhere yet.
-// The input has no `name` and sits outside any <form>, so nothing is submitted.
-export function ApiKeyForm() {
+export function ApiKeyForm({ configured }: { configured: boolean }) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function update(remove: boolean) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const error = remove ? await clearKey() : await saveKey(value);
+      if (error) return setMessage(error);
+      setValue("");
+      setMessage(remove ? "개인 키를 삭제했어요." : "개인 키를 확인하고 저장했어요.");
+    } catch {
+      setMessage("변경하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Gemini API 키</CardTitle>
         <CardDescription>
-          내 키를 넣어 두면 영상을 추가할 때 그 키로 전사할 예정이에요.
+          {configured ? "개인 키 사용 중" : "기본 키 사용 중"} · 영상 자막 생성과 싱크 재분석에 사용해요.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -30,22 +51,29 @@ export function ApiKeyForm() {
           <Field>
             <FieldLabel htmlFor="gemini_api_key">API 키</FieldLabel>
             <Input
-              id="gemini_api_key"
-              type="password"
-              placeholder="AIza..."
-              autoComplete="off"
-              spellCheck={false}
+              id="gemini_api_key" type="password" autoComplete="off" spellCheck={false}
+              placeholder={configured ? "교체할 키 입력" : "Gemini API 키 붙여넣기"}
+              value={value} disabled={busy}
+              onChange={(event) => { setValue(event.target.value); setMessage(""); }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && value.trim() && !busy) void update(false);
+              }}
             />
             <FieldDescription>
-              아직 저장되지 않아요. 곧 내 키로 영상을 추가할 수 있게 할
-              예정이에요.
+              이 브라우저의 세션 쿠키에 저장하고 로그아웃할 때 삭제해요.
+              개인 키의 할당량이 사용되며 Google 요금제에 따라 비용이 발생할 수 있어요.{" "}
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">키 발급받기 ↗</a>
             </FieldDescription>
           </Field>
-          <Field>
-            <Button type="button" disabled>
-              저장 (준비 중)
+          <div className="flex gap-2">
+            <Button type="button" disabled={busy || !value.trim()} onClick={() => update(false)}>
+              {busy ? "처리 중…" : configured ? "키 교체" : "확인 후 저장"}
             </Button>
-          </Field>
+            {configured && (
+              <Button type="button" variant="outline" disabled={busy} onClick={() => update(true)}>키 삭제</Button>
+            )}
+          </div>
+          {message && <p role="status" className="text-sm">{message}</p>}
         </FieldGroup>
       </CardContent>
     </Card>
