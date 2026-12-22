@@ -540,3 +540,24 @@ test("오타 차단 설정이 유지되고 잘못된 키 뒤에도 연속으로 
   fireEvent.change(input(),{target:{value:"tha"}});
   expect(input()).toHaveValue("tha");
 });
+
+test.each(["Enter", "다음 문장"])("한글 해석 뒤 첫 터치로 정답을 보고 %s 한 번으로 이동한다", (action) => {
+  render(<PracticeView video={video} />);
+  input().focus();
+  for (const name of ["한글 해석", "정답 보기"]) {
+    const button = screen.getByRole("button", { name });
+    // 클릭 전에 입력창이 포커스를 잃으면 모바일 키보드가 먼저 닫혀 버튼이 이동한다.
+    expect(fireEvent.pointerDown(button, { pointerType: "touch", cancelable: true })).toBe(false);
+    expect(input()).toHaveFocus();
+    fireEvent.pointerUp(button, { pointerType: "touch" });
+    fireEvent.click(button);
+    if (name === "한글 해석") expect(screen.getByText("해석")).toBeInTheDocument();
+  }
+  expect(screen.getByText("정답을 확인했어요")).toBeInTheDocument();
+  expect(readProgress(video.id, n).results[0]).toMatchObject({ hint: true, revealed: true, correct: false });
+  if (action === "Enter") fireEvent.keyDown(window, { key: "Enter" });
+  else click(action);
+  expect(input()).toHaveFocus();
+  expect(screen.queryByText("해석")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "한글 해석" })).toBeEnabled();
+});

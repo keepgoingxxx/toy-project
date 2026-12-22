@@ -221,6 +221,7 @@ function SentenceStep({ video, count, index, last, review, onSaveFailed, onDone,
               variant="ghost"
               size="sm"
               className="text-muted-foreground"
+              onPointerDown={keepKeyboard}
               onClick={() => finish({ kind: "revealed" })}
             >
               <EyeIcon data-icon="inline-start" />
