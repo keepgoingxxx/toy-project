@@ -23,6 +23,7 @@ test("비용 조회와 비교는 게시하지 않으며, 한 편 검토 후 일�
   vi.mocked(publish).mockResolvedValue(true);
   vi.spyOn(window, "confirm").mockReturnValue(true);
   render(<SyncManager videos={videos} configured />);
+  expect(screen.queryByText(/개인 Gemini 키를 등록하세요/)).not.toBeInTheDocument();
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   fireEvent.click(screen.getByText("싱크 및 예상 비용 조회"));
   const analyze = await screen.findByText("개인 키로 한 편 분석");
