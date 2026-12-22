@@ -1,5 +1,8 @@
 "use server";
 
+import { withKey } from "@/lib/transcription/job-key";
+import { personalKey } from "@/lib/transcription/personal-key";
+
 import { createClient } from "@/lib/supabase/server";
 import { getVideo } from "@/lib/practice/catalog";
 import { segment, zeroTrim } from "@/lib/practice/segment";
@@ -50,13 +53,13 @@ export async function recheck(
     const to = Math.min(found.video.durationSec, Math.ceil(end + 3));
     if (to - from > 30 || line.text.length > 800)
       return { error: "신고를 기록했어요. 긴 문장은 수동으로 조절해 주세요." };
-    const response = await reviewAudio(
+    const response = await withKey(await personalKey(data.claims), () => reviewAudio(
       id,
       { from, to },
       [{ id: index, text: line.text }],
       now + 24000,
       focus[issue],
-    );
+    ));
     if (
       !response ||
       typeof response !== "object" ||
