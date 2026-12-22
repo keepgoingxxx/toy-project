@@ -30,7 +30,7 @@ async function makeClip(supabase: SupabaseClient, videoId: string, idx: number, 
     if (error) throw error;
   } catch (error) {
     const failure = error instanceof QuotaExhaustedError ? "quota" : "error";
-    if (failure === "error") console.error(`Clip ${idx} of ${videoId} failed`, error);
+    if (failure === "error") console.error(`Clip ${idx} of ${videoId} failed`);
     const result = await finish({ status: "failed", failure });
     if (result.error) console.error("자막 실패 상태 저장 오류", result.error);
   }
