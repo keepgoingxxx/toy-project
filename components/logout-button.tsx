@@ -3,6 +3,7 @@
 import { LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { clearKey } from "@/app/settings/gemini";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,6 +12,7 @@ export function LogoutButton() {
 
   const logout = async () => {
     const supabase = createClient();
+    await clearKey().catch(() => undefined);
     await supabase.auth.signOut();
     router.push("/");
     // The shared header is rendered on the server, so refresh it.
